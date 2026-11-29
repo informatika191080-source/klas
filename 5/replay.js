@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const KEY='cyfropomich5_completed_attempts_v1';
-const supported=['data-processes','web-search','media-detective','download-rescue'];
+const supported=['data-processes','web-search','media-detective','download-rescue','communication-hub'];
 function validate(data){if(data===undefined)return {};if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).some(id=>!supported.includes(id)))throw Error('replay-format');const checked=window.CyfroAcademy.validateImport(data);for(const x of Object.values(checked))if(!x||x.stage!==3||x.finished!==true)throw Error('replay-incomplete');return checked;}
 function read(){try{return validate(JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){return {};}}
 function completed(id){return !!read()[id];}
@@ -12,7 +12,7 @@ function restartLesson(id){
  if(!supported.includes(id))throw Error('replay-id');const def=window.CyfroAcademy.catalog().find(x=>x.id===id);if(!def)throw Error('replay-id');
  const before=localStorage.getItem(def.storageKey),beforeArchive=localStorage.getItem(KEY),current=JSON.parse(before||'null');const checked=window.CyfroAcademy.validateImport({[id]:current})[id];if(!checked||checked.stage!==3||!checked.finished)throw Error('replay-not-finished');
  const previous=validate(JSON.parse(beforeArchive||'{}'));previous[id]=checked;
- const fresh=id==='data-processes'?window.CyfroData.defaults():id==='download-rescue'?window.CyfroDownloads.defaults():window.CyfroGlobal.defaults(id);fresh.started=true;
+ const fresh=id==='communication-hub'?window.CyfroCommunication.defaults():id==='data-processes'?window.CyfroData.defaults():id==='download-rescue'?window.CyfroDownloads.defaults():window.CyfroGlobal.defaults(id);fresh.started=true;
  try{localStorage.setItem(KEY,JSON.stringify(previous));localStorage.setItem(def.storageKey,JSON.stringify(fresh));}
  catch(e){try{if(beforeArchive===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,beforeArchive);if(before===null)localStorage.removeItem(def.storageKey);else localStorage.setItem(def.storageKey,before);}catch(ignored){}throw e;}
  return fresh;
@@ -32,7 +32,7 @@ function ensure(){
   const id=state.portalLesson,def=window.CyfroAcademy.catalog().find(x=>x.id===id);let current;try{current=JSON.parse(localStorage.getItem(def.storageKey)||'null');}catch(e){return;}if(!current)return;
   const scope=root.querySelector('main.stage');if(!scope)return;
   if(current.stage===3){const back=scope.querySelector('[data-academy-link="topics"]');const row=back?.closest('.actions,.foot')||back?.parentElement;if(row&&!row.querySelector('[data-repeat-lesson]')){const b=document.createElement('button');b.type='button';b.className='navbtn';b.dataset.repeatLesson=id;b.textContent='Пройти ще раз';back.before(b);}}
-  else if(completed(id)&&!scope.querySelector('[data-replay-note]')){const p=document.createElement('p');p.className='tiny';p.dataset.replayNote='';p.setAttribute('role','status');p.textContent='Повторення: попереднє завершення та готову роботу збережено. Нове проходження починається з першого кроку.';const target=scope.querySelector('#data-processes,#global-network');target?.prepend(p);}
+  else if(completed(id)&&!scope.querySelector('[data-replay-note]')){const p=document.createElement('p');p.className='tiny';p.dataset.replayNote='';p.setAttribute('role','status');p.textContent='Повторення: попереднє завершення та готову роботу збережено. Нове проходження починається з першого кроку.';const target=scope.querySelector('#data-processes,#global-network,#communication-hub');target?.prepend(p);}
  }else if(state.screen==='game'){
   const done=root.querySelector('main.stage .mission-done');if(!done||[...done.querySelectorAll('button')].some(b=>b.textContent.includes('Пройти ще раз')))return;
   const row=done.querySelector('.m1-foot,.m2-footer,.m3-actions,.m6-footer,.v4-row')||done.lastElementChild;
