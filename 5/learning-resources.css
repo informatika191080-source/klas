@@ -88,3 +88,47 @@
 @media(prefers-reduced-motion:reduce){#learning-resources .lr-island{transition:none}#learning-resources .lr-island:hover{transform:none}}
 @media(max-width:850px){#learning-resources .lr-ocean{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;padding:20px}#learning-resources .lr-two{grid-template-columns:1fr}#learning-resources .lr-reader-grid{grid-template-columns:1fr}#learning-resources .lr-reader nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){#learning-resources .lr-ocean{padding:13px;gap:12px}#learning-resources .lr-island{padding:16px 10px;border-top-left-radius:28px;border-top-right-radius:28px}#learning-resources .lr-island strong{font-size:16px}#learning-resources .lr-island span{font-size:14px}#learning-resources .lr-island svg{height:65px}#learning-resources .lr-pane,#learning-resources .lr-water-model,#learning-resources .lr-mission{padding:18px}#learning-resources .lr-lab{padding:15px}#learning-resources .lr-reader-grid{padding:14px}#learning-resources .lr-reader nav,#learning-resources .lr-search-results{grid-template-columns:1fr}#learning-resources .lr-actions>.btn,#learning-resources .lr-actions>.navbtn{width:100%}#learning-resources .lr-goals .navbtn{flex:1 1 26%;padding:10px 7px;font-size:14px}#learning-resources .lr-report-banner{padding:20px;align-items:flex-start}#learning-resources .lr-report-symbol{display:none}#learning-resources .lr-grid{gap:4px;padding:9px}}
+
+/* Experimental design — 2026-12-01. Scoped to this adventure only. */
+#learning-resources{--lr-ink:#252820;--lr-muted:#535b4c;--lr-line:#dce2d3;--lr-lime:#87cd00;--lr-paper:#f6f7ef;color:var(--lr-ink);background:var(--lr-paper);border-radius:26px;padding:clamp(12px,2.5vw,30px);font-family:Roboto,Arial,sans-serif;font-size:18px;line-height:1.55;box-sizing:border-box;overflow-wrap:anywhere}
+#learning-resources h2,#learning-resources h3{color:var(--lr-ink);font-weight:900;letter-spacing:-.035em;line-height:1.15}
+#learning-resources h2{font-size:clamp(26px,4vw,42px);text-transform:uppercase}
+#learning-resources h3{font-size:clamp(19px,2.7vw,26px)}
+#learning-resources .caps{color:#4a6221;font-size:14px;font-weight:800;letter-spacing:.07em}
+#learning-resources p,#learning-resources .lr-note,#learning-resources .lr-save{color:var(--lr-muted);line-height:1.65}
+#learning-resources .lr-task,#learning-resources .lr-finale{background:#fff;border:1px solid var(--lr-line);border-radius:28px;padding:clamp(15px,3vw,32px);box-shadow:0 8px 24px #3543260d}
+#learning-resources .route{display:flex;flex-wrap:wrap;gap:9px;background:transparent;padding:0}
+#learning-resources .route span{flex:1 1 145px;min-width:0;padding:12px;border:2px solid var(--lr-line);border-radius:16px;background:white;color:var(--lr-muted);font-weight:700;font-size:15px;white-space:normal}
+#learning-resources .route span.active{border-color:#79b900;color:var(--lr-ink);box-shadow:0 4px 0 #79b900}
+#learning-resources .route span.done{background:#e8f5d4;color:#344b12}
+#learning-resources .lr-mission{background:#eaf5d9;border:1px solid #c9dda7;border-radius:24px;padding:clamp(16px,3vw,25px)}
+#learning-resources .lr-ocean{background:transparent;border:0;padding:0;gap:16px}
+#learning-resources .lr-island{background:linear-gradient(to bottom,#eaf5d9 0 45%,#fff 45%);border:2px solid var(--lr-line);border-radius:24px;box-shadow:0 5px 0 #dce2d3;padding:20px 14px;gap:14px}
+#learning-resources .lr-island:nth-child(2){background:linear-gradient(to bottom,#eee5fa 0 45%,#fff 45%)}
+#learning-resources .lr-island:nth-child(3){background:linear-gradient(to bottom,#e4ecfc 0 45%,#fff 45%)}
+#learning-resources .lr-island:nth-child(4){background:linear-gradient(to bottom,#fff4cb 0 45%,#fff 45%)}
+#learning-resources .lr-island:nth-child(5){background:linear-gradient(to bottom,#ddf3f0 0 45%,#fff 45%)}
+#learning-resources .lr-island:nth-child(6){background:linear-gradient(to bottom,#ffe8d5 0 45%,#fff 45%)}
+#learning-resources .lr-island strong{color:var(--lr-ink);font-size:19px;font-weight:900}
+#learning-resources .lr-island span{color:var(--lr-muted);font-size:16px}
+#learning-resources .lr-island.is-selected{border-color:#689900;box-shadow:0 5px 0 #689900;background:#eaf5d9}
+#learning-resources .lr-pane,#learning-resources .lr-reader,#learning-resources .lr-search,#learning-resources .lr-lab,#learning-resources .lr-water-model,#learning-resources .lr-report-banner{background:#f1f5e8;border:1px solid var(--lr-line);border-radius:24px;color:var(--lr-ink);box-shadow:none}
+#learning-resources .lr-puzzle,#learning-resources .lr-example{background:#f3ebfc;border-color:#dfd1ef;border-radius:20px}
+#learning-resources .lr-example summary{color:#563784;font-size:17px}
+#learning-resources .lr-reader>header{background:#e4ecfc;color:var(--lr-ink)}
+#learning-resources .lr-reading{background:#fff9df;border-color:#eadca4}
+#learning-resources .lr-feedback{background:#fff1d8;border-color:#e7c274}
+#learning-resources .btn,#learning-resources .navbtn{font-size:16px;font-weight:800;border:2px solid var(--lr-line);border-radius:16px;min-height:48px;padding:12px 18px;white-space:normal;box-shadow:0 4px 0 #dce2d3;background:white;color:var(--lr-ink);transition:transform .12s,box-shadow .12s}
+#learning-resources .btn,#learning-resources .navbtn.active,#learning-resources .lr-goals .active{background:var(--lr-lime);color:#252820;border-color:#78b900;box-shadow:0 4px 0 #659c00}
+#learning-resources .btn:active,#learning-resources .navbtn:active{transform:translateY(3px);box-shadow:none}
+#learning-resources button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+#learning-resources button:focus-visible,#learning-resources a:focus-visible,#learning-resources input:focus-visible,#learning-resources select:focus-visible,#learning-resources textarea:focus-visible{outline:3px solid #3779e5;outline-offset:3px}
+#learning-resources input:not([type=range]):not([type=checkbox]),#learning-resources select,#learning-resources textarea{border:2px solid var(--lr-line);border-radius:14px;color:var(--lr-ink);font-size:16px}
+#learning-resources label:not(.lr-checks label),#learning-resources .lr-checks>label{color:var(--lr-ink)}
+#learning-resources input[type=range],#learning-resources .lr-checks input{accent-color:#689900}
+#learning-resources .lr-lab-top,#learning-resources .lr-lab-top>b{color:var(--lr-ink)}
+#learning-resources .lr-cargo>span{background:#fff;border-color:#c8b2e3;color:#563784}
+#learning-resources .lr-cell.is-painted{background:#87cd00;border-color:#689900;box-shadow:none}
+#learning-resources .lr-report-symbol{background:#e4ecfc;color:#3779e5;box-shadow:none}
+@media(max-width:520px){#learning-resources{padding:9px;border-radius:18px;font-size:17px}#learning-resources .lr-task,#learning-resources .lr-finale{padding:14px;border-radius:22px}#learning-resources .lr-ocean{grid-template-columns:1fr}#learning-resources .lr-island{padding:18px;min-width:0}#learning-resources .lr-island svg{height:85px}#learning-resources .lr-goals .navbtn{flex:1 1 27%;padding:9px 5px;font-size:14px}#learning-resources .route span{flex:1 1 100%;font-size:14px}#learning-resources .lr-cargo>span{font-size:13px;min-width:0}#learning-resources .lr-actions{gap:9px}}
+@media(prefers-reduced-motion:reduce){#learning-resources .btn,#learning-resources .navbtn{transition:none}}
