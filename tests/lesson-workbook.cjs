@@ -17,6 +17,12 @@ for(const u of Object.values(units)){
  const prompts=new Set();for(let i=0;i<12;i++){const q=api.question(u,i);assert.equal(new Set(q.choices).size,3);assert(q.choices[q.answer]);assert(q.prompt);assert(!prompts.has(q.prompt));prompts.add(q.prompt);}
 }
 const id='slide-studio',s=api.get(id),u=units[id];s.jobs[0].best=100;s.jobs[0].attempts=1;s.jobs[1].best=50;s.jobs[1].attempts=1;
+simulator={stage:0,errors:0,finished:false};
+s.answers=Array.from({length:12},(_,i)=>api.question(u,i).answer);
+s.tab=5;
+const pending=api.view(id);assert(pending.includes('Тест: 12 із 12 відповідей, 12 правильних'));
+assert(pending.includes('залишилося виконати: симулятор'));
+assert(!pending.includes('виконай дві роботи, симулятор і тест'));
 simulator={stage:3,errors:2,finished:true};
 s.answers=Array.from({length:12},(_,i)=>{const a=api.question(u,i).answer;return i<9?a:(a+1)%3;});
 const g=api.grade(id);assert.equal(g.p,75);assert.equal(g.s,80);assert.equal(g.t,75);assert.equal(g.pct,76);assert.equal(g.mark,9);assert(g.final);
