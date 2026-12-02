@@ -91,14 +91,14 @@ function syncRoute(screen,id){
 }
 function route(){
  if(lastRouteHash===location.hash)return;lastRouteHash=location.hash;
- let h=location.hash.slice(1);if(h==='teacher'){h='topics';history.replaceState(null,'','#topics');lastRouteHash=location.hash;}routeLock=true;
+ let h=location.hash.slice(1);if(h==='teacher'||h==='labs'){h='topics';history.replaceState(null,'','#topics');lastRouteHash=location.hash;}routeLock=true;
  try{
   if(ids.includes(h)){state.screen='lesson';state.portalLesson=h;}
   else if(h==='topics')state.screen='academy';
   else if(/^city\/[1-8]$/.test(h)){start(Number(h.split('/')[1])-1);return;}
   else if(h==='city')state.screen='home';
   else if(!h)state.screen='academy';
-  else if(['labs','report','guide'].includes(h))state.screen=h;else if(h==='finale')state.screen=completed()===8?'finale':'home';
+  else if(['report','guide'].includes(h))state.screen=h;else if(h==='finale')state.screen=completed()===8?'finale':'home';
   else if(h==='finale')state.screen=completed()===8?'finale':'home';
   else state.screen='academy';
   remember(h);render();
@@ -112,7 +112,7 @@ function init(){
  document.addEventListener('cyfro-mission-stage',()=>{if(!window.CyfroMission)return;bipReply='';bipWhatIf=false;updateBip();});
  document.addEventListener('cyfro-assist-offer',()=>{if(!window.CyfroMission)return;showGameNotice({title:'БІП поруч',text:'Бачу, що цей крок складний. Відкрий мене: поясню наступну дію або покажу інструмент.',duration:6000});});
  addEventListener('popstate',route);addEventListener('hashchange',route);
- let h=location.hash.slice(1);if(h==='teacher'){h='topics';history.replaceState(null,'','#topics');lastRouteHash=location.hash;}remember(h);if(!h)state.screen='academy';else if(ids.includes(h)){state.screen='lesson';state.portalLesson=h;}else if(h==='topics')state.screen='academy';else if(h==='city')state.screen='home';else if(/^city\/[1-8]$/.test(h)){state.screen='game';state.ticket=Number(h.split('/')[1])-1;state.step=nextMissing(state.ticket)??3;}else if(['labs','report','guide'].includes(h))state.screen=h;else if(h==='finale')state.screen=completed()===8?'finale':'home';
+ let h=location.hash.slice(1);if(h==='teacher'||h==='labs'){h='topics';history.replaceState(null,'','#topics');lastRouteHash=location.hash;}remember(h);if(!h)state.screen='academy';else if(ids.includes(h)){state.screen='lesson';state.portalLesson=h;}else if(h==='topics')state.screen='academy';else if(h==='city')state.screen='home';else if(/^city\/[1-8]$/.test(h)){state.screen='game';state.ticket=Number(h.split('/')[1])-1;state.step=nextMissing(state.ticket)??3;}else if(['report','guide'].includes(h))state.screen=h;else if(h==='finale')state.screen=completed()===8?'finale':'home';
 }
 
 function cityContext(){
