@@ -5,6 +5,7 @@
 #communication-hub p{line-height:1.65;overflow-wrap:anywhere}
 #communication-hub .caps{color:#674399}
 #communication-hub .com-note,#communication-hub .com-save{font-size:14px;color:#52617c;line-height:1.6}
+#learning-resources .lr-instructions,
 #communication-hub .com-local{padding:12px 16px;background:#eff8ff;border:1px solid #b7cfe5;border-radius:12px}
 #communication-hub .com-task{margin-top:24px}
 #communication-hub .com-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
@@ -15,6 +16,7 @@
 #communication-hub .com-symbol{display:inline-grid;place-items:center;font-size:36px;line-height:1;width:60px;height:60px;border-radius:19px;background:#fff;color:#7350af;box-shadow:0 3px 0 #c9b8e6;margin-bottom:10px}
 #communication-hub .com-service-map p{font-size:16px;margin-bottom:0}
 #communication-hub .com-requests,#communication-hub .com-inbox,#communication-hub .com-support-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}
+#learning-resources :is(.lr-lab,.lr-search,.lr-reading,.lr-notebook,.lr-comparison,.lr-search-result,.lr-article-cards .lr-pane),
 #communication-hub .com-request,#communication-hub .com-pane{padding:22px;background:#f0f6ff;border:1px solid #b8ccea;border-radius:20px;min-width:0}
 #communication-hub .com-request{border-left:6px solid #a385d1;background:#f5f0ff}
 #communication-hub label:not(.com-check){display:flex;flex-direction:column;gap:8px;margin:16px 0;font-size:16px;font-weight:600;line-height:1.5;color:#3c4c6d}
