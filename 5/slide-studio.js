@@ -3,6 +3,7 @@
 const id = 'slide-studio', key = 'cyfropomich5_slides_v1';
 const parts = ['Знайди об’єкти', 'Оформи слайд', 'Створи фотовиставку'];
 const pets = ['Хом’як', 'Морська свинка', 'Черепаха', 'Кошеня', 'Собака'];
+const petIcons=['🐹','🐭','🐢','🐈','🐕'];
 const meta = {[id]: {world:'workshop', face:0, person:'Олі', parts,
  title:'Студія слайдів', description:'Відредагуй слайд про природу та збери власну фотовиставку.',
  story:'Оля пише: «На шкільній виставці ми покажемо дві презентації. На слайді про дослідження природи зник заголовок, а фотографії домашніх улюбленців лежать окремо. Допоможеш підготувати показ для п’ятикласників?»'}};
@@ -24,29 +25,6 @@ function validate(s) {
  (s.stage >= 2 && (!s.theme || !titleOK(s.heading))) || (s.preview && s.photos !== 5) ||
  (s.finished && (s.preview !== (s.outline&&!s.classic?7:6) || !s.author.trim() || (s.outline&&!s.classic&&s.question.trim().length<8)))) throw Error('slide-studio-progress');
 }
-async function download(s) {
- const response = await fetch('./materials/pets/'+(s.classic?'template':'exhibition')+'.pptx');
- if (!response.ok) throw Error('template');
- const bytes = new Uint8Array(await response.arrayBuffer()), view = new DataView(bytes.buffer);
- const files = {}, decoder = new TextDecoder();
- // The bundled template uses uncompressed local ZIP entries with known sizes.
- let offset = 0;
- while (view.getUint32(offset,true) === 0x04034b50) {
-  const size = view.getUint32(offset+18,true), nameSize = view.getUint16(offset+26,true);
-  const name = decoder.decode(bytes.subarray(offset+30,offset+30+nameSize));
-  const start = offset+30+nameSize+view.getUint16(offset+28,true);
-  files[name] = bytes.subarray(start,start+size);
-  offset = start+size;
- }
- const title = 'ppt/slides/slide1.xml';
- files[title] = decoder.decode(files[title]).replace('AUTHOR_PLACEHOLDER', () => escape(s.author));
- if(!s.classic){
-  const last='ppt/slides/slide7.xml';
-  files[last]=decoder.decode(files[last]).replace('QUESTION_PLACEHOLDER',()=>escape(s.question));
- }
- const url = URL.createObjectURL(new Blob([window.CyfroZip.zip(files)], {type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}));
- const link = document.createElement('a'); link.href=url; link.download='Домашні улюбленці.pptx';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
-}
 function mount() {
  const host = document.getElementById(id);
  let s = defaults(), note = '', saved = true;
@@ -54,7 +32,7 @@ function mount() {
  if(!raw.outline){s.goal=raw.stage>0;if(raw.stage>=2){s.layout='pair';s.ink='dark';s.outline=[...targetOrder];}if(raw.finished)s.classic=true;else if(raw.preview)s.preview=0;}}} catch {}
  const save = () => {try {localStorage.setItem(key,JSON.stringify(s));saved=true;} catch {saved=false;}};
  const button = (action,label,cls='navbtn') => '<button type="button" class="'+cls+'" data-slide-action="'+action+'">'+label+'</button>';
- const photo = (index) => '<img src="./materials/pets/'+index+'.jpg" alt="'+pets[index]+'">';
+ const photo = (index) => '<span class="ss-pet-illustration" role="img" aria-label="Ілюстрація: '+pets[index]+'">'+petIcons[index]+'</span>';
  function tip() {
   if(s.stage===0 && !s.goal)return 'Обери мету виступу для шкільної виставки.';
   if(s.stage===0) return ['На зразку слайда натисни його заголовок.','Тепер натисни фотографію на цьому самому слайді.','Натисни «Перевірити».'][s.found];
@@ -69,7 +47,7 @@ function mount() {
    return 'Перевір слайд і порядок ескізів.';
   }
   if(s.stage===2) return !s.author.trim()?'Введи ім’я або псевдонім.':s.photos<5?'Добери фото для слайда «'+pets[s.photos]+'».':s.question.trim().length<8?'Напиши запитання про улюбленців для глядачів виставки.':!s.preview?'Почни показ і перевір усі слайди.':s.preview<7?'Переглянь наступний слайд.':'Заверши показ і збережи свою роботу.';
-  return 'Завантаж презентацію та відкрий її в PowerPoint.';
+  return 'Готово! Переглянь результат пригоди.';
  }
  function album() {
   if(s.preview) return '<div class="ss-paper nature"><small>Показ · '+s.preview+' / 7</small><h3>'+(s.preview===1?'Домашні улюбленці':s.preview===7?'Запитання до глядачів':pets[s.preview-2])+'</h3>'+(s.preview===1?'<p>Ті, хто живуть поруч із нами</p><p>'+escape(s.author)+'</p>':s.preview===7?'<p>'+escape(s.question)+'</p>':photo(s.preview-2))+'</div>'+button(s.preview<7?'next':'check',s.preview<7?'Наступний слайд':'Завершити показ','btn');
@@ -82,8 +60,8 @@ function mount() {
   if(s.stage===0 && !s.goal)body='<p>Перед виступом визнач, для кого він і що мають дізнатися слухачі. Оля запрошує п’ятикласників на фотовиставку тварин. Яка мета допоможе дібрати слайди?</p>'+button('decor','Показати якомога більше анімацій')+button('goal','Познайомити клас із домашніми улюбленцями');
   if(s.stage===1) body='<p>Оля готує слайд про методи дослідження. Застосуй тему «Природа», потім додай заголовок «Вивчення природи».</p>'+button('theme',s.theme?'✓ Тему «Природа» застосовано':'Тема «Природа»')+'<div class="ss-paper '+(s.theme?'nature':'')+'"><small>Слайд 2 · Методи вивчення природи</small><label>Заголовок слайда<input data-field="heading" maxlength="64" value="'+escape(s.heading)+'" placeholder="Введи заголовок"></label><div class="sample-methods '+(s.layout==='pair'?'two':'')+' '+(s.ink==='light'?'pale':'')+'"><p><b>Спостереження</b><br>Стежимо, як проростає зернятко.</p><p><b>Експеримент</b><br>Порівнюємо проростання за різного освітлення.</p></div></div><p><b>Макет.</b> Розмісти два методи поруч.</p>'+button('single','Одна колонка')+button('pair','Дві колонки')+'<p><b>Колір тексту.</b> Перевір, який напис краще видно на світлому тлі.</p>'+button('light','Світлий')+button('dark','Темний')+'<h3>Монтаж слайдів</h3><p>Вилучи зайву копію, додай слайд про вимірювання та впорядкуй ескізи за планом: титульний слайд → спостереження → експеримент → вимірювання.</p><ol>'+s.outline.map((v,i)=>'<li>'+natureTitles[v]+' '+(i?button('up'+i,'↑ Вище'):'')+(i<s.outline.length-1?button('down'+i,'↓ Нижче'):'')+(v==='copy'?button('remove','Вилучити копію'):'')+'</li>').join('')+'</ol>'+(!s.outline.includes('measure')?button('add','Додати слайд «Вимірювання»'):'')+button('check','Перевірити','btn');
   if(s.stage===2) body=album();
-  if(s.finished) body='<p>Твоя презентація містить титульний слайд і п’ять слайдів із фотографіями.'+(s.classic?'':' На завершальному слайді збережено твоє запитання до глядачів.')+' Відкрий файл у PowerPoint, щоб продовжити редагування.</p><div class="actions">'+button('download','Завантажити презентацію (.pptx)','btn')+' <button class="navbtn" data-academy-link="topics">До пригод</button></div>';
-  if(s.stage===2||s.finished)body+='<details class="thought-check"><summary>Практикум у PowerPoint · Методи вивчення природи</summary><p>Відкрий заготовку та збережи власну копію під назвою «Вивчення природи».</p><a class="navbtn" href="./materials/nature-workshop.pptx" download>Завантажити заготовку PPTX</a><ol><li>На титульному слайді заміни напис про автора своїм іменем або псевдонімом.</li><li>Добери тему оформлення. На другому слайді введи заголовок «Вивчення природи».</li><li>На слайдах 3–6 роздивись ілюстрації. Заміни кожен напис «Назва приладу» назвою зображеного приладу. За потреби скористайся описом його призначення.</li><li>Перемісти слайд із лінійкою одразу після слайда з лупою. Переконайся, що кожне зображення залишилося зі своїм поясненням.</li><li>Запусти показ із початку. Перевір порядок, розмір написів та їхню видимість. Заверши показ і збережи зміни.</li></ol><p><b>Самоперевірка.</b> У роботі шість слайдів. У показі можна прочитати всі назви, а після лупи з’являється лінійка.</p></details>';
+  if(s.finished) body='<p>Ти створив фотовиставку й перевірив її в показі на сайті. Усі сім слайдів залишаться в цій пригоді на твоєму пристрої.</p><button class="navbtn" data-academy-link="topics">До пригод</button>';
+  if(s.stage===2||s.finished)body+='<details class="thought-check"><summary>Перевір свою роботу в редакторі</summary><ol><li>На титульному слайді є тема та автор.</li><li>Для порівняння двох методів застосовано макет із двома колонками.</li><li>Ескізи впорядковано: титульний слайд → спостереження → експеримент → вимірювання.</li><li>Текст добре видно на світлому тлі. У фотовиставці є підписані фото та запитання до глядачів.</li><li>Під час показу переглянуто всі слайди.</li></ol></details>';
   host.innerHTML=steps+'<section class="ss-task"><h2 tabindex="-1">'+(parts[s.stage]||'Фотовиставка готова!')+'</h2><p class="ss-tip" role="status">'+tip()+'</p>'+body+'<p class="ss-feedback" role="status"></p></section>';
   host.querySelector('.ss-feedback').textContent=note+(saved?'':' Автозбереження недоступне.');
  }
@@ -93,7 +71,6 @@ function mount() {
  host.onclick=async e=>{
   const b=e.target.closest('[data-slide-action]');if(!b)return;
   const a=b.dataset.slideAction;
-  if(a==='download'){try{await download(s);}catch{wrong('Не вдалося завантажити файл. Перевір з’єднання та натисни кнопку ще раз.');}return;}
   if(a==='decor')return wrong('Анімація — це оформлення. Подумай, що глядачі мають дізнатися.');
   if(a==='goal'){s.goal=true;change('Правильно! Тепер досліди об’єкти.');return;}
   if(a==='pair'||a==='single'){s.layout=a;change();return;}
