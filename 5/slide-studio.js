@@ -3,7 +3,7 @@
 const id = 'slide-studio', key = 'cyfropomich5_slides_v1';
 const parts = ['Знайди об’єкти', 'Оформи слайд', 'Створи фотовиставку'];
 const pets = ['Хом’як', 'Морська свинка', 'Черепаха', 'Кошеня', 'Собака'];
-const petIcons=['🐹','🐭','🐢','🐈','🐕'];
+const petIcons=['🐹','<svg viewBox="0 0 120 85" aria-hidden="true"><ellipse cx="63" cy="51" rx="46" ry="27" fill="#a7643b"/><ellipse cx="47" cy="50" rx="19" ry="25" fill="#f7f1df"/><circle cx="82" cy="37" r="13" fill="#f2e4c8"/><circle cx="27" cy="36" r="11" fill="#a7643b"/><circle cx="24" cy="36" r="6" fill="#e8ae9d"/><circle cx="93" cy="45" r="3" fill="#242f34"/><circle cx="107" cy="55" r="4" fill="#df8890"/><ellipse cx="37" cy="75" rx="9" ry="4" fill="#774832"/><ellipse cx="88" cy="75" rx="9" ry="4" fill="#774832"/></svg>','🐢','🐈','🐕'];
 const meta = {[id]: {world:'workshop', face:0, person:'Олі', parts,
  title:'Студія слайдів', description:'Відредагуй слайд про природу та збери власну фотовиставку.',
  story:'Оля пише: «На шкільній виставці ми покажемо дві презентації. На слайді про дослідження природи зник заголовок, а фотографії домашніх улюбленців лежать окремо. Допоможеш підготувати показ для п’ятикласників?»'}};
