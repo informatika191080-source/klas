@@ -127,6 +127,6 @@ function bind(id){
   const result=Math.max(0,Math.round(100*hits/total*[1,.7,.4][job.attempts])-(job.hint?10:0));job.attempts++;job.best=Math.max(job.best??0,result);redraw();const out=document.querySelector('[data-job-note="'+i+'"]');if(out)out.textContent=(hits===total?'Правильно! ':'Перевір: '+u.tasks[i][2].filter((_,k)=>job.choices[k]!==0).map(f=>f[0]).join(', ')+' ')+hits+' із '+total+' критеріїв. '+feedback;
  });
 }
-function report(){const entries=Object.keys(snapshot());if(!entries.length)return '';return '<details class="panel"><summary>Оцінки за пригоди · 12-бальна шкала</summary>'+entries.map(id=>'<p><b>'+esc(id.startsWith('city/')?'Міська заявка '+id.slice(5):units[id].title)+'</b></p>'+bar(id)).join('')+'</details>';}
+function report(){const entries=Object.keys(snapshot());if(!entries.length)return '';return '<details class="panel lw-report-summary"><summary>Оцінки за пригоди · 12-бальна шкала</summary><p class="tiny">Розгорни картку пригоди, щоб побачити складники оцінки та що залишилося виконати.</p><div class="lw-report-grid">'+entries.map(id=>'<details class="lw-report-item"><summary>'+esc(id.startsWith('city/')?'Міська заявка '+id.slice(5):units[id].title)+'<span>'+(grade(id).final?'Підсумкова':'Поточна')+' · '+grade(id).mark+'/12</span></summary>'+bar(id)+'</details>').join('')+'</div></details>';}
 window.CyfroWorkbook={get,view,bind,reading:id=>routes.includes(id)&&get(id).tab!==1,restore,snapshot,reset,grade,report,question,scoreRows};
 })();

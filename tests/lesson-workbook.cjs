@@ -13,6 +13,7 @@ for(const id of routes){
  for(const tab of [0,2,3,4]){s.tab=tab;const html=api.view(id);assert(html.includes('Практика 50%'));assert(html.includes('aria-current="page"'));assert(html.includes('із 5 розділів'));assert(!html.includes('undefined'));assert(!/Покроково|Промпти для ШІ|PPTX|lesson-figures/.test(html));}
  s.tab=1;assert(!api.reading(id));
 }
+const report=api.report();assert(report.includes('class="lw-report-grid"'));assert.equal((report.match(/class="lw-report-item"/g)||[]).length,routes.length);assert(!report.includes('class="lw-report-item" open'));
 for(const u of Object.values(units)){
  const prompts=new Set();for(let i=0;i<12;i++){const q=api.question(u,i);assert.equal(new Set(q.choices).size,3);assert(q.choices[q.answer]);assert(q.prompt);assert(!prompts.has(q.prompt));prompts.add(q.prompt);}
 }
