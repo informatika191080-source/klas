@@ -207,3 +207,25 @@ body[data-city-preview] #workspace .workbench{min-width:0;max-width:100%}
 body[data-city-preview] #slide-studio .ss-paper.nature{background:linear-gradient(125deg,#e3f5e6,#e7f7fa)!important}
 body[data-city-preview] :is(.dl-explorer,.net-browser,.com-call,.com-chat-window) button:not(.btn){border-radius:3px}
 @media(max-width:700px){.cm-object{flex-basis:65px;padding:5px}.cm-icon{height:58px}.cm-title,.cm-toolbar{font-size:12px}.cm-body{padding:8px}.cm-ppt{grid-template-columns:32px minmax(0,1fr)}}
+
+/* Lesson 01 only: digital classroom simulator. */
+#digital-class{min-width:0;color:#17365c}
+#digital-class .dc-sim-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 16px;background:linear-gradient(115deg,#0752b2,#087dbd);border-radius:15px;color:#fff;font-weight:800;margin:0 0 14px}
+#digital-class .dc-sim-title small{color:#fff;font-weight:500}
+#digital-class .class-stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+#digital-class .class-card,#digital-class .class-bin{min-width:0;background:linear-gradient(145deg,#fff,#eaf5ff);border:1px solid #afd2f6;border-radius:18px;box-shadow:0 5px 12px #244d9222;padding:14px;color:#17365c}
+#digital-class .dc-desk{background:linear-gradient(145deg,#e0f3ff,#bad5ff);border-radius:14px;padding:6px;display:grid;gap:5px}
+#digital-class .class-station-art{display:block;width:100%;height:auto;max-height:180px}
+#digital-class :is(.dc-safe-status,.dc-risk-status){display:block;padding:6px 8px;text-align:center;font-size:12px;border-radius:8px;background:#fff;color:#24466c}
+#digital-class .dc-safe-status{background:#dff7e9;color:#175b3a}
+#digital-class .lab-choice{width:100%;min-height:44px;text-align:left;white-space:normal;overflow-wrap:anywhere;margin:5px 0;background:#fff;color:#17365c;border:1px solid #a3c1e5;border-radius:10px}
+#digital-class .lab-choice.selected,#digital-class .class-token.selected{background:#d6eaff;color:#104785;outline:2px solid #1769c7}
+#digital-class .class-cards-bank,#digital-class .class-bin>div{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+#digital-class .class-token{display:grid;justify-items:center;gap:5px;min-width:0;flex:1 1 90px;padding:9px;background:#fff;border:1px solid #b3cfef;border-radius:14px;color:#17365c;white-space:normal;box-shadow:0 3px 0 #c1d9f5}
+#digital-class .dc-object-art{width:100%;max-width:112px;height:78px;filter:drop-shadow(0 4px 3px #17365c22)}
+#digital-class .class-bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#digital-class .dc-ball-track{background:linear-gradient(#e4f2ff,#c4def7);border:1px solid #a5c3e3;border-radius:14px;overflow:hidden;min-height:150px}
+#digital-class .dc-ball svg{filter:drop-shadow(0 8px 5px #17365c44)}
+#digital-class .dc-medal{width:110px;height:110px;margin:auto;background:var(--city-trophy) center/contain no-repeat}
+#digital-class :is(button):focus-visible{outline:3px solid #1260bd;outline-offset:3px}
+@media(max-width:650px){#digital-class .class-stations,#digital-class .class-property-grid{grid-template-columns:minmax(0,1fr)}#digital-class .class-bins{grid-template-columns:minmax(0,1fr)}#digital-class .dc-object-art{height:65px}}
