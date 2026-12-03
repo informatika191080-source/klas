@@ -1,0 +1,49 @@
+/* Layout for the existing report page; shared portal appearance is retained. */
+.report .progress-tools{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}
+.report .progress-metrics span{display:block;margin-top:7px}
+.report .progress-missions,.report .report-diploma{padding:24px;margin:20px 0}
+.report .progress-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 28px}
+.report .progress-entry{border:2px solid #c7b5e9;border-radius:18px;background:#fff;min-width:0;overflow:hidden}
+.report .progress-entry summary{display:block;cursor:pointer;padding:18px;list-style:none}
+.report .progress-entry summary:after{content:'Докладніше';display:block;margin-top:12px;font-weight:700;color:#674597}
+.report .progress-entry[open] summary:after{content:'Згорнути'}
+.report .progress-entry-title{display:block;font-weight:800;font-size:1.1rem;line-height:1.45;overflow-wrap:anywhere}
+.report .progress-entry-state{display:block;margin:12px 0;color:#4a5a7d}
+.report .progress-entry[data-status=done]{border-color:#78c5a2}
+.report .progress-entry[data-status=active]{border-color:#b39ae5}
+.report .progress-detail{padding:0 18px 20px;border-top:1px solid #ddd4ef;overflow-wrap:anywhere}
+.report .progress-checklist{list-style:none;margin:18px 0;padding:0}
+.report .progress-checklist li{margin:10px 0;line-height:1.5}
+.report .progress-checklist li span{font-weight:800;color:#346c58}
+.report .progress-facts{display:grid;gap:12px}
+.report .progress-facts div{padding:12px;background:#f3f0ff;border-radius:12px}
+.report .progress-facts dt{font-size:1rem}
+.report .progress-facts dd{font-size:1.3rem;font-weight:800;margin:4px 0 0}
+.report .report-diploma>summary{font-size:1.2rem;font-weight:800;cursor:pointer;line-height:1.5}
+.report .report-diploma .report-score span{color:inherit!important}
+.report .progress-entry summary:focus-visible,.report .report-diploma>summary:focus-visible{outline:3px solid #8558c9;outline-offset:-3px}
+@media(max-width:760px){.report .progress-list{grid-template-columns:1fr}.report .progress-missions,.report .report-diploma{padding:16px}.report .progress-tools button{white-space:normal;max-width:100%}}
+.report .progress-tools button[data-progress-filter][aria-pressed=true]{background:#7447c9;color:#fff;border-color:#5f34b0}
+.report .report-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.report .report-metrics>div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:600px){.report .report-metrics{grid-template-columns:1fr}}
+.nush-summary{margin:1.25rem 0;padding:clamp(1rem,3vw,1.8rem)}.nush-summary>p{max-width:78ch;line-height:1.6}.nush-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem;margin:1.2rem 0}.nush-group{border:1px solid #c5dbe5;background:#f7fbff;border-radius:1rem;padding:1rem;min-width:0}.nush-group h3{font-size:1.07rem;line-height:1.4;margin:.15rem 0 .65rem}.nush-group p{margin:.5rem 0}.nush-group summary{cursor:pointer;font-weight:700}.nush-group ul{padding:0;list-style:none;display:grid;gap:.5rem}.nush-group li{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.55rem;border-radius:.55rem;background:#fff}.nush-group li span{min-width:0;overflow-wrap:anywhere}.nush-group li button{flex-shrink:0}.nush-year{border-left:4px solid #547ac0;padding:.5rem 1rem;background:#f4f7ff;border-radius:.4rem}.nush-year p{line-height:1.6}@media(max-width:700px){.nush-grid{grid-template-columns:1fr}.nush-group li{align-items:flex-start;flex-direction:column}}
+
+/* The report needs room for evidence and grades; the older 970px cap was for a short diploma. */
+.container main.report{width:100%;max-width:1160px;min-width:0;margin:14px auto}
+.report .nush-summary{margin:20px 0}.report .nush-grid{gap:16px}
+.report .nush-group{padding:18px;background:#f6f8ff;border-color:#d3c7ed}
+.report .nush-group h3{font-size:1.1rem}.report .nush-group p{line-height:1.55}
+.report .lw-report-summary{padding:24px;margin:20px 0;min-width:0}
+.report .lw-report-summary>summary{cursor:pointer;font-size:1.2rem;font-weight:800;line-height:1.45}
+.report .lw-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.report .lw-report-item{min-width:0;border:2px solid #d4c5ee;border-radius:16px;background:#f8f6ff;overflow:hidden}
+.report .lw-report-item>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;cursor:pointer;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+.report .lw-report-item>summary span{flex:none;font-size:.9rem;background:#fff;border:1px solid #d5c7ed;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.report .lw-report-item[open]>summary{border-bottom:1px solid #d4c5ee}
+.report .lw-report-item .lw-score{margin:12px;box-shadow:none;display:flex;align-items:flex-start}
+.report .lw-report-item .lw-score strong{flex-basis:100%;margin:0}
+.report .lw-report-item .lw-score span{flex:1 1 125px;min-width:0;white-space:normal}
+.report .lw-report-item .lw-score small{flex-basis:100%}
+@media(max-width:800px){.report .lw-report-grid{grid-template-columns:1fr}.report .lw-report-summary{padding:18px}}
+@media(max-width:500px){.report .nush-grid{grid-template-columns:1fr}.report .nush-group{padding:14px}.report .lw-report-item>summary{align-items:flex-start;flex-direction:column}.report .lw-report-item .lw-score{padding:12px}}

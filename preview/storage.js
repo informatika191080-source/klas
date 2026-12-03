@@ -1,0 +1,5 @@
+/* Only the preview uses this namespace. Never write to the original portal keys. */
+const localStorage=(()=>{const prefix='cyfro-preview-2026/';const native=window.localStorage;
+const keys=()=>Array.from({length:native.length},(_,i)=>native.key(i)).filter(k=>k?.startsWith(prefix));
+window.addEventListener('storage',e=>{if(!e.isTrusted)return;if(e.key===null||!e.key.startsWith(prefix)){e.stopImmediatePropagation();return;}e.stopImmediatePropagation();window.dispatchEvent(new StorageEvent('storage',{key:e.key.slice(prefix.length),oldValue:e.oldValue,newValue:e.newValue,url:e.url}));},true);
+return Object.freeze({getItem:k=>native.getItem(prefix+String(k)),setItem:(k,v)=>native.setItem(prefix+String(k),String(v)),removeItem:k=>native.removeItem(prefix+String(k)),clear:()=>keys().forEach(k=>native.removeItem(k)),key:i=>keys()[i]?.slice(prefix.length)??null,get length(){return keys().length}});})();

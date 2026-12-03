@@ -1,0 +1,42 @@
+
+/* Shared visual layer; existing simulator internals remain intact. */
+body[data-city-preview]{background:#9fcaff var(--city-bg) center top/cover fixed no-repeat;color:#081b53;color-scheme:light;font-family:Roboto,Arial,sans-serif}
+body[data-city-preview] .container{max-width:1600px}
+body[data-city-preview] .header{background:linear-gradient(145deg,#04163e,#0753a7);color:white;border-radius:22px;padding:16px;box-shadow:0 8px 20px #16488b55}
+body[data-city-preview] .header .logo{color:white!important}
+body[data-city-preview] .header .logo small{color:#e2f4ff!important}
+body[data-city-preview] .logo-icon{background:var(--city-logo) center/contain no-repeat!important;color:transparent!important;box-shadow:none;border:0}
+body[data-city-preview] .header .navbtn{color:white!important;background:#ffffff15;border:1px solid #ffffff30;border-radius:16px}
+body[data-city-preview] .header .navbtn.active,body[data-city-preview] .header .navbtn[aria-current]{background:linear-gradient(115deg,#009fc8,#1760e4)!important;border-color:#8bf5ff!important;box-shadow:0 4px 8px #001a56}
+body[data-city-preview] .nav-icon{display:inline-block;width:36px;height:36px;flex:none;background-position:center;background-size:contain;background-repeat:no-repeat;color:transparent!important;font-size:0!important}
+body[data-city-preview] [data-go="academy"] .nav-icon{background-image:var(--city-missions)}
+body[data-city-preview] [data-go="report"] .nav-icon{background-image:var(--city-progress)}
+body[data-city-preview] [data-bip-open] .nav-icon{background-image:var(--city-logo)}
+body[data-city-preview] [data-go="guide"] .nav-icon{background-image:var(--city-help)}
+body[data-city-preview] .header a.navbtn .nav-icon{background-image:var(--city-home)}
+body[data-city-preview] :is(.world-welcome,.portal-grade-hero,.campaign-hero,.lw-hero){background:linear-gradient(115deg,#0049cbf5,#006cf6e8 55%,#0084c980)!important;color:white!important;border:2px solid #bcf5ff!important;border-radius:30px!important;box-shadow:0 0 16px #75e9ff,0 8px 15px #2353ac44}
+body[data-city-preview] :is(.world-welcome,.portal-grade-hero,.campaign-hero,.lw-hero) :is(h1,p,em,.gradient,.caps,.campaign-lead){color:white!important;text-shadow:0 2px 3px #003b8c55}
+body[data-city-preview] :is(.world-welcome,.portal-grade-hero,.campaign-hero,.lw-hero) .gradient{background:none}
+body[data-city-preview] .campaign-art{background:var(--city-bip) center/contain no-repeat;min-height:280px}
+body[data-city-preview] .campaign-art>*{visibility:hidden}
+body[data-city-preview] .lw-hero{position:relative;padding-right:clamp(16px,28%,330px);min-height:190px;isolation:isolate}
+body[data-city-preview] .lw-hero::after{content:"";position:absolute;right:10px;top:8px;bottom:8px;width:26%;background:var(--city-lesson) center/contain no-repeat;z-index:-1;pointer-events:none}
+body[data-city-preview] :is(.lw-card,.lw-panel,.lw-score,.report-diploma,.portal-tools){background:linear-gradient(145deg,#fff,#e4f1ff);border:2px solid white;border-radius:24px;box-shadow:0 6px 13px #376cc44c;color:#102656}
+body[data-city-preview] .lw-tabs{gap:10px}
+body[data-city-preview] .lw-tabs button{--icon:var(--city-theory);--tone:#006bea;--light:#b6ebff;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:linear-gradient(145deg,#fff,var(--light));color:#102656;border:2px solid white;border-radius:22px;box-shadow:0 5px 9px #3263b94a;white-space:normal;padding:10px;font-weight:800}
+body[data-city-preview] .lw-tabs button::before{content:"";width:48px;height:48px;background:var(--icon) center/contain no-repeat}
+body[data-city-preview] .lw-tabs button:nth-child(2){--icon:var(--city-simulator);--tone:#8138eb;--light:#e0c8ff}
+body[data-city-preview] .lw-tabs button:nth-child(3){--icon:var(--city-practice);--tone:#d65a00;--light:#ffe2ad}
+body[data-city-preview] .lw-tabs button:nth-child(4){--icon:var(--city-test);--tone:#008d83;--light:#a5f5e8}
+body[data-city-preview] .lw-tabs button:nth-child(5){--icon:var(--city-trophy);--tone:#3155d9;--light:#c8ddff}
+body[data-city-preview] .lw-tabs button[aria-current]{outline:3px solid var(--tone);outline-offset:1px}
+body[data-city-preview] .lw-score strong{color:#1244ab}
+body[data-city-preview] .lw-score span{background:#e4edff;color:#163b78;border-radius:12px}
+body[data-city-preview] .live-bip-face{background:var(--city-logo) center/contain no-repeat}
+body[data-city-preview] .live-bip-face .live-bip-head{visibility:hidden}
+body[data-city-preview] .live-bip-launch{background:linear-gradient(145deg,#007bb5,#204dd5);box-shadow:0 5px 15px #123d87}
+body[data-city-preview] .live-bip-panel{background:#102f68;border:2px solid #9feeff}
+body[data-city-preview] .city-preview-note{background:#fff;padding:12px;border-radius:12px;color:#173568}
+@media(min-width:1000px){body[data-city-preview][data-grade="5"] #root{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start;padding:16px;max-width:1600px}body[data-city-preview][data-grade="5"] #root>.header{grid-column:1;grid-row:1/span 2;position:sticky;top:16px;display:flex;flex-direction:column;align-items:stretch;min-height:75vh;margin:0}body[data-city-preview][data-grade="5"] #root>.header .toplinks{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:20px}body[data-city-preview][data-grade="5"] #root>.header .navbtn{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:8px;min-height:54px}body[data-city-preview][data-grade="5"] #root>.header .logo{flex-wrap:wrap}body[data-city-preview][data-grade="5"] #root>:not(.header){grid-column:2;min-width:0}}
+@media(max-width:700px){body[data-city-preview]{background-position:left center;background-size:auto 100vh}body[data-city-preview] .lw-hero{padding:16px 16px 115px}body[data-city-preview] .lw-hero::after{width:145px;height:105px;top:auto;bottom:4px;right:calc(50% - 72px)}body[data-city-preview] .lw-tabs button{flex:1 1 29%;min-height:85px;font-size:13px}body[data-city-preview] .lw-tabs button::before{width:36px;height:36px}}
+@media print{body[data-city-preview]{background:white!important}}
