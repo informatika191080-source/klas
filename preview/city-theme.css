@@ -157,3 +157,11 @@ body[data-city-preview] .lw-illustration strong{font-size:1.25rem}
 body[data-city-preview] .lw-card article{min-width:0}
 @media(max-width:700px){body[data-city-preview]::before{height:760px;background-position:left top}}
 @media print{body[data-city-preview]::before{display:none}}
+
+/* Transparent independent illustrations; preserve the native learning controls. */
+body[data-city-preview] .city-transparent-scene{object-fit:contain;padding:15px 12px 4px}
+body[data-city-preview] .city-success-art{display:block;width:min(100%,340px);height:auto;margin:0 auto 16px}
+body[data-city-preview] .city-hero-topic{object-fit:contain}
+body[data-city-preview] .city-topic-art{object-fit:contain;max-height:300px}
+body[data-city-preview] .mission-cover:has(.city-transparent-scene){background:linear-gradient(145deg,#d9f3ff,#a7c9ff)}
+body[data-city-preview] .mission-cover:has(.city-transparent-scene) .face{width:clamp(60px,20%,100px);height:110px;align-self:end}
