@@ -146,3 +146,14 @@ body[data-city-preview] .lw-illustration{background:#f7fbff;border-color:#bad4f7
 body[data-city-preview] .lw-illustration strong{color:#17376b}
 body[data-city-preview] .lw-tabs button[data-lw]{grid-column:auto;grid-row:auto}
 @media(max-width:700px){body[data-city-preview] .city-hero-topic{float:none;width:100%;max-width:230px;margin:0 auto 12px}body[data-city-preview] .lw-tabs button[data-lw="tab4"]{grid-column:1/-1}}
+
+/* One city image in normal document flow, with an alpha fade based on its own height. */
+html:has(body[data-city-preview]){background:#a7d7ff}
+body[data-city-preview]{position:relative;isolation:isolate;background:#a7d7ff!important;background-image:none!important}
+body[data-city-preview]::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 0 auto;height:clamp(560px,56.25vw,1100px);background:var(--city-bg) center top/cover no-repeat;mask-image:linear-gradient(to bottom,#000 0%,#000 50%,rgba(0,0,0,.8) 65%,rgba(0,0,0,.35) 83%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 50%,rgba(0,0,0,.8) 65%,rgba(0,0,0,.35) 83%,transparent 100%)}
+body[data-city-preview] .lw-illustration{min-height:0;gap:12px;padding:18px;background:linear-gradient(145deg,#fff,#e5f2ff);border:2px solid #c1e6ff}
+body[data-city-preview] .lw-illustration-example{font-size:1rem;line-height:1.55;text-align:left}
+body[data-city-preview] .lw-illustration strong{font-size:1.25rem}
+body[data-city-preview] .lw-card article{min-width:0}
+@media(max-width:700px){body[data-city-preview]::before{height:760px;background-position:left top}}
+@media print{body[data-city-preview]::before{display:none}}
