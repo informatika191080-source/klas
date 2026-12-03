@@ -6,3 +6,48 @@
 .lw-score small{flex:1 0 100%;color:#435c69;font-size:.85rem}.lw-panel textarea{box-sizing:border-box;width:100%;font:inherit;border:1px solid #9fb4c0;border-radius:.6rem;padding:.6rem}.lw-panel small,.lw-card small{font-weight:700;color:#486476}
 
 .lw-illustration{display:grid;justify-items:center;gap:.7rem;max-width:28rem;width:100%;padding:1.2rem;border-radius:1.2rem;background:linear-gradient(135deg,#f5fff5,#e5f5fb);border:2px solid #a4dacc;box-shadow:0 .5rem 1.5rem #16494b18}.lw-illustration-icon{font-size:3.5rem}.lw-illustration strong{font-size:1.35rem;color:#144b56}.lw-illustration-arrow{font-size:1.6rem;color:#187a6c}.lw-illustration-example{padding:.9rem;background:white;border-radius:.8rem;color:#234254;width:100%;overflow-wrap:anywhere}
+
+
+/* Digital city pilot: scoped to the learning-resources lesson only. */
+main.stage:has(.lw-header[data-design-preview="digital-city"]){
+ --city-blue:#3155d9;--city-ink:#172844;--city-muted:#40567b;
+ background:#f0f5ff;color:var(--city-ink);border:1px solid #c7d6f4;
+ border-radius:26px;box-shadow:0 12px 35px #3155d914;
+ font-family:Roboto,Arial,sans-serif;
+}
+[data-design-preview="digital-city"] .lw-hero{
+ background:radial-gradient(circle at 92% 12%,#8064e955,transparent 38%),linear-gradient(125deg,#2446b6,#3155d9);
+ color:#fff;border:0;border-radius:24px;box-shadow:0 8px 0 #203c9a;
+ padding:clamp(20px,4vw,36px);margin-bottom:20px;
+}
+[data-design-preview="digital-city"] .lw-hero h1{color:white;font-size:clamp(27px,4vw,44px);letter-spacing:-.025em;overflow-wrap:anywhere}
+[data-design-preview="digital-city"] .lw-hero p,[data-design-preview="digital-city"] .lw-hero small{color:#edf3ff}
+[data-design-preview="digital-city"] .lw-hero .navbtn{background:#fff;color:#2446b6;border:1px solid #dbe5ff}
+[data-design-preview="digital-city"] .lw-score{border:1px solid #c7d6f4;border-radius:20px;box-shadow:0 4px 12px #3155d90d;padding:16px}
+[data-design-preview="digital-city"] .lw-score strong{color:#2446b6;font-size:19px}
+[data-design-preview="digital-city"] .lw-score span{background:#e8edff;color:#243c89;border-radius:10px}
+[data-design-preview="digital-city"] .lw-score span:nth-of-type(1){background:#fff0cc;color:#785000}
+[data-design-preview="digital-city"] .lw-score span:nth-of-type(2){background:#eee8ff;color:#503598}
+[data-design-preview="digital-city"] .lw-score span:nth-of-type(3){background:#dff8f4;color:#11675e}
+[data-design-preview="digital-city"] .lw-tabs .navbtn{min-height:48px;background:white;color:#294584;border:1px solid #b9caf0;border-radius:14px;font-weight:700}
+[data-design-preview="digital-city"] .lw-tabs [aria-current]{background:#3155d9;color:white;border-color:#3155d9;box-shadow:0 4px 0 #203c9a}
+main.stage:has([data-design-preview="digital-city"]) :is(.lw-card,.lw-panel){background:#fff;border:1px solid #cad8f1;border-radius:22px;box-shadow:0 6px 20px #3155d910;color:#172844}
+main.stage:has([data-design-preview="digital-city"]) .lw-card figure{background:radial-gradient(circle at 25% 15%,#fff,transparent 55%),linear-gradient(135deg,#dce8ff,#e4ddff)}
+main.stage:has([data-design-preview="digital-city"]) .lw-illustration{background:#fff;border-color:#b7cbf8;border-radius:22px;box-shadow:0 6px 0 #b7cbf8}
+main.stage:has([data-design-preview="digital-city"]) .lw-illustration strong{color:#294584}
+main.stage:has([data-design-preview="digital-city"]) :is(.lw-card article,.lw-panel) :is(h2,h3){color:#172844}
+main.stage:has([data-design-preview="digital-city"]) :is(.lw-card article,.lw-panel) p{color:#40567b}
+main.stage:has([data-design-preview="digital-city"]) :is(.lw-card,.lw-panel,.lw-foot) .btn:not(.secondary):not(.ghost),main.stage:has([data-design-preview="digital-city"]) #learning-resources .lr-actions .btn:not(.secondary):not(.ghost){background:#3155d9;color:white;border:1px solid #2446b6;box-shadow:0 4px 0 #203c9a;border-radius:14px}
+main.stage:has([data-design-preview="digital-city"]) :is(.lw-card,.lw-panel,.lw-foot) .navbtn{background:#fff;color:#294584;border:1px solid #b9caf0;border-radius:14px}
+main.stage:has([data-design-preview="digital-city"]) :is(.lw-panel select,.lw-panel textarea,.lw-panel input:not([type="checkbox"]):not([type="radio"])){background:#fff;color:#172844;border:1px solid #a6b9df}
+main.stage:has([data-design-preview="digital-city"]) :is(.lw-tabs button,.lw-panel button,.lw-foot button,.lw-pager button){min-height:44px}
+main.stage:has([data-design-preview="digital-city"]) :is(button,a,input,select,textarea):focus-visible{outline:3px solid #2446b6;outline-offset:3px}
+main.stage:has([data-design-preview="digital-city"]) #learning-resources :is(.lr-pane,.lr-mission,.lr-water-model,.lr-reader,.lr-report-banner){border-color:#b7cbf8;border-radius:22px;box-shadow:0 5px 14px #3155d912}
+main.stage:has([data-design-preview="digital-city"]) #learning-resources .lr-ocean{background:radial-gradient(ellipse at 20% 10%,#d7f8f4,#dbe7ff 65%,#e9e0ff)}
+main.stage:has([data-design-preview="digital-city"]) #learning-resources .lr-island{border-color:#aabff0;box-shadow:0 6px 0 #aabff0}
+main.stage:has([data-design-preview="digital-city"]) #learning-resources .lr-island.is-selected{border-color:#6549cf;box-shadow:0 6px 0 #a996e8}
+@media(max-width:650px){
+ main.stage:has([data-design-preview="digital-city"]){padding:12px;border-radius:18px}
+ [data-design-preview="digital-city"] .lw-tabs button{flex:1 1 30%;font-size:14px;overflow-wrap:anywhere}
+ [data-design-preview="digital-city"] .lw-score span{font-size:13px}
+}
