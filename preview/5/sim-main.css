@@ -1,0 +1,25 @@
+
+/* Main lesson simulators only. */
+[data-lesson-simulator]{--sim-ink:#17365c;--sim-edge:#a8c8e8;--sim-blue:#1765ac}
+[data-lesson-simulator] :is(#workspace,#messages-mission,#data-processes,#global-network,#communication-hub,#learning-resources,#slide-studio,#download-rescue){min-width:0;max-width:100%}
+[data-lesson-simulator] :is(.sim-window,.editor,.inspector,.msg-editor,.dp-slide-edit,.dl-explorer,.dl-editor,.net-browser,.com-chat-window,.com-call,.lr-reader,.lr-lab){background:#fff;border:1px solid #90adc9;border-radius:3px;box-shadow:0 6px 16px #1c477321;min-width:0;color:var(--sim-ink)}
+[data-lesson-simulator] .sim-caption{background:#1765ac;color:white;padding:9px 12px;font-weight:700;font-size:14px;line-height:1.5}
+[data-lesson-simulator] .sim-ribbon{display:flex;align-items:center;gap:4px;flex-wrap:wrap;background:#eef1f5;border-bottom:1px solid #bac8d5;padding:5px;color:#233c5b;font:14px "Segoe UI",Arial,sans-serif}
+[data-lesson-simulator] .sim-ribbon span{padding:5px 8px}
+[data-lesson-simulator] .sim-work-content{padding:clamp(10px,2vw,20px);min-width:0}
+[data-lesson-simulator] :is(.editor-bar,.com-chat-top,.com-call-header){background:#1765ac!important;color:white!important;border-radius:0!important}
+[data-lesson-simulator] :is(.editor-bar,.com-chat-top,.com-call-header) :is(b,strong,small,span){color:inherit}
+[data-lesson-simulator] :is(.msg-investigation,.msg-broadcast,.dp-pane,.dp-task,.net-task,.dl-quest,.com-task,.com-pane,.lr-task,.lr-pane,.ss-task,.brief){border:1px solid var(--sim-edge);background:linear-gradient(150deg,#fff,#eaf5ff);color:var(--sim-ink);border-radius:17px;box-shadow:0 4px 12px #17498212;min-width:0}
+[data-lesson-simulator] :is(.msg-samples,.dp-carriers,.net-results,.dl-grid,.com-support-grid,.lr-article-cards,.ss-gallery){gap:12px;min-width:0}
+[data-lesson-simulator] :is(.msg-samples,.dp-carriers,.net-results,.com-support-grid,.lr-article-cards) > *{min-width:0;overflow-wrap:anywhere}
+[data-lesson-simulator] :is(.msg-samples button,.dp-carrier,.net-results article,.com-request,.lr-island,.ss-gallery button){border:1px solid #a7c9e9;border-radius:12px;background:#fff;color:#17365c;box-shadow:0 3px 0 #c6ddf2}
+[data-lesson-simulator] :is(.msg-slide-preview,.dp-slide-edit,.ss-paper){max-width:100%;min-width:0;box-sizing:border-box}
+[data-lesson-simulator] :is(.context-menu,.dl-explorer .dl-file,.net-line input){border-radius:2px!important}
+[data-lesson-simulator] .context-menu{background:#f8f8f8!important;color:#172c45!important;border:1px solid #a6b1bf!important;box-shadow:3px 4px 10px #0003}
+[data-lesson-simulator] .context-menu button{background:#f8f8f8;color:#172c45;border:0;text-align:left;border-radius:0}
+[data-lesson-simulator] .context-menu button:hover{background:#d5eaff}
+[data-lesson-simulator] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select){max-width:100%;min-width:0;box-sizing:border-box;background:#fff;color:#18334f;border:1px solid #9eb6d1;font-size:16px}
+[data-lesson-simulator] button:focus-visible{outline:3px solid #0874d4;outline-offset:3px}
+[data-lesson-simulator] :is(.net-document,.dl-editor,.com-inbox,.lr-reader){overflow-wrap:anywhere}
+[data-lesson-simulator] .ss-work-window .ss-paper{margin-inline:auto;width:min(100%,44rem);box-sizing:border-box}
+@media(max-width:700px){[data-lesson-simulator] :is(.workbench,.dp-two,.dp-three,.com-two,.lr-two,.dl-grid,.dl-editor){grid-template-columns:minmax(0,1fr)!important}[data-lesson-simulator] .sim-ribbon{font-size:12px}[data-lesson-simulator] .sim-ribbon span{padding:4px 6px}}
