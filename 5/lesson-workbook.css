@@ -51,3 +51,49 @@ main.stage:has([data-design-preview="digital-city"]) #learning-resources .lr-isl
  [data-design-preview="digital-city"] .lw-tabs button{flex:1 1 30%;font-size:14px;overflow-wrap:anywhere}
  [data-design-preview="digital-city"] .lw-score span{font-size:13px}
 }
+
+
+/* Approved-reference layout, limited to the pilot lesson. */
+#root:has(.city-dashboard){max-width:1600px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:start;padding:20px 24px 70px}
+body:has(.city-dashboard){background:radial-gradient(ellipse at 80% 0,#bbd5ff,transparent 65%),radial-gradient(ellipse at 0 80%,#b9efed,transparent 45%),#e8f1ff}
+#root:has(.city-dashboard)>.student-header{grid-column:1;grid-row:1/span 2;position:sticky;top:20px;align-self:start;display:flex;flex-direction:column;align-items:stretch;background:linear-gradient(155deg,#072451,#123e84);border-radius:24px;color:white;padding:22px 14px;margin:0;box-shadow:0 12px 26px #0d2e6a40;min-height:70vh}
+#root:has(.city-dashboard)>.student-header .logo{color:white!important;font-size:21px;gap:8px;letter-spacing:-.04em;flex-wrap:wrap}
+#root:has(.city-dashboard)>.student-header .logo small{color:#cce2ff;font-size:10px}
+#root:has(.city-dashboard)>.student-header .logo-icon{background:linear-gradient(140deg,#fff,#72dbff);box-shadow:0 3px 8px #0004}
+#root:has(.city-dashboard)>.student-header .toplinks{display:flex;flex-direction:column;gap:9px;width:100%;margin-top:22px}
+#root:has(.city-dashboard)>.student-header .navbtn{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:56px;text-align:left;padding:12px;color:white!important;background:transparent;border:1px solid transparent;border-radius:16px;box-shadow:none;font-size:16px;text-decoration:none}
+#root:has(.city-dashboard)>.student-header .navbtn.active{background:linear-gradient(120deg,#008cad,#225ee9);border-color:#55dcff;box-shadow:0 4px 10px #021d4c80}
+#root:has(.city-dashboard)>.student-header .navbtn:hover{background:#ffffff20}
+#root:has(.city-dashboard)>.student-header .nav-icon{font-size:26px}
+#root:has(.city-dashboard)>main,#root:has(.city-dashboard)>.game-layout,#root:has(.city-dashboard)>.footer{grid-column:2;min-width:0;width:100%}
+main.stage:has(.city-dashboard){background:linear-gradient(145deg,#f5f9ff,#dfeaff);padding:clamp(12px,2vw,24px);width:100%;max-width:none}
+.city-crumb{padding:10px 16px;background:white;border:1px solid #d4e2ff;border-radius:24px;color:#163b87;font-size:14px;font-weight:700;margin-bottom:14px}
+[data-design-preview="digital-city"] .lw-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 28%;align-items:center;gap:12px;background:radial-gradient(circle at 85% 15%,#22c6e8,transparent 55%),linear-gradient(120deg,#134bdb,#086fbd);border:2px solid #bfe8ff;box-shadow:0 7px 18px #1758bd35;min-height:220px}
+.city-hero-copy{min-width:0;position:relative;z-index:1}
+.city-hero-copy small{display:inline-block!important;background:#d3f9ff;color:#143b89!important;padding:7px 12px;border-radius:30px;margin:0!important}
+.city-hero-art{position:relative;min-height:160px;display:grid;place-items:center;isolation:isolate}
+.city-hero-art span{position:absolute;font-size:clamp(46px,7vw,100px);filter:drop-shadow(0 8px 8px #06285770)}
+.city-hero-art span:nth-child(1){top:0;right:0}.city-hero-art span:nth-child(2){bottom:0;left:0}.city-hero-art span:nth-child(3){bottom:0;right:0;font-size:clamp(32px,4vw,60px)}
+.city-intro{display:grid;grid-template-columns:130px minmax(0,1fr) minmax(0,1.2fr);gap:14px;align-items:center;margin:18px 0}
+.city-bip{display:block;width:100%;max-height:180px;filter:drop-shadow(0 5px 7px #2c61b32b)}
+.city-speech,.city-progress{padding:16px;background:linear-gradient(140deg,#fff,#e9f6ff);border:2px solid #fff;border-radius:20px;box-shadow:0 5px 12px #4778b426;color:#172844;min-width:0}
+.city-speech strong{color:#1851ca}.city-speech p{margin:6px 0 0;font-size:15px;line-height:1.45}
+.city-progress strong{font-size:18px;color:#152d60}.city-progress small{color:#40567b}
+.city-progress-line{display:flex;align-items:center;gap:10px;margin:10px 0;color:#143b89;font-size:24px}
+.city-progress-line progress{width:100%;height:17px;accent-color:#009e64;border:none;border-radius:16px;overflow:hidden}
+.city-progress-line progress::-webkit-progress-bar{background:#b9cfed;border-radius:16px}.city-progress-line progress::-webkit-progress-value{background:linear-gradient(90deg,#00aa72,#17c996);border-radius:16px}
+[data-design-preview="digital-city"] .city-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+[data-design-preview="digital-city"] .city-cards .city-card{--tone:#135bd7;--tint:#d8edff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:8px;min-width:0;min-height:210px;padding:16px 9px 12px;background:linear-gradient(150deg,#fff,var(--tint));color:#142b5b;border:2px solid white;border-radius:22px;box-shadow:0 6px 12px #3155d925;white-space:normal}
+[data-design-preview="digital-city"] .city-card.violet{--tone:#6933c7;--tint:#e6dbff}
+[data-design-preview="digital-city"] .city-card.teal{--tone:#007c81;--tint:#cbf5ef}
+[data-design-preview="digital-city"] .city-card.orange{--tone:#b95000;--tint:#ffe9c9}
+[data-design-preview="digital-city"] .city-card[aria-current]{outline:3px solid var(--tone);outline-offset:2px}
+.city-card-icon{width:56px;height:56px;display:grid;place-items:center;border-radius:50%;font-size:29px;background:linear-gradient(150deg,#ffffff80,transparent),var(--tone);box-shadow:0 4px 6px #0003}
+.city-card strong{font-size:clamp(15px,1.5vw,20px);overflow-wrap:anywhere}
+.city-card>span:not(.city-card-icon):not(.city-card-action){font-size:14px;color:#28426e}
+.city-card .city-status{font-size:12px;color:#25486a;background:#ffffffb8;border-radius:12px;padding:6px}
+.city-card-action{margin-top:auto;width:100%;padding:10px 4px;background:var(--tone);color:white;border-radius:13px;font-size:14px;font-weight:700;box-shadow:0 3px 5px #0002}
+.city-result-link{display:flex;justify-content:flex-end;margin:12px 0}
+.city-result-link .navbtn{background:#fff;color:#2446b6;border:1px solid #b9caf0;min-height:44px}
+@media(max-width:1050px){#root:has(.city-dashboard){grid-template-columns:190px minmax(0,1fr);gap:12px;padding:12px 14px 65px}.city-intro{grid-template-columns:95px 1fr}.city-progress{grid-column:1/-1}.city-hero-art{min-height:125px}[data-design-preview="digital-city"] .city-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#root:has(.city-dashboard){display:block;padding:10px 10px 75px}#root:has(.city-dashboard)>.student-header{position:static;min-height:0;margin-bottom:12px;padding:12px}#root:has(.city-dashboard)>.student-header .toplinks{flex-direction:row;flex-wrap:wrap;gap:6px;margin-top:10px}#root:has(.city-dashboard)>.student-header .navbtn{flex:1 1 40%;font-size:13px;min-height:44px;padding:8px;gap:6px}#root:has(.city-dashboard)>.student-header .nav-icon{font-size:20px}[data-design-preview="digital-city"] .lw-hero{grid-template-columns:1fr;min-height:0}.city-hero-art{display:none}.city-crumb{font-size:12px}.city-intro{gap:8px;grid-template-columns:80px minmax(0,1fr)}.city-speech,.city-progress{padding:12px}.city-card strong{font-size:16px}.city-card .city-status{font-size:11px}}
