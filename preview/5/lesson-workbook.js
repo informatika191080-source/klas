@@ -76,7 +76,7 @@ function bar(id){const g=grade(id),pending=remaining(id),fmt=x=>x===null?'—':M
 function btn(action,label,cls='navbtn',attrs=''){return '<button type="button" class="'+cls+'" data-lw="'+action+'" '+attrs+'>'+label+'</button>';}
 function header(id){
  const u=unitFor(id),s=get(id),done=[s.seen.includes(0),simStatus(id).done,s.jobs.every(j=>j.best!==null),s.answers.length===12,grade(id).final];
- return '<section class="lw-header"><div class="lw-hero"><button class="navbtn" data-go="'+(id.startsWith('city/')?'home':'academy')+'">← До пригод</button><small>5 клас · '+done.filter(Boolean).length+' із 5 розділів</small><h1>'+esc(u.title)+'</h1><p>'+esc(u.goal)+'</p></div><div data-lw-score>'+bar(id)+'</div><nav class="lw-tabs" aria-label="Розділи пригоди">'+tabs.map((t,i)=>btn('tab'+i,(done[i]?'✓ ':'')+(i+1)+'. '+t,'navbtn',s.tab===i?'aria-current="page"':'')).join('')+'</nav></section>';
+ return '<section class="lw-header"><div class="lw-hero"><button class="navbtn" data-go="'+(id.startsWith('city/')?'home':'academy')+'">← До пригод</button><small>5 клас · '+done.filter(Boolean).length+' із 5 розділів</small><h1>'+esc(u.title)+'</h1><p>'+esc(u.goal)+'</p></div><div class="city-assistant-pair"><span class="city-assistant-art" role="img" aria-label="Біп"></span><div class="city-assistant-speech"><strong>Біп</strong><p>Обирай навчальний розділ. Якщо потрібна підказка, відкрий допомогу.</p></div></div><div data-lw-score>'+bar(id)+'</div><nav class="lw-tabs" aria-label="Розділи пригоди">'+tabs.map((t,i)=>btn('tab'+i,(done[i]?'✓ ':'')+(i+1)+'. '+t,'navbtn',s.tab===i?'aria-current="page"':'')).join('')+'</nav></section>';
 }
 const icons={
  'digital-class':['🔌','🚲','🌧️','📏','🔵','↔️'],objects:['🧩','🎛️','🖱️','📂','🧰','⌨️'],messages:['✉️','👁️','🔊','👆','📺','💡'],
