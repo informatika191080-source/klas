@@ -49,3 +49,17 @@ body[data-city-preview] .city-assistant-speech{position:relative;background:line
 body[data-city-preview] .city-assistant-speech strong{color:#0037bd;font-size:20px}body[data-city-preview] .city-assistant-speech p{margin:6px 0 0;line-height:1.45}
 @media(max-width:700px){body[data-city-preview]{background-position:left top!important;background-size:auto 700px!important}.city-assistant-pair{grid-template-columns:1fr!important;gap:6px!important}.city-assistant-art{height:160px!important}.city-assistant-speech{text-align:center}}
 @media print{body[data-city-preview]{background:white!important}.city-assistant-pair{display:none!important}}
+
+/* Independent transparent PNG characters, using original role and reaction handlers. */
+body[data-city-preview] :is(.city-character-3d,.city-person-3d){display:block;width:100%;height:100%;object-fit:contain;object-position:center;max-width:100%;max-height:100%}
+body[data-city-preview] .character-avatar{width:100px;height:112px}
+body[data-city-preview] .character-team.compact .character-avatar{width:65px;height:76px}
+body[data-city-preview] .world-hero-character .city-character-3d{filter:drop-shadow(0 8px 8px #16488b50)}
+body[data-city-preview] .mission-cover .face{background:transparent!important;border:0!important;box-shadow:none!important;width:100px;height:128px;overflow:visible}
+body[data-city-preview] .portrait-frame{overflow:visible}
+body[data-city-preview] .live-bip-role .city-character-3d{width:48px;height:58px}
+body[data-city-preview] .mission-team .city-character-3d{width:48px;height:58px}
+body[data-city-preview] .portrait.is-happy{animation:hero-celebrate .6s ease-out 1}
+body[data-city-preview] .portrait.is-concerned{animation:hero-breathe 1.8s ease-in-out 1}
+@media(max-width:680px){body[data-city-preview] .character-avatar,body[data-city-preview] .character-team.compact .character-avatar{width:60px;height:76px}body[data-city-preview] .mission-cover .face{width:85px;height:110px}}
+@media(prefers-reduced-motion:reduce){body[data-city-preview] :is(.city-character-3d,.city-person-3d){animation:none!important}}
