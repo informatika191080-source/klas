@@ -23,9 +23,11 @@ const curriculum=[
 // The methodological adventure is separate from the numbered lesson curriculum.
 const extraTopics=[
  {id:'networks',title:'Комп’ютерна мережа. Спільні ресурси',routes:['city/1','city/2','city/7']},
- {id:'internet-search',title:'Глобальна мережа Інтернет. Пошук відомостей',routes:['city/6','city/5']},
- {id:'media-check',title:'Критичне оцінювання медіатекстів',routes:['city/3']},
- {id:'internet-downloads',title:'Завантаження даних з Інтернету. Авторське право',routes:['city/4','city/8']}
+ {id:'city-browser',title:'Браузер: вкладки та історія',routes:['city/6']},
+ {id:'internet-search',title:'Інтернет-пошук',routes:['city/5']},
+ {id:'internet-communication',title:'Безпека в месенджері',routes:['city/3']},
+ {id:'city-copyright',title:'Авторство й умови використання',routes:['city/4']},
+ {id:'city-mail',title:'Безпека електронної пошти',routes:['city/8']}
 ];
 const cityGroups=()=>extraTopics.map(topic=>({...topic,indices:topic.routes.map(route=>Number(route.split('/')[1])-1)}));
 const cityOrder=()=>cityGroups().flatMap(topic=>topic.indices);
@@ -54,7 +56,7 @@ function cityCard(i,next){const status=missionStatus(i),entry=routeEntry('city/'
   'З’ясуй, чому недоступна спільна папка, та безпечно передай зміни.',
   'Розпізнай небезпечний лист і вибери дії після відкриття підозрілого вкладення.'
  ];
- return missionCard({route:entry.hash,title:levelsNames[i],description:descriptions[i],world:i===2||i===7?'messages':i===3?'workshop':'city',face:i,topic:cardTopic(entry.hash),done:status.closed,started:entry.started,parts:status.done,next:i===next});
+ return missionCard({route:entry.hash,title:levelsNames[i],description:descriptions[i],world:i===2||i===7?'messages':i===3?'workshop':'city',face:i,topic:topicFor(entry.hash)?.title||'Мережі та інтернет',done:status.closed,started:entry.started,parts:status.done,next:i===next});
 }
 function citySections(next){return '<div class="learning-cards curriculum-grid">'+cityOrder().map(i=>cityCard(i,next)).join('')+'</div>';}
 const keys={'slide-studio':'cyfropomich5_slides_v1','digital-class':'cyfropomich5_lesson01_v1',objects:'cyfropomich5_lesson02_v1',messages:'cyfropomich5_lesson03_v1','data-processes':'cyfropomich5_lesson04_v1','web-search':'cyfropomich5_web_search_v1','media-detective':'cyfropomich5_media_detective_v1','download-rescue':'cyfropomich5_download_rescue_v1','communication-hub':'cyfropomich5_lesson14_v1','learning-resources':'cyfropomich5_lesson15_16_v1'};

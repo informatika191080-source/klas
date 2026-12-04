@@ -126,3 +126,6 @@ body[data-city-preview][data-grade="5"] #root .city-extra-workspace #m1-note{
   border:1px solid #9eb6d1;
   border-radius:8px;
 }
+body[data-city-preview][data-grade="5"] #root :is(.city-extra-page,.city-extra-sim) .lw-hero h1[tabindex="-1"]:focus {
+  outline:none;
+}
