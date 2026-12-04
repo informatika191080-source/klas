@@ -5,13 +5,16 @@
  const get=id=>document.getElementById(id),mission=!!document.querySelector('[data-mission]');
  const stages=['theory','sim','quiz','practice','progress'];
  const names=['Теорія','Симулятор','Тест','Практика','Результат'];
- const hints={
+ const isOS=document.documentElement.dataset.grade9Lesson==='02';
+ const baseHints={
   theory:['Порівняй складові на прикладі бібліотеки: чи це людина, фізичний пристрій, програма або запис?','У прикладі зі штрихкодом знайди, де дані отримали, записали, опрацювали й передали.'],
   sim:["Зчитай бірку велосипеда на стійці. Код з’явиться в рядку «Результат сканування».","Шукай кнопку «Зчитати бірку» під малюнком велосипеда. Журнал ще не має змінитися."],
   quiz:['Відкрий тест і відповідай по одному запитанню. У залік іде перша відповідь.','Після завершення відкрий «Розібрати відповіді» й прочитай пояснення.'],
   practice:['У першій роботі обери установу. Потім запиши, які дані вона зберігає, хто ними користується та навіщо.','Щоб скласти схему, введи хто й які дані передає в обох напрямках. У другій роботі відкрий список програм і джерела ліцензій.'],
   progress:['Перевір три розділи, які дають бал. Якщо якогось ще немає, повернись до нього.', 'Чернетка власної схеми не змінює автоматичний бал.']
  };
+ const hints=isOS?window.CyfroLesson02.hints:baseHints;
+ const simHelp=()=>isOS?window.CyfroOSHelp():rentalHints[activeSim()];
  const stageNow=()=>stages.includes(location.hash.slice(1))?location.hash.slice(1):'theory';
  let open=false,stage=stageNow(),reply='',origin,lit,wait;
  const feedback=new Map(),levels=new Map(),fails=new Map();
@@ -24,9 +27,9 @@
  const selected=()=>stage==='sim'?activeSim():0;
  const key=()=>stage+':'+selected();
  function context(){
-  if(!mission)return {title:'9 клас · ЦифроПоміч',text:'Відкрий «Інформаційні системи та програмне забезпечення»: там є теорія, тренування, тест і практична робота.'};
+  if(!mission)return {title:'9 клас · ЦифроПоміч',text:'На сторінці «Пригоди» обери урок. У кожному є теорія, симулятор, тест, практика й результат.'};
   if(stage==='sim'&&get('sim-trophy')&&!get('sim-trophy').hidden)return {title:'Симулятор завершено',text:'Усі завдання виконано. Можеш перейти до тесту або пройти симулятор ще раз.'};
-  return {title:names[stages.indexOf(stage)],text:stage==='sim'?rentalHints[activeSim()][0]:hints[stage][0]};
+  return {title:names[stages.indexOf(stage)],text:stage==='sim'?simHelp()[0]:hints[stage][0]};
  }
  const branches='<div class="live-bip-actions live-bip-extra"><button type="button" data-bip-action="error">Поясни помилку</button></div>';
  function show(isOpen,focus=false){
@@ -40,15 +43,16 @@
  function hint(){
   if(!mission||(stage==='sim'&&get('sim-trophy')&&!get('sim-trophy').hidden))return context().text;
   const i=Math.min((levels.get(key())||0)+1,2);levels.set(key(),i);
-  const tip=stage==='sim'?rentalHints[activeSim()][i-1]:hints[stage][i-1];
+  const tip=stage==='sim'?simHelp()[i-1]:hints[stage][i-1];
   if(stage==='sim')document.dispatchEvent(new Event('grade9:sim-hint'));
   return 'Підказка '+i+' із 2. '+tip;
  }
- function error(){const f=feedback.get(stage);return f?.status==='error'?f.message:'Немає нової помилки для пояснення. '+context().text;}
+ function error(){const f=(stage==='practice'&&isOS?feedback.get('practice:'+get('practice')?.querySelector('[data-practice-card]:not([hidden])')?.dataset.practiceCard):feedback.get(stage));return f?.status==='error'?f.message:'Немає нової помилки для пояснення. '+context().text;}
  function target(){
   if(!mission)return get('grade9-cta')||document.querySelector('main a');
   if(stage==='sim'){
    if(get('sim-trophy')&&!get('sim-trophy').hidden)return get('sim-trophy-quiz');
+   if(isOS)return simHelp()[2];
    const panel=document.querySelector('[data-sim-exercise]:not([hidden])');
    return panel?.querySelector('[data-rental-current="true"], [data-lab-file], [data-lab-package]')||get('sim-pager')?.querySelector('button.btn:not(:disabled)')||get('rental-next');
   }
@@ -97,7 +101,7 @@
  document.addEventListener('input',e=>{if(e.target.matches('textarea, input'))idle();});
  document.addEventListener('grade9:feedback',({detail:d})=>{
   feedback.set(d.stage,d);
-  feedback.set(d.stage+':'+(d.stage==='sim'||d.stage==='theory'?d.item:0),d);
+  feedback.set(d.stage+':'+(d.stage==='sim'||d.stage==='theory'||(isOS&&d.stage==='practice')?d.item:0),d);
   if(d.status==='success'){fails.set(key(),0);if(offer())offer().hidden=true;clearTimeout(wait);return;}
   if(d.status==='error'){
    const count=(fails.get(key())||0)+1;fails.set(key(),count);

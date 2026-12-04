@@ -24,7 +24,7 @@
    Object.assign(s,{opened:raw.opened===true,theory:raw.theory===true,tab:routes.includes(raw.tab)?raw.tab:'theory',sim:s.sim.map((_,i)=>raw.sim?.[i]===true),
     rentalStep:range(raw.rentalStep,0,c.length)?raw.rentalStep:0,simErrors:range(raw.simErrors,0,1000)?raw.simErrors:0,simBest:range(raw.simBest,0,100)?raw.simBest:null,begun:raw.begun===true,
     answers:Array.isArray(raw.answers)?raw.answers.slice(0,c.quiz.length).filter((x,i)=>range(x,0,c.quiz[i].choices.length-1)):[],
-    jobs:s.jobs.map((j,i)=>{const k=raw.jobs?.[i];if(!k)return j; return {draft:k.draft&&typeof k.draft==='object'?k.draft:{},best:range(k.best,0,100)?k.best:null,attempts:range(k.attempts,0,3)?k.attempts:0,hint:k.hint===true,feedback:Array.isArray(k.feedback)?k.feedback.filter(x=>typeof x==='string').slice(0,8):[]};})});
+    jobs:s.jobs.map((j,i)=>{const k=raw.jobs?.[i];if(!k)return j; return {draft:k.draft&&typeof k.draft==='object'?k.draft:{},best:range(k.best,0,100)?k.best:null,attempts:range(k.attempts,0,3)?k.attempts:0,hint:k.hint===true,feedback:Array.isArray(k.feedback)?k.feedback.filter(x=>typeof x==='string').slice(0,c.feedbackLimit||8):[]};})});
   }else if(raw){
    // No retroactive conversion of the four-question test or the former multiple-choice practice.
    s.sim=s.sim.map((_,i)=>raw.sim?.[i]===true);
@@ -35,9 +35,10 @@
   else s.simRunRetries=s.simErrors;
   if(range(raw?.simRunHints,0,10000))s.simRunHints=raw.simRunHints;
   if(range(raw?.practicePage,0,s.jobs.length-1))s.practicePage=raw.practicePage;
+  if(range(raw?.theoryPage,0,100))s.theoryPage=raw.theoryPage;
+  if(c.scenario && raw?.scenario && typeof raw.scenario==='object')s.scenario=raw.scenario;
   if(c.legacySimLength){
    const old=c.legacySimLength;
-   if(range(raw?.theoryPage,0,100))s.theoryPage=raw.theoryPage;
    s.labFiles=s.labFiles.map((_,i)=>raw?.labFiles?.[i]===true);
    s.labInstall=s.labInstall.map((_,i)=>["single","school"].includes(raw?.labInstall?.[i])?raw.labInstall[i]:"");
    s.labDone=s.labDone.map((_,i)=>raw?.labDone?.[i]===true);

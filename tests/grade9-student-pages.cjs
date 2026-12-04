@@ -3,10 +3,10 @@
 const A=require('node:assert/strict'),{chromium}=require('playwright');
 const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/klas/').replace(/\/$/,'');
 (async()=>{
-const b=await chromium.launch();
+const b=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}:undefined);
 try{
 for(const width of [390,1440]){
- const p=await b.newPage({viewport:{width,height:900}}),errors=[];
+ const p=await b.newPage({viewport:{width,height:900},ignoreHTTPSErrors:true}),errors=[];
  p.on('pageerror',e=>errors.push(e.message));
  await p.goto(base+'/9/guide.html');
  A.equal(await p.locator('.guide-route-map>div').count(),5);
@@ -28,18 +28,18 @@ for(const width of [390,1440]){
  await warm.locator('[data-guide-next]').click();
  await p.waitForURL('**/9/');
  await p.goto(base+'/9/progress.html');
- await p.locator('#g9Completed').filter({hasText:'0 із 1'}).waitFor();
- A.equal(await p.locator('#g9LastScore').textContent(),'Ще без оцінки');
+ await p.locator('#g9Completed').filter({hasText:'0 із 2'}).waitFor();
+ A.equal(await p.locator('#g9LessonResults article:first-child .pupil-mark').textContent(),'Ще без оцінки');
  await p.evaluate(()=>{
   const c=window.CyfroLesson01;
   localStorage.setItem(c.key,JSON.stringify({schema:2,opened:true,tab:'sim',theory:true,sim:[true,true,true,true,true],simBest:100,answers:c.quiz.map(q=>q.answer),jobs:[{best:100,attempts:1},{best:100,attempts:1}]}));
  });
  await p.reload();
- await p.locator('#g9Completed').filter({hasText:'1 із 1'}).waitFor();
- await p.locator('#g9LastScore').filter({hasText:'Підсумок: 12 із 12'}).waitFor();
- A.equal(await p.locator('#g9PracticeCount').textContent(),'2 із 2');
- A.equal(await p.locator('#g9SimCount').textContent(),'1 із 1');
- A.equal(await p.locator('#grade9-cta').getAttribute('href'),'game.html#progress');
+ await p.locator('#g9Completed').filter({hasText:'1 із 2'}).waitFor();
+ await p.locator('#g9LessonResults article:first-child .pupil-mark').filter({hasText:'Підсумок: 12 із 12'}).waitFor();
+ A.equal(await p.locator('#g9PracticeCount').textContent(),'2 із 4');
+ A.equal(await p.locator('#g9SimCount').textContent(),'1 із 2');
+ A.equal(await p.locator('#g9LessonResults article:first-child a').getAttribute('href'),'game.html#progress');
  A.deepEqual(errors,[]);
  A(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  console.log(width,'guide and progress render, warmup ungraded, saved 12/12 unchanged');

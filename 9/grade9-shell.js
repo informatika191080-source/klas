@@ -1,47 +1,67 @@
 'use strict';
 (() => {
- const $=id=>document.getElementById(id), c=window.CyfroLesson01, A=window.CyfroAdventure;
- if(!c||!A)return;
- const host=$('adventure-header'); if(host)A.header(host,{page:host.dataset.page,portal:host.dataset.portal,grade:document.body.dataset.grade});
- if(!$('grade9-cta'))return;
- function track(id,done,total){
-  const meter=$(id);
-  meter.setAttribute('aria-valuenow',done);
-  meter.firstElementChild.style.width=(100*done/total)+'%';
+ const $=id=>document.getElementById(id), A=window.CyfroAdventure;
+ if(!A)return;
+ const host=$('adventure-header');
+ if(host)A.header(host,{page:host.dataset.page,portal:host.dataset.portal,grade:document.body.dataset.grade});
+ const list=window.CyfroGrade9Lessons,first=$('grade9-card');
+ const links=lesson=>lesson.url+(lesson.started?'#'+lesson.target:'');
+ const caption=({g,started})=>g.final?'Повернутися до пригоди':started?'Продовжити пригоду':'Розпочати пригоду';
+ const make=(tag,t,p,cls)=>{const x=document.createElement(tag);if(t)x.textContent=t;if(cls)x.className=cls;if(p)p.append(x);return x;};
+ const track=(id,label,done,total)=>{
+  $(label).textContent=done+' із '+total;
+  const meter=$(id);meter.setAttribute('aria-valuemax',total);meter.setAttribute('aria-valuenow',done);meter.firstElementChild.style.width=(total?100*done/total:0)+'%';
+ };
+ if(!list||(!first&&!$('g9Completed')))return;
+ const cards=new Map();
+ if(first)for(const lesson of list){
+  const el=lesson===list[0]?first:first.cloneNode(true);
+  if(el!==first){
+   [el,...el.querySelectorAll('[id]')].forEach(x=>x.removeAttribute('id'));
+   const heading=el.querySelector('.mission-name');heading.id='adventure-'+lesson.world;
+   el.dataset.adventureCard=lesson.world;el.setAttribute('aria-labelledby',heading.id);
+   heading.textContent=lesson.title;
+   el.querySelector('.card-topic').textContent='Пригода '+lesson.number+' · Програмне забезпечення';
+   el.querySelector('.mission-description').textContent=lesson.description;
+   const img=el.querySelector('.adventure-cover-img');img.src=lesson.cover;img.alt=lesson.alt;
+   first.parentElement.append(el);
+  }
+  cards.set(lesson.id,el);
  }
  function show(){
-  const a=A.open(c),{g,n,started,target}=a.snapshot(),cta=$('grade9-cta');
-  cta.textContent=g.final?'Повернутися до пригоди':started?'Продовжити пригоду':'Розпочати пригоду';
-  cta.href='game.html'+(started?'#'+target:'');
-  const card=$('grade9-card');if(card){card.dataset.status=g.final?'complete':started?'active':'new';card.classList.toggle('is-complete',g.final);$('grade9-status').textContent=g.final?'✓ Пригоду завершено':started?'◐ Пригода триває':'✦ Нова пригода';$('grade9-meter').value=n;}
-  $('grade9-card-count').textContent=n+' із 3 оцінюваних розділів';
-  if($('g9Completed')){
-   const sims=Number(g.complete.sim),finished=Number(g.final);
-   const practice=a.s.jobs.filter(job=>job.best!==null).length;
-   $('g9Completed').textContent=finished+' із 1';
-   $('g9SimCount').textContent=sims+' із 1';
-   $('g9PracticeCount').textContent=practice+' із '+a.s.jobs.length;
-   track('g9AdventureTrack',finished,1);
-   track('g9SimTrack',sims,1);
-   track('g9PracticeTrack',practice,a.s.jobs.length);
-   const mark=$('g9LastScore');
-   mark.textContent=!g.has?'Ще без оцінки':(g.final?'Підсумок: ':'Поки що: ')+g.mark+' із 12';
-   mark.classList.toggle('is-final',g.final);
-   $('g9Next').textContent=g.final?'Усі три складники виконано.':started?A.pending(g):'Почни з теорії.';
-   $('g9LessonLink').href=cta.href;
-   const heroAction=$('g9HeroAction');
-   heroAction.textContent=started&&!g.final?'Продовжити пригоду':'До пригод';
-   heroAction.href=started&&!g.final?cta.href:'./';
-   $('g9FirstAchievement').textContent=g.final?'Здобуто! Є перша пригода з підсумковим балом.':'Пройди симулятор, тест і обидві практичні роботи, щоб завершити першу пригоду.';
-   const skillStatus=[
-    a.s.sim.slice(0,3).every(Boolean),a.s.jobs[0].best!==null,
-    a.s.labDone[0]||(!a.s.legacySim&&a.s.sim[3]),a.s.labDone[1]||(!a.s.legacySim&&a.s.sim[4])
-   ];
-   ['g9SkillData','g9SkillCreate','g9SkillTools','g9SkillSafety'].forEach((id,i)=>{
-    $(id).textContent=skillStatus[i]?'Є тренування':'Ще не виконано';
-   });
-   A.result($('adventure-result'),g,a.s,c);
+  const data=list.map(l=>{const a=A.open(l.config);return {...l,a,...a.snapshot()};});
+  for(const l of data){
+   const el=cards.get(l.id);if(!el)continue;
+   el.dataset.status=l.g.final?'complete':l.started?'active':'new';
+   el.classList.toggle('is-complete',l.g.final);
+   el.querySelector('.card-status-pill').textContent=l.g.final?'✓ Пригоду завершено':l.started?'◐ Пригода триває':'✦ Нова пригода';
+   el.querySelector('meter').value=l.n;el.querySelector('.card-progress span').textContent=l.n+' із 3 оцінюваних розділів';
+   const a=el.querySelector('.adventure-card-button');a.href=links(l);a.textContent=caption(l);
   }
+  if(!$('g9Completed'))return;
+  const finished=data.filter(l=>l.g.final).length;
+  track('g9AdventureTrack','g9Completed',finished,data.length);
+  track('g9SimTrack','g9SimCount',data.filter(l=>l.g.complete.sim).length,data.length);
+  track('g9PracticeTrack','g9PracticeCount',data.reduce((sum,l)=>sum+l.a.s.jobs.filter(j=>j.best!==null).length,0),data.reduce((sum,l)=>sum+l.a.s.jobs.length,0));
+  const cur=data.find(l=>l.started&&!l.g.final)||data.find(l=>!l.g.final)||null;
+  const hero=$('g9HeroAction');hero.href=cur?.started?links(cur):'./';hero.textContent=cur?.started?'Продовжити пригоду':'До пригод';
+  const cta=$('grade9-cta');cta.href=cur?links(cur):'./';cta.textContent=cur?caption(cur):'До пригод';
+  $('g9FirstAchievement').textContent=finished?'Здобуто! Є перша пригода з підсумковим балом.':'Пройди симулятор, тест і обидві практичні роботи однієї пригоди.';
+  ['g9SkillData','g9SkillCreate','g9SkillTools','g9SkillSafety'].forEach((id,i)=>{
+   $(id).textContent=data.some(l=>l.skills(l.a.s)[i])?'Є тренування':'Ще не виконано';
+  });
+  const container=$('g9LessonResults');const opened=new Set([...container.querySelectorAll('details[open]')].map(el=>el.dataset.lesson));
+  container.replaceChildren();
+  data.forEach(l=>{
+   const p=make('article',null,container,'pupil-lesson');
+   const h=make('h3',null,p);const a=make('a','Пригода '+l.number+' · '+l.title,h,'navbtn');a.href=links(l);
+   const mark=make('p',!l.g.has?'Ще без оцінки':(l.g.final?'Підсумок: ':'Поки що: ')+l.g.mark+' із 12',p,'pupil-mark');
+   mark.classList.toggle('is-final',l.g.final);
+   make('p',l.n+' із 3 оцінюваних розділів',p);
+   const d=make('details',null,p,'lw-report-item');d.dataset.lesson=l.id;d.open=opened.has(l.id);
+   make('summary','Складники оцінки',d);A.result(make('div',null,d),l.g,l.a.s,l.config);
+  });
  }
- window.addEventListener('storage',show);window.addEventListener('pageshow',show);show();
+ window.addEventListener('storage',show);
+ window.addEventListener('pageshow',show);show();
 })();

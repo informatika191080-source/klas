@@ -1,0 +1,9 @@
+# Пригоди 9 класу
+
+Один канонічний каталог і один HTML для класу. Пригода 01 зберігає попередній шлях `9/game.html` і всі закладки `#theory`, `#sim`, `#quiz`, `#practice`, `#progress`. Для пригоди 02: `9/game.html?lesson=02` з тими самими розділами. Сторінка поступу читає каталог `9/grade9-lessons.js` і відображає окремі оцінки та загальні лічильники.
+
+- Спільний шаблон: `9/game.html`, `9/grade9-runtime.js`, `shared/adventure.js`, `success-card.js`, `sim-finish.js`, `9/bip9.js`. Зміст теми не визначає меню або формулу оцінювання.
+- Конфігурація пригоди 02: `lesson02-content.js` (тест, ключ і підказки), `lesson02-view.js` (теорія, навчальні вікна, поля робіт), `lesson02.js` (взаємодія та перевірка). Ключ 01 не мігруємо й не перейменовуємо.
+- Урок 02 спирається на учнівський конспект і ДЗ, поширений конспект учителя та інструкційну картку папки 02. У браузер перенесені дві роботи: відомості про три драйвери й паспорт ОС. Матеріал з реального ПК адаптовано до ізольованої моделі без встановлення програм чи доступу до пристроїв учня. Вільне пояснення перевіряється орієнтовно і доступне вчителю у збереженій роботі, а автоматичні критерії перевіряють також конкретні значення.
+- Для уточнень про Windows: [тип системи і версія](https://support.microsoft.com/en-us/windows/experience/find-information-about-your-windows-device), [автозапуск](https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows), [драйвери](https://support.microsoft.com/en-us/windows/hardware/drivers/update-drivers-through-device-manager-in-windows), [Arm](https://learn.microsoft.com/en-us/windows/arm/faq).
+- Перед зміною основного сайту: пройти `tests/grade9-adventure.cjs`, `tests/grade9-student-pages.cjs`, `tests/grade9-lesson02.cjs` на локальному знімку. Після публікації — звірити результат за робочими адресами, не створюючи публічну тестову копію.
