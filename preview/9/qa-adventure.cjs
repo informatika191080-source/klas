@@ -57,15 +57,19 @@ assert(await p.getByRole('button',{name:'Наступна картка'}).isDisa
 await click('#theory-next');await wait('#sim-exercise-title','Пункт прокату');
 assert((await p.locator('#sim-pager').boundingBox()).y>(await p.locator('[data-sim-exercise="0"]').boundingBox()).y);
 
-await click('#rental-send');await wait('#rental-feedback','Спочатку зчитай');
+await click('#rental-send');await wait('#rental-feedback','Спочатку зчитай');assert(!(await visible('#sim-byte-feedback')));
 await click('#rental-scan');await click('#rental-save');await click('#rental-send');
 await wait('#rental-receipt-text','R-017');await wait('#sim-activities-count','1 із 3');
-await p.getByRole('button',{name:'Наступне завдання'}).click();await wait('#sim-exercise-title','Робочий стіл');
+await wait('#sim-byte-feedback','Правильно!');
+assert(await p.locator('#sim-byte-feedback img').evaluate(e=>e.complete&&e.naturalWidth>0));
+assert.equal(await p.locator('#sim-byte-next').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 219, 98)');
+await click('#sim-byte-next');await wait('#sim-exercise-title','Робочий стіл');
+assert(!(await visible('#sim-byte-feedback')));
 await click('[data-lab-file=doc]');await click('[data-lab-app=excel]');await wait('#lab-files-feedback','Документ не відкрився');
 await click('[data-lab-app=word]');await wait('#lab-doc-window','Відкрито у Word');
 await p.reload();await wait('#sim-exercise-title','Робочий стіл');await wait('#lab-doc-window','Відкрито у Word');
 await click('[data-lab-file=zip]');await click('[data-lab-app=zip]');await wait('#sim-activities-count','2 із 3');
-await p.getByRole('button',{name:'Наступне завдання'}).click();await wait('#sim-exercise-title','Пульт ліцензій');
+await wait('#sim-byte-text','7-Zip');await click('#sim-byte-next');await wait('#sim-exercise-title','Пульт ліцензій');
 await click('[data-lab-package=single]');await click('[data-lab-pc="0"]');await click('[data-lab-pc="1"]');await wait('#lab-license-feedback','пакет А вже');
 await click('[data-lab-package=school]');await click('[data-lab-pc="1"]');await wait('#sim-activities-count','3 із 3');
 const bar=await p.locator('#sim-pager').evaluate(n=>[n,...n.children].map(e=>{const b=e.getBoundingClientRect();return {x:b.x,w:b.width}}));
@@ -73,7 +77,7 @@ assert(Math.abs(bar[0].x-bar[1].x)<2);
 assert(Math.abs(bar[0].x+bar[0].w-bar[3].x-bar[3].w)<2);
 assert(Math.abs(bar[0].x+bar[0].w/2-bar[4].x-bar[4].w/2)<2);
 await wait('#g9-part-sim','70%');
-await click('#rental-next');await p.locator('#quiz h2').waitFor();assert(await visible('#quiz-begin'));
+await wait('#sim-byte-text','обидва комп’ютери');await click('#sim-byte-next');await p.locator('#quiz h2').waitFor();assert(await visible('#quiz-begin'));
 await click('#quiz-begin');
 const correct=await p.evaluate(()=>window.CyfroLesson01.quiz.map(q=>q.answer));
 for(const i of correct){await click('[data-quiz-answer="'+i+'"]');if(await visible('[data-quiz-next]'))await click('[data-quiz-next]');}

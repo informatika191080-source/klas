@@ -52,8 +52,9 @@ controls.forEach((id,i)=>$(id).addEventListener('click',()=>{
  if(attempting)app.simulator(i,true);
  rentalRender();save();score();
  dispatch('feedback',{stage:'sim',item:i,status:'success',message:good[i]});
+ if(step===3)showByte(0,true);
 }));
-$('rental-reset').addEventListener('click',()=>{step=0;attempting=!s.sim.slice(0,3).every(Boolean);rentalRender();save();$('rental-scan').focus();});
+$('rental-reset').addEventListener('click',()=>{step=0;attempting=!s.sim.slice(0,3).every(Boolean);rentalRender();showByte(0);save();$('rental-scan').focus();});
 rentalRender();
 A.theory($('theory-reference'),{index:s.theoryPage,onPage(i){s.theoryPage=i;save();}});
 const exercises=[...document.querySelectorAll('[data-sim-exercise]')];
@@ -63,13 +64,32 @@ function summary(){
  const count=scenario().filter(Boolean).length;
  $('sim-activities-count').textContent='Виконано '+count+' із 3 завдань.'+(s.legacySim&&count<3?' Попередній бал збережено. Нові завдання можна пройти для тренування.':'');
 }
-A.pager($('sim-pager'),{count:exercises.length,index:Math.max(0,scenario().indexOf(false)),previousLabel:'Попереднє завдання',nextLabel:'Наступне завдання',change(i){
- exercises.forEach((x,j)=>x.hidden=i!==j);$('sim').dataset.exercise=String(i);
+const byteText=[
+ 'Ти зчитав бірку, оновив журнал і підтвердив повернення квитанцією. Так система збирає, зберігає, опрацьовує й передає дані.',
+ 'Ти відкрив текстовий документ у Word, а архів у 7-Zip. Різні програми потрібні для різної роботи з файлами.',
+ 'Ти підготував обидва комп’ютери й не перевищив кількість установлень, дозволену умовами пакета.'
+];
+function showByte(i,bringIntoView=false){
+ const ready=i===0?step===3:s.labDone[i-1];
+ const panel=$('sim-byte-feedback');
+ panel.hidden=!ready;
+ $('sim-byte-text').textContent=ready?byteText[i]:'';
+ if(ready&&bringIntoView)panel.scrollIntoView({block:'nearest'});
+}
+const simNavigation=A.pager($('sim-pager'),{count:exercises.length,index:Math.max(0,scenario().indexOf(false)),previousLabel:'Попереднє завдання',nextLabel:'Наступне завдання',change(i){
+ exercises.forEach((x,j)=>x.hidden=i!==j);$('sim').dataset.exercise=String(i);showByte(i);
  const title=$('sim-exercise-title');
  title.textContent='Завдання '+(i+1)+' із 3 · '+labels[i];summary();dispatch('rental',step);
  if(simPagerReady){title.tabIndex=-1;title.focus({preventScroll:true});$('sim').scrollIntoView();}
  simPagerReady=true;
 }});
+$('sim-byte-next').addEventListener('click',()=>{
+ const i=Number($('sim').dataset.exercise);
+ if(i<exercises.length-1){simNavigation.go(i+1);return;}
+ const pendingExercise=scenario().indexOf(false);
+ if(pendingExercise!==-1){simNavigation.go(pendingExercise);return;}
+ location.hash='quiz';
+});
 let file='',pkg='';
 const fileButtons=[...document.querySelectorAll('[data-lab-file]')],packageButtons=[...document.querySelectorAll('[data-lab-package]')];
 function labFeedback(id,msg,ok,item,assessed=true){
@@ -78,7 +98,9 @@ function labFeedback(id,msg,ok,item,assessed=true){
  dispatch('feedback',{stage:'sim',item,status:ok?'success':'error',message:msg});save();score();
 }
 function completeLab(item){
+ const first=!s.labDone[item-3];
  s.labDone[item-3]=true;if(!s.sim[item])app.simulator(item,true);summary();
+ showByte(item-2,first);
 }
 function showFiles(){
  $('lab-doc-window').textContent=s.labFiles[0]?'Відкрито у Word · Оголошення.docx: «Запрошуємо на шкільну виставку!»':'Оголошення: ще не відкрито.';
