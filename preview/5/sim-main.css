@@ -23,3 +23,56 @@
 [data-lesson-simulator] :is(.net-document,.dl-editor,.com-inbox,.lr-reader){overflow-wrap:anywhere}
 [data-lesson-simulator] .ss-work-window .ss-paper{margin-inline:auto;width:min(100%,44rem);box-sizing:border-box}
 @media(max-width:700px){[data-lesson-simulator] :is(.workbench,.dp-two,.dp-three,.com-two,.lr-two,.dl-grid,.dl-editor){grid-template-columns:minmax(0,1fr)!important}[data-lesson-simulator] .sim-ribbon{font-size:12px}[data-lesson-simulator] .sim-ribbon span{padding:4px 6px}}
+
+/* Keep the learning workspace readable on wide displays without shrinking its controls. */
+body[data-city-preview] .lesson-simulator[data-lesson-simulator]{
+  box-sizing:border-box;
+  inline-size:100%;
+  max-inline-size:64rem;
+  min-inline-size:0;
+  margin-inline:auto;
+  container: core-workspace / inline-size;
+}
+body[data-city-preview] .lesson-simulator :is(.sim-window,.msg-editor,.workbench,.dp-two,.dp-three,.com-two,.lr-two,.dl-grid,.dl-editor){
+  box-sizing:border-box;
+  min-inline-size:0;
+  max-inline-size:100%;
+}
+body[data-city-preview] .lesson-simulator fieldset{
+  box-sizing:border-box;
+  min-inline-size:0;
+  max-inline-size:100%;
+}
+body[data-city-preview] .lesson-simulator fieldset legend{max-inline-size:100%;white-space:normal}
+
+/* Two-slide exercise: give the editor a real inner gutter and keep both columns usable. */
+body[data-city-preview] .lesson-simulator .msg-editor{
+  grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  gap:clamp(12px,2.5cqi,24px);
+  border-radius:16px;
+  padding:clamp(12px,2.5cqi,24px);
+}
+body[data-city-preview] .lesson-simulator .msg-editor-controls{min-inline-size:0;order:0}
+body[data-city-preview] .lesson-simulator .msg-editor :is(input,select){box-sizing:border-box;inline-size:100%;min-inline-size:0}
+body[data-city-preview] .lesson-simulator .msg-editor .msg-organ-choices{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,7.75rem),1fr));
+  gap:8px;
+}
+body[data-city-preview] .lesson-simulator .msg-editor .msg-organ-choices button{min-inline-size:0;min-block-size:44px;white-space:normal}
+body[data-city-preview] .lesson-simulator .msg-editor #msg-slide-preview{min-inline-size:0}
+body[data-city-preview] .lesson-simulator .msg-editor .msg-slide-preview{
+  min-height:0;
+  padding:clamp(12px,2cqi,20px);
+}
+body[data-city-preview] .lesson-simulator .msg-editor .msg-empty-slide{min-height:clamp(76px,12cqi,120px)}
+body[data-city-preview] .lesson-simulator .msg-editor .msg-slide-preview>svg{
+  block-size:auto;
+  max-block-size:160px;
+}
+
+@container core-workspace (max-width:680px){
+  body[data-city-preview] .lesson-simulator :is(.workbench,.dp-two,.dp-three,.com-two,.lr-two,.dl-grid,.dl-editor,.msg-editor){
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
