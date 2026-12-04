@@ -26,7 +26,8 @@ function lessonEntry(def,raw,achievement){const s=obj(raw),stage=clamp(s.stage,3
  if(def.id==='digital-class'&&s.portal===2)current=stage<2?stage:stage===2?2+Number(s.followup===true):4;
  else if(def.id==='digital-class')current=stage===3?4:stage;
  if(def.id==='messages')current=stage===0?0:stage===1?1+Number(s.phase==='combined'):stage===2?3:4;
- if(['web-search','media-detective','data-processes','communication-hub','learning-resources'].includes(def.id))current=Math.max(stage*2,clamp(Array.isArray(s.done)?s.done.length:0,labels.length));
+ if(def.id==='communication-hub'&&Array.isArray(s.done))current=clamp(s.done.length,labels.length);
+ else if(['web-search','media-detective','data-processes','communication-hub','learning-resources'].includes(def.id))current=Math.max(stage*2,clamp(Array.isArray(s.done)?s.done.length:0,labels.length));
  current=Math.min(labels.length,current);
  const began=s.started===true||stage>0||current>0||num(s.errors)>0||num(s.hints)>0||(Array.isArray(s.answers)&&s.answers.some(Boolean))||(Array.isArray(s.safe)&&s.safe.some(Boolean))||(Array.isArray(s.picks)&&s.picks.some(Boolean))||num(s.actions)>0||(def.id==='objects'&&(s.color&&s.color!=='blue'||s.title&&s.title!=='Майстерня'));
  const done=completed?labels.length:current;
@@ -52,13 +53,66 @@ function outcomes(m=snapshot()){
  return outcomeGroups.map((group,i)=>{const evidence=group.routes.map(route=>{const entry=m.entries.find(x=>x.route===route);if(!entry)return null;let game=null;try{game=window.CyfroWorkbook?.grade(route)||null;}catch{}return {route,title:entry.title,completed:entry.completed,started:entry.started,game};}).filter(Boolean);return {number:i+1,name:group.name,evidence,completed:evidence.filter(x=>x.completed).length};});
 }
 const assessmentGuidance={semester:'З інформатики визначають одну оцінку за кожен семестр. Річну оцінку визначають з урахуванням результатів обох семестрів за критеріями, правилами й процедурами оцінювання, установленими закладом освіти.',groups:'Оцінки за групами результатів можуть додатково зазначатися у Свідоцтві досягнень, якщо це передбачено правилами оцінювання закладу освіти.',url:'https://mon.gov.ua/npa/pro-vnesennia-zmin-do-rekomendatsii-shchodo-otsiniuvannia-rezultativ-navchannia-uchniv-5-9-klasiv-zakladiv-zahalnoi-serednoi-osvity',title:'Рекомендації МОН: наказ № 1427 від 14.08.2026 у редакції наказу № 2072 від 02.12.2026'};
-function outcomesView(m){return '<section class="panel nush-summary no-print" aria-labelledby="nush-heading"><div class="caps">Свідчення для оцінювання · І семестр</div><h2 id="nush-heading">Чотири групи результатів НУШ</h2><p>Тут видно, які пов’язані пригоди виконано. Одна пригода може стосуватися кількох груп. Це перелік свідчень із цього браузера, а не семестрові або річні оцінки.</p><div class="nush-grid">'+outcomes(m).map(g=>'<article class="nush-group"><h3>Група '+g.number+'. '+esc(g.name)+'</h3><p><strong>'+g.completed+' із '+g.evidence.length+'</strong> пов’язаних пригод завершено.</p><details><summary>Переглянути свідчення</summary><ul>'+g.evidence.map(x=>'<li><span>'+esc(x.title)+' — '+(x.completed?'завершено':x.started?'у процесі':'не розпочато')+(x.game?.final?'; результат гри '+x.game.mark+'/12':'')+'</span><button class="navbtn" type="button" '+(x.route.startsWith('city/')?'data-ticket="'+(Number(x.route.split('/')[1])-1)+'"':'data-lesson="'+esc(x.route)+'"')+' aria-label="Відкрити: '+esc(x.title)+'">Відкрити</button></li>').join('')+'</ul></details></article>').join('')+'</div><div class="nush-year"><h3>Підготовка до підсумку за рік</h3><p>Для І семестру тут зібрано лише дані з сайту; результати ІІ семестру ще відсутні. '+assessmentGuidance.semester+' '+assessmentGuidance.groups+'</p><p class="tiny">Записи на сайті не замінюють робіт учня, спостережень учителя, класного журналу та Свідоцтва досягнень. <a href="'+assessmentGuidance.url+'" target="_blank" rel="noopener noreferrer">'+assessmentGuidance.title+'</a>.</p></div></section>';}
 function outcomesLines(m){return ['','НУШ · СВІДЧЕННЯ ЗА ГРУПАМИ РЕЗУЛЬТАТІВ · І СЕМЕСТР',...outcomes(m).flatMap(g=>['Група '+g.number+'. '+g.name+' — '+g.completed+'/'+g.evidence.length+' пов’язаних пригод завершено',...g.evidence.map(x=>'  '+x.title+': '+(x.completed?'завершено':x.started?'у процесі':'не розпочато')+(x.game?.final?'; результат гри '+x.game.mark+'/12':''))]),'Це свідчення з цього пристрою, а не семестрові чи річні оцінки.',assessmentGuidance.semester,assessmentGuidance.groups,assessmentGuidance.title+': '+assessmentGuidance.url+''];}
-let filter='all',queued=false;
-function detail(x){const next=x.replaying?'Повторення: попереднє завершення збережено. Поточний етап — '+Math.min(x.total,x.current+1)+' із '+x.total+'.':x.completed?'Усі етапи зараховано.':x.labels[x.done]?'Наступний етап: '+x.labels[x.done]+'.':'Можна продовжити місію.';
- return '<details class="progress-entry" id="progress-'+esc(x.id.replace('/','-'))+'" data-status="'+x.status+'"><summary><span class="progress-entry-title">'+esc(x.title)+'</span><span class="progress-entry-state">'+names[x.status]+' · '+x.done+'/'+x.total+'</span><span class="progress-track"><i style="width:'+Math.round(x.done/x.total*100)+'%"></i></span></summary><div class="progress-detail">'+(x.topic?'<p class="tiny">Тема: '+esc(x.topic)+'</p>':'')+'<p><strong>Зараховано етапів: '+x.done+' із '+x.total+'.</strong> '+esc(next)+'</p><dl class="progress-facts"><div><dt>Повторні перевірки / спроби</dt><dd>'+x.errors+'</dd></div><div><dt>'+esc(x.hintUnit)+'</dt><dd>'+x.hints+'</dd></div></dl><ol class="progress-checklist">'+x.labels.map((label,i)=>'<li><span aria-label="'+(i<x.done?'Зараховано':'Ще не зараховано')+'">'+(i<x.done?'✓':'○')+'</span> '+esc(label)+'</li>').join('')+'</ol>'+(x.artifact?'<p>'+esc(x.artifact)+'</p>':'')+'<button class="navbtn" '+(x.group==='city'?'data-ticket="'+x.cityIndex+'"':'data-lesson="'+esc(x.id)+'"')+'>'+(x.completed?'Повернутися до місії':x.started?'Продовжити':'Розпочати')+'</button></div></details>';
+let queued=false;
+const groupCopy=[
+ ['🔎','Досліджую дані','Знаходжу, порівнюю та пояснюю інформацію.'],
+ ['🎨','Створюю цифрові роботи','Роблю слайди, повідомлення та інші роботи.'],
+ ['💻','Працюю з цифровими інструментами','Користуюся програмами, файлами та браузером.'],
+ ['🛡','Дію безпечно','Захищаю особисті дані та перевіряю джерела.']
+];
+const symbol=(icon)=>'<span class="pupil-symbol" aria-hidden="true">'+icon+'</span>';
+function meters(text,done,total){
+ const percent=total?Math.round(100*done/total):0;
+ return '<div class="pupil-track" role="progressbar" aria-label="'+esc(text)+'" aria-valuenow="'+percent+'" aria-valuemin="0" aria-valuemax="100"><span style="width:'+percent+'%"></span></div>';
 }
-function view(){const m=snapshot();const shown=m.entries.filter(x=>filter==='all'||x.status===filter);return '<section class="panel report-top no-print"><div class="caps">Усі теми 5 класу · цей пристрій</div><h1>Мій поступ</h1><p id="progress-total"><strong>Завершено '+m.finished+' із '+m.total+' місій порталу.</strong></p><div class="report-metrics progress-metrics"><div><strong>'+m.finished+'</strong><span>завершено</span></div><div><strong>'+m.active+'</strong><span>у процесі</span></div><div><strong>'+m.unstarted+'</strong><span>ще не розпочато</span></div></div><p id="progress-stages">Зараховані етапи всіх місій: <strong>'+m.doneSteps+' із '+m.totalSteps+' · '+m.percent+'%</strong></p><div class="progress-track" role="progressbar" aria-label="Зараховані етапи всіх місій" aria-valuenow="'+m.doneSteps+'" aria-valuemin="0" aria-valuemax="'+m.totalSteps+'"><i style="width:'+m.percent+'%"></i></div><p id="progress-errors">Повторні перевірки / спроби у місіях: <strong>'+m.errors+'</strong>.</p><p>Підказки у практичних темах: '+m.lessonHints+' звернень. У цифровому місті: '+m.cityHintLevels+' показаних рівнів БІПа.</p><p class="tiny">Помилки та підказки допомагають навчатися й не знижують поступ. Кількість етапів у місіях різна; відсоток обчислено за зарахованими етапами. Частково виконані дії всередині етапу позначають місію як розпочату.</p><div class="progress-tools"><button type="button" class="btn" id="export-report">Завантажити звіт TXT</button><button type="button" class="navbtn" data-progress-export="csv">Завантажити таблицю CSV</button><button type="button" class="navbtn" id="progress-refresh" data-progress-refresh>Оновити дані</button></div><p class="tiny" id="progress-local-note">Це особистий звіт із даних браузера на цьому пристрої. Він оновлюється після дій у місіях, імпорту збереження та змін в іншій вкладці цього браузера. Час роботи й історія відвідувань раніше не записувалися.</p></section>'+outcomesView(m)+'<section class="panel progress-missions no-print"><h2>Докладно за кожною місією</h2><p>Розгорни назву, щоб переглянути етапи, повторні спроби, підказки та результат.</p><div class="progress-tools" aria-label="Фільтр місій">'+[['all','Усі'],['active','У процесі'],['done','Завершені'],['new','Не розпочаті']].map(([v,t])=>'<button type="button" class="navbtn '+(filter===v?'active':'')+'" id="progress-filter-'+v+'" data-progress-filter="'+v+'" aria-pressed="'+(filter===v)+'">'+t+'</button>').join('')+'</div><p role="status">Показано '+shown.length+' із '+m.total+' місій. Загальний підсумок вище враховує всі місії.</p>'+[['lessons','Практичні теми та квести'],['city','Звернення цифрового міста']].map(([g,t])=>{const rows=shown.filter(x=>x.group===g);return rows.length?'<h3>'+t+'</h3><div class="progress-list">'+rows.map(detail).join('')+'</div>':'';}).join('')+(!shown.length?'<p>Місій із таким станом поки немає.</p>':'')+'</section>';}
+function pupilGrades(lessons){
+ const saved=window.CyfroWorkbook?.snapshot()||{};
+ return lessons.map(x=>{
+  const g=(x.started||saved[x.id])?window.CyfroWorkbook?.grade(x.id):null;
+  return {lesson:x,grade:g&&(g.p!==null||g.s!==null||g.t!==null)?g:null};
+ });
+}
+function studentHero(page,action){
+ const [id,kicker,title,intro]=page==='guide'
+  ?['guide-title','Поради від БІПа','Як грати','Обери пригоду. Спочатку дізнайся нове, потім випробуй це в завданнях.']
+  :['pupil-title','Твоя навчальна пригода','Мій поступ','Подивись, що вже вдалося і куди рушати далі.'];
+ return `<header class="lw-hero city-topic-hero student-page-hero no-print" data-student-hero="${page}" aria-labelledby="${id}">
+  <div><small>${kicker}</small><h1 id="${id}">${title}</h1><p>${intro}</p>${action}</div>
+  <span class="student-page-hero-art" aria-hidden="true"></span>
+ </header>`;
+}
+function view(){
+ const m=snapshot(),lessons=m.entries.filter(x=>x.group==='lessons'),marks=pupilGrades(lessons),finished=marks.filter(x=>x.grade?.final).length,run=lessons.filter(x=>x.completed).length;
+ const available=marks.filter(x=>x.grade||x.lesson.started),next=available.find(x=>!x.grade?.final)?.lesson;
+ const action=`<button type="button" class="navbtn" ${next?'data-lesson="'+esc(next.id)+'"':'data-go="academy"'}>${next?'Продовжити пригоду':'До пригод'}</button>`;
+ return studentHero('report',action)+`<section class="panel pupil-panel pupil-summary no-print" aria-label="Загальний поступ">
+   <div class="pupil-stats">
+    <div>${symbol('⭐')}<strong>${finished} із ${lessons.length}</strong><span>пригод завершено</span>${meters('Завершені пригоди',finished,lessons.length)}</div>
+    <div>${symbol('🎮')}<strong>${run} із ${lessons.length}</strong><span>симуляторів пройдено</span>${meters('Пройдені симулятори',run,lessons.length)}</div>
+    <div>${symbol('🏙')}<strong>${m.cityFinished} із ${m.cityTotal}</strong><span>міських місій виконано</span>${meters('Виконані міські місії',m.cityFinished,m.cityTotal)}</div>
+   </div>
+  </section>
+  <section class="panel pupil-panel no-print" aria-labelledby="pupil-grades"><h2 id="pupil-grades">${symbol('★')} Оцінки за пригоди</h2>
+   <p>Бали від 1 до 12. Щоб отримати підсумковий бал за пригоду, пройди симулятор, виконай практику й тест.</p>
+   ${available.length?`<ul class="pupil-marks">${available.map(({lesson:x,grade:g})=>`<li><button type="button" class="navbtn" data-lesson="${esc(x.id)}">${symbol('📘')}${esc(x.title)}</button><span class="pupil-mark ${g?.final?'is-final':''}">${g?(g.final?'Підсумок: ':'Поки що: ')+g.mark+' із 12':'Ще без оцінки'}</span></li>`).join('')}</ul>`:'<p class="pupil-empty">Тут з’являться оцінки, коли почнеш виконувати завдання.</p>'}
+   <p class="pupil-note">Це бали у грі. Оцінку в школі виставляє вчитель.</p>
+  </section>
+  <section class="panel pupil-panel no-print" aria-labelledby="pupil-skills"><h2 id="pupil-skills">${symbol('✦')} Мої вміння за НУШ</h2>
+   <p>Чотири групи результатів простими словами. Лічильники показують тренування, а не оцінки.</p>
+   <div class="pupil-skills">${outcomes(m).map((g,i)=>{
+     const related=g.evidence.filter(x=>!x.route.startsWith('city/')),done=related.filter(x=>x.completed).length,[icon,title,description]=groupCopy[i];
+     return `<article class="pupil-skill" style="--skill:${i}"><h3>${symbol(icon)} ${title}</h3><p>${description}</p><p class="pupil-count">${done} із ${related.length} симуляторів</p>${meters(title,done,related.length)}</article>`;
+   }).join('')}</div>
+  </section>
+  <section class="panel pupil-panel no-print" aria-labelledby="pupil-achievements"><h2 id="pupil-achievements">${symbol('🏅')} Мої досягнення</h2>
+    <div class="pupil-achievements">
+      <article><h3>${symbol('⭐')} Перша пригода</h3><p>${finished?'Здобуто! Є перша пригода з підсумковим балом.':'Заверши симулятор, практику й тест у будь-якій пригоді.'}</p></article>
+      <article><h3>${symbol('🏙')} Диплом цифрового міста</h3><p>${m.cityFinished===m.cityTotal&&m.cityTotal?'Диплом відкрито!':'Виконай усі міські місії, щоб отримати диплом.'} <strong>${m.cityFinished} із ${m.cityTotal}</strong></p><div class="pupil-actions"><button type="button" class="navbtn" data-go="home">${symbol('🗺')} До міста</button>${m.cityFinished===m.cityTotal&&m.cityTotal?`<button type="button" class="navbtn" data-go="finale">${symbol('🔑')} ${m.finaleDone?'Переглянути фінал':'Фінальний виклик'}</button>`:''}</div></article>
+    </div>
+  </section>
+  <details class="panel pupil-panel pupil-teacher no-print" id="report-teacher"><summary>${symbol('📄')} Звіт для вчителя</summary><p>Докладний текстовий звіт із цього браузера.</p><button type="button" class="navbtn" data-progress-export="txt">${symbol('⇩')} Завантажити звіт TXT</button></details>`;
+}
 function text(m=snapshot()){return ['ЦИФРОПОМІЧ · МІЙ ПОСТУП','Інформатика · 5 клас · усі місії на цьому пристрої','Учень/учениця: '+(m.player||'Ім’я не зазначене'),'Завершено місій: '+m.finished+'/'+m.total,'У процесі: '+m.active,'Не розпочато: '+m.unstarted,'Зараховано етапів: '+m.doneSteps+'/'+m.totalSteps+' ('+m.percent+'%)','Повторні перевірки / спроби у місіях: '+m.errors,'Підказки у практичних темах (звернення): '+m.lessonHints,'БІП у цифровому місті (показані рівні): '+m.cityHintLevels,'',...m.entries.flatMap(x=>[x.title+' — '+names[x.status]+'; '+x.done+'/'+x.total+' етапів','Повторні спроби: '+x.errors+'; '+x.hintUnit+': '+x.hints,...x.labels.map((v,i)=>(i<x.done?'[✓] ':'[ ] ')+v),x.artifact||'',x.replaying?'Попереднє завершення збережено; зараз повторення.':'','']),...outcomesLines(m),'ОКРЕМЕ ДОСЯГНЕННЯ — ДИПЛОМ ЦИФРОВОГО МІСТА','Завершено заявок: '+m.cityFinished+'/'+m.cityTotal,'Секретний виклик: '+(m.finaleDone?'виконано':'не виконано')+'; повторні спроби: '+m.finaleErrors,'','Дані локальні. Показники не є оцінкою правильності з першої спроби. Зміст творчих робіт і дії зі справжніми файлами обговорюються з учителем.'].join('\n');}
 function csvCell(value){let s=String(value??'');if(/^[\s\u0000-\u001f]*[=+@-]/u.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 function csv(m=snapshot()){const rows=[['ЦифроПоміч · Мій поступ · усі місії'],['Ім’я або псевдонім',m.player],['Місій завершено',m.finished,'Усього',m.total],['Етапів зараховано',m.doneSteps,'Усього',m.totalSteps,'Відсоток',m.percent],[],['Місія','Група','Стан','Зараховані етапи','Усього етапів','Повторні перевірки / спроби','Підказки','Одиниця обліку підказок','Результат','Повторення'],...m.entries.map(x=>[x.title,x.group==='city'?'Цифрове місто':'Практичні теми',names[x.status],x.done,x.total,x.errors,x.hints,x.hintUnit,x.artifact,x.replaying?'так':'ні']),[],['НУШ · свідчення за групами результатів · І семестр'],['Група','Назва групи','Завершено пов’язаних пригод','Усього пов’язаних пригод','Примітка'],...outcomes(m).map(g=>[g.number,g.name,g.completed,g.evidence.length,'Це не семестрова і не річна оцінка']),[],['Диплом цифрового міста',m.cityFinished+'/'+m.cityTotal],['Секретний виклик',m.finaleDone?'виконано':'не виконано','Повторні спроби',m.finaleErrors]];return '\ufeff'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n');}
@@ -69,9 +123,9 @@ function refresh(){if(typeof state==='undefined'||state.screen!=='report'||queue
 function readAndRefresh(){if(typeof state==='undefined'||state.screen!=='report')return;try{syncPrimary(localStorage.getItem(STORAGE));}catch(e){}refresh();}
 let bound=false;
 function bind(){if(bound||typeof document==='undefined')return;bound=true;
- document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||typeof state==='undefined'||state.screen!=='report')return;if(b.dataset.progressFilter){filter=b.dataset.progressFilter;refresh();}else if(b.dataset.progressExport)download(b.dataset.progressExport);else if(b.hasAttribute('data-progress-refresh'))readAndRefresh();});
+ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||typeof state==='undefined'||state.screen!=='report')return;if(b.dataset.progressExport==='txt')download('txt');});
  window.addEventListener('storage',e=>{if(typeof state==='undefined')return;const catalog=window.CyfroAcademy?.catalog()||[];if(e.key!==null&&e.key!==STORAGE&&!catalog.some(x=>x.storageKey===e.key))return;if((e.key===STORAGE||e.key===null)&&!['game','finale'].includes(state.screen))syncPrimary(e.key===null?null:e.newValue);refresh();});
  window.addEventListener('focus',readAndRefresh);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')readAndRefresh();});
 }
-window.CyfroProgress={model,lessonEntry,cityEntry,snapshot,outcomes,view,text,csv,download,refresh,syncPrimary,bind};
+window.CyfroProgress={model,lessonEntry,cityEntry,snapshot,outcomes,studentHero,view,text,csv,download,refresh,syncPrimary,bind};
 })();

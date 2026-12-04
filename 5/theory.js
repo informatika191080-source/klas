@@ -74,6 +74,9 @@ messages:['Як передати попередження людині, яка �
 'city/8':['Знайомий надіслав несподіваний файл із проханням терміново його відкрити. Як перевіриш?','Звернися до знайомого через інший відомий канал та уточни, чи він справді надіслав цей файл.']
 };
 
+/* Use one authoritative theory collection for both reading routes. */
+const cityUnit=['networks','networks','communication-hub','download-rescue','web-search','web-search','networks','communication-hub'];
+for(const id of Object.keys(topics)){const key=id.startsWith('city/')?cityUnit[Number(id.slice(5))-1]:id;const u=window.CyfroUnits?.[key];if(u)topics[id]=[u.title,...u.cards.map(c=>[c[0],c[1]])];}
 const key='cyfropomich5_theory_v1';
 let history={};try{history=JSON.parse(localStorage.getItem(key))||{};}catch{}
 const review=new Set();
@@ -84,9 +87,10 @@ function view(id){
  const [title,...cards]=topics[id], current=history[id]||0, index=Math.min(current,cards.length-1);
  const [heading,body]=cards[index];
  const [question,answer]=checks[id];
- let example='';
+ let example='';const unitKey=id.startsWith('city/')?cityUnit[Number(id.slice(5))-1]:id;
  if(id==='slide-studio'&&index===1)example='<figure class="mini-slide"><small>Фотовиставка · Змістовий слайд</small><strong>Кошеня</strong><span role="img" aria-label="Ілюстрація кошеняти" style="font-size:4rem">🐈</span><figcaption>Напис «Кошеня» та фотографію можна виділити окремо.</figcaption></figure>';
  if(id==='slide-studio'&&index===2)example='<figure class="mini-slide"><strong>Який макет обрати?</strong><div class="layout-pair"><div><b>Титульний</b><span>Назва виставки</span><small>Автор або авторка</small></div><div><b>Порівняння</b><span>Метод А │ Метод Б</span><small>Два пояснення поруч</small></div></div></figure>';
+ if(window.CyfroCityModels?.kinds[unitKey]){const card=window.CyfroUnits[unitKey].cards[index];example=window.CyfroCityModels.model(unitKey,index,[card[0],card[2]]);}
  const check=index===cards.length-1?'<aside class="thought-check"><b>Перевір себе</b><p>'+question+'</p><details><summary>Звірити міркування</summary><p>'+answer+'</p></details></aside>':'';
  const resume=review.has(id)&&index<cards.length-1?'<button class="navbtn" data-theory="finish">Повернутися до завдання</button>':'';
  return '<main class="panel stage theory-page"><div class="stage-top"><span class="tag">Перед пригодою · 5 клас</span><button class="navbtn" data-go="'+(id.startsWith('city/')?'home':'academy')+'">← До пригод</button></div><h1>'+title+'</h1><section class="theory-card"><span class="caps">Теорія · '+(index+1)+' із '+cards.length+'</span><h2 tabindex="-1">'+heading+'</h2><p>'+body+'</p>'+example+check+'</section><div class="actions">'+(index?'<button class="navbtn" data-theory="back">← Назад</button>':'')+'<button class="btn" data-theory="next">'+(index===cards.length-1?'До завдань →':'Наступна картка →')+'</button>'+resume+'</div></main>';

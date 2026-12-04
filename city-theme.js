@@ -1,0 +1,2 @@
+/* Presentation only. No score or route handlers are overridden. */
+(function(){'use strict';const apply=()=>{document.querySelectorAll('.logo-icon').forEach(x=>x.setAttribute('aria-hidden','true'));};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});else apply();})();

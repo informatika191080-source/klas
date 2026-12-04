@@ -6,3 +6,15 @@
 .lw-score small{flex:1 0 100%;color:#435c69;font-size:.85rem}.lw-panel textarea{box-sizing:border-box;width:100%;font:inherit;border:1px solid #9fb4c0;border-radius:.6rem;padding:.6rem}.lw-panel small,.lw-card small{font-weight:700;color:#486476}
 
 .lw-illustration{display:grid;justify-items:center;gap:.7rem;max-width:28rem;width:100%;padding:1.2rem;border-radius:1.2rem;background:linear-gradient(135deg,#f5fff5,#e5f5fb);border:2px solid #a4dacc;box-shadow:0 .5rem 1.5rem #16494b18}.lw-illustration-icon{font-size:3.5rem}.lw-illustration strong{font-size:1.35rem;color:#144b56}.lw-illustration-arrow{font-size:1.6rem;color:#187a6c}.lw-illustration-example{padding:.9rem;background:white;border-radius:.8rem;color:#234254;width:100%;overflow-wrap:anywhere}
+
+/* Browser practice products in core lessons. */
+.main-practice-grid{align-items:start}
+.main-practice-grid .lw-panel{min-width:0}
+.practice-product{color:#18365d;background:#f5faff;border:1px solid #a7c9e9;border-radius:14px;padding:12px;margin-block:10px}
+.practice-product h3{margin-top:0}
+.practice-product ol{display:grid;gap:6px;padding-inline-start:1.65rem}
+.practice-slot{width:100%;display:grid;justify-items:start;text-align:left;white-space:normal;overflow-wrap:anywhere;gap:5px;min-height:44px}
+.practice-slot span{line-height:1.4;font-weight:500}
+.practice-pool{display:grid;gap:7px;margin-bottom:10px}
+.practice-pool button{text-align:left;white-space:normal;overflow-wrap:anywhere;min-height:44px}
+.practice-pool button[aria-pressed="true"]{outline:2px solid #135fbb;outline-offset:1px;background:#daeeff;color:#123c62}

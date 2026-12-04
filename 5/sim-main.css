@@ -1,0 +1,319 @@
+
+/* Main lesson simulators only. */
+[data-lesson-simulator]{--sim-ink:#17365c;--sim-edge:#a8c8e8;--sim-blue:#1765ac}
+[data-lesson-simulator] :is(#workspace,#messages-mission,#data-processes,#global-network,#communication-hub,#learning-resources,#slide-studio,#download-rescue){min-width:0;max-width:100%}
+[data-lesson-simulator] :is(.sim-window,.editor,.inspector,.msg-editor,.dp-slide-edit,.dl-explorer,.dl-editor,.net-browser,.com-chat-window,.com-call,.lr-reader,.lr-lab){background:#fff;border:1px solid #90adc9;border-radius:3px;box-shadow:0 6px 16px #1c477321;min-width:0;color:var(--sim-ink)}
+[data-lesson-simulator] .sim-caption{background:#1765ac;color:white;padding:9px 12px;font-weight:700;font-size:14px;line-height:1.5}
+[data-lesson-simulator] .sim-ribbon{display:flex;align-items:center;gap:4px;flex-wrap:wrap;background:#eef1f5;border-bottom:1px solid #bac8d5;padding:5px;color:#233c5b;font:14px "Segoe UI",Arial,sans-serif}
+[data-lesson-simulator] .sim-ribbon span{padding:5px 8px}
+[data-lesson-simulator] .sim-work-content{padding:clamp(10px,2vw,20px);min-width:0}
+[data-lesson-simulator] :is(.editor-bar,.com-chat-top,.com-call-header){background:#1765ac!important;color:white!important;border-radius:0!important}
+[data-lesson-simulator] :is(.editor-bar,.com-chat-top,.com-call-header) :is(b,strong,small,span){color:inherit}
+[data-lesson-simulator] :is(.msg-investigation,.msg-broadcast,.dp-pane,.dp-task,.net-task,.dl-quest,.com-task,.com-pane,.lr-task,.lr-pane,.ss-task,.brief){border:1px solid var(--sim-edge);background:linear-gradient(150deg,#fff,#eaf5ff);color:var(--sim-ink);border-radius:17px;box-shadow:0 4px 12px #17498212;min-width:0}
+[data-lesson-simulator] :is(.msg-samples,.dp-carriers,.net-results,.dl-grid,.com-support-grid,.lr-article-cards,.ss-gallery){gap:12px;min-width:0}
+[data-lesson-simulator] :is(.msg-samples,.dp-carriers,.net-results,.com-support-grid,.lr-article-cards) > *{min-width:0;overflow-wrap:anywhere}
+[data-lesson-simulator] :is(.msg-samples button,.dp-carrier,.net-results article,.com-request,.lr-island,.ss-gallery button){border:1px solid #a7c9e9;border-radius:12px;background:#fff;color:#17365c;box-shadow:0 3px 0 #c6ddf2}
+[data-lesson-simulator] :is(.msg-slide-preview,.dp-slide-edit,.ss-paper){max-width:100%;min-width:0;box-sizing:border-box}
+[data-lesson-simulator] :is(.context-menu,.dl-explorer .dl-file,.net-line input){border-radius:2px!important}
+[data-lesson-simulator] .context-menu{background:#f8f8f8!important;color:#172c45!important;border:1px solid #a6b1bf!important;box-shadow:3px 4px 10px #0003}
+[data-lesson-simulator] .context-menu button{background:#f8f8f8;color:#172c45;border:0;text-align:left;border-radius:0}
+[data-lesson-simulator] .context-menu button:hover{background:#d5eaff}
+[data-lesson-simulator] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select){max-width:100%;min-width:0;box-sizing:border-box;background:#fff;color:#18334f;border:1px solid #9eb6d1;font-size:16px}
+[data-lesson-simulator] button:focus-visible{outline:3px solid #0874d4;outline-offset:3px}
+[data-lesson-simulator] :is(.net-document,.dl-editor,.com-inbox,.lr-reader){overflow-wrap:anywhere}
+[data-lesson-simulator] .ss-work-window .ss-paper{margin-inline:auto;width:min(100%,44rem);box-sizing:border-box}
+@media(max-width:700px){[data-lesson-simulator] :is(.workbench,.dp-two,.dp-three,.com-two,.lr-two,.dl-grid,.dl-editor){grid-template-columns:minmax(0,1fr)!important}[data-lesson-simulator] .sim-ribbon{font-size:12px}[data-lesson-simulator] .sim-ribbon span{padding:4px 6px}}
+
+/* Keep the learning workspace readable on wide displays without shrinking its controls. */
+body[data-city-preview] .lesson-simulator[data-lesson-simulator]{
+  box-sizing:border-box;
+  inline-size:100%;
+  max-inline-size:64rem;
+  min-inline-size:0;
+  margin-inline:auto;
+  container: core-workspace / inline-size;
+}
+body[data-city-preview] .lesson-simulator :is(.sim-window,.msg-editor,.workbench,.dp-two,.dp-three,.com-two,.lr-two,.dl-grid,.dl-editor){
+  box-sizing:border-box;
+  min-inline-size:0;
+  max-inline-size:100%;
+}
+body[data-city-preview] .lesson-simulator fieldset{
+  box-sizing:border-box;
+  min-inline-size:0;
+  max-inline-size:100%;
+}
+body[data-city-preview] .lesson-simulator fieldset legend{max-inline-size:100%;white-space:normal}
+
+/* Two-slide exercise: give the editor a real inner gutter and keep both columns usable. */
+body[data-city-preview] .lesson-simulator .msg-editor{
+  grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  gap:clamp(12px,2.5cqi,24px);
+  border-radius:16px;
+  padding:clamp(12px,2.5cqi,24px);
+}
+body[data-city-preview] .lesson-simulator .msg-editor-controls{min-inline-size:0;order:0}
+body[data-city-preview] .lesson-simulator .msg-editor :is(input,select){box-sizing:border-box;inline-size:100%;min-inline-size:0}
+body[data-city-preview] .lesson-simulator .msg-editor .msg-organ-choices{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,7.75rem),1fr));
+  gap:8px;
+}
+body[data-city-preview] .lesson-simulator .msg-editor .msg-organ-choices button{min-inline-size:0;min-block-size:44px;white-space:normal}
+body[data-city-preview] .lesson-simulator .msg-editor #msg-slide-preview{min-inline-size:0}
+body[data-city-preview] .lesson-simulator .msg-editor .msg-slide-preview{
+  min-height:0;
+  padding:clamp(12px,2cqi,20px);
+}
+body[data-city-preview] .lesson-simulator .msg-editor .msg-empty-slide{min-height:clamp(76px,12cqi,120px)}
+body[data-city-preview] .lesson-simulator .msg-editor .msg-slide-preview>svg{
+  block-size:auto;
+  max-block-size:160px;
+}
+
+@container core-workspace (max-width:680px){
+  body[data-city-preview] .lesson-simulator :is(.workbench,.dp-two,.dp-three,.com-two,.lr-two,.dl-grid,.dl-editor,.msg-editor){
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
+
+/* Apply the readable measure to the working panels, not just their outer wrapper. */
+body[data-city-preview] .lesson-simulator[data-lesson-simulator]{max-inline-size:60rem}
+body[data-city-preview] .lesson-simulator :is(.dp-task,.net-task,.ss-task,.dl-quest,.com-task,.lr-task,.msg-task,.class-task){
+  box-sizing:border-box;
+  min-inline-size:0;
+  max-inline-size:100%;
+}
+body[data-city-preview] .lesson-simulator :is(.dp-task,.net-task,.ss-task,.dl-quest,.com-task,.lr-task,.workbench) :is(p,legend){
+  overflow-wrap:anywhere;
+}
+body[data-city-preview] .lesson-simulator :is(.dp-letter,.dl-message,.phase-alert,.mission-request,.dp-situation,.net-task>p,.com-task>p,.lr-task>p){
+  max-inline-size:min(100%,62ch);
+}
+
+/* Data dispatcher: compact input form; separate record, copy and display panels. */
+body[data-city-preview] .lesson-simulator #data-processes .dp-task{padding:clamp(12px,2.5cqi,22px)}
+body[data-city-preview] .lesson-simulator #data-processes :is(.dp-two,.dp-three,.dp-flow,.dp-slide-list,.dp-task>.dp-pane){
+  max-inline-size:50rem;
+  margin-inline:auto;
+}
+body[data-city-preview] .lesson-simulator #data-processes :is(.dp-two,.dp-three){align-items:start}
+body[data-city-preview] .lesson-simulator #data-processes :is(.dp-pane,.dp-node,.dp-screen,.dp-slide-edit){
+  padding:clamp(12px,2.5cqi,20px);
+  overflow-wrap:anywhere;
+}
+body[data-city-preview] .lesson-simulator #data-processes .dp-pane :is(input,select):not([type=checkbox]):not([type=radio]){
+  display:block;
+  inline-size:min(100%,23rem);
+}
+body[data-city-preview] .lesson-simulator #data-processes :is(#dp-record-time,#dp-record-duration,#dp-end){
+  inline-size:min(100%,12rem);
+}
+body[data-city-preview] .lesson-simulator #data-processes .dp-slide-edit textarea{inline-size:100%;min-inline-size:0}
+
+/* Search and media literacy: distinguish the browser chrome, controls and reading results. */
+body[data-city-preview] .lesson-simulator #global-network .net-task{padding:clamp(12px,2.5cqi,22px)}
+body[data-city-preview] .lesson-simulator #global-network :is(.net-fields,.net-task>.net-line){
+  inline-size:100%;max-inline-size:42rem;
+}
+body[data-city-preview] .lesson-simulator #global-network :is(.net-browser,.net-results,fieldset,.net-document){
+  max-inline-size:50rem;
+}
+body[data-city-preview] .lesson-simulator #global-network .net-browser{
+  box-sizing:border-box;
+  padding:clamp(12px,2.5cqi,20px);
+  border-radius:12px;
+}
+body[data-city-preview] .lesson-simulator #global-network .net-browser .sim-caption{
+  margin:0 0 12px;
+  border-radius:6px;
+}
+body[data-city-preview] .lesson-simulator #global-network .net-line:has(input){
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+}
+body[data-city-preview] .lesson-simulator #global-network .net-line:has(input)>input{inline-size:100%}
+body[data-city-preview] .lesson-simulator #global-network .net-line:has(input)>button{min-block-size:44px}
+body[data-city-preview] .lesson-simulator #global-network .net-fields label{min-inline-size:0}
+
+/* Keep each of the other tools complete, but bound standalone forms and gutters. */
+body[data-city-preview] .lesson-simulator :is(.com-compose,.lr-reader,.lr-water-model,.dl-editor,.ss-work-window,.msg-editor,.workbench){
+  max-inline-size:100%;min-inline-size:0;
+}
+body[data-city-preview] .lesson-simulator :is(.com-compose,.lr-reader,.lr-water-model,.dl-editor){
+  box-sizing:border-box;
+  padding:clamp(12px,2.5cqi,20px);
+}
+body[data-city-preview] .lesson-simulator :is(.com-compose,.lr-reader,.lr-water-model) :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]){
+  display:block;
+  inline-size:min(100%,40rem);
+}
+body[data-city-preview] .lesson-simulator .ss-work-window .sim-work-content{display:flow-root}
+
+@container core-workspace (max-width:720px){
+  body[data-city-preview] .lesson-simulator #data-processes :is(.dp-flow,.dp-three,.dp-members,.dp-slide-edit){grid-template-columns:minmax(0,1fr)}
+  body[data-city-preview] .lesson-simulator #data-processes .dp-flow .dp-arrow{text-align:center;transform:rotate(90deg)}
+}
+@container core-workspace (max-width:380px){
+  body[data-city-preview] .lesson-simulator #global-network .net-line:has(input){grid-template-columns:minmax(0,1fr)}
+}
+/* Late-stage prompts sometimes sit directly inside the task instead of a form grid. */
+body[data-city-preview] .lesson-simulator #global-network .net-task > :is(input,select,textarea,label),
+body[data-city-preview] .lesson-simulator #global-network fieldset > :is(input,select,textarea){
+  box-sizing:border-box;
+  inline-size:min(100%,42rem);
+}
+
+/* Media investigation: let cards wrap independently and constrain the evidence form. */
+[data-lesson-simulator="media-detective"] #global-network .net-task > :is(.net-document,fieldset,.net-fields,.net-results,.net-example){
+  inline-size:100%;box-sizing:border-box;min-inline-size:0;margin-inline:auto;
+}
+[data-lesson-simulator="media-detective"] #global-network .net-results{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:10px;align-items:start;
+}
+[data-lesson-simulator="media-detective"] #global-network .net-results>article{
+  margin:0;padding:clamp(12px,2cqi,18px);
+}
+[data-lesson-simulator="media-detective"] #global-network :is(.net-line,.net-pills) button{
+  min-inline-size:0;min-block-size:44px;max-inline-size:100%;white-space:normal;
+}
+[data-lesson-simulator="media-detective"] #global-network .net-document>label{display:block;min-inline-size:0;max-inline-size:100%}
+[data-lesson-simulator="media-detective"] #global-network .net-fields textarea{min-block-size:6rem;resize:vertical}
+
+/* Downloads: keep the file list, rename controls and exhibit preview inside their panels. */
+[data-lesson-simulator="download-rescue"] #global-network .dl-quest{padding:clamp(12px,2.5cqi,22px)}
+[data-lesson-simulator="download-rescue"] #global-network .dl-quest :is(.dl-desk,.dl-grid,.dl-explorer,.dl-editor,.dl-passport,.dl-save){
+  box-sizing:border-box;max-inline-size:min(100%,52rem);min-inline-size:0;margin-inline:auto;
+}
+[data-lesson-simulator="download-rescue"] #global-network .dl-grid{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:10px;
+}
+[data-lesson-simulator="download-rescue"] #global-network :is(.dl-theme,.dl-editor > *){min-inline-size:0}
+[data-lesson-simulator="download-rescue"] #global-network .dl-quest textarea{display:block;inline-size:min(100%,42rem);resize:vertical}
+[data-lesson-simulator="download-rescue"] #global-network .dl-editor{
+  grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:clamp(12px,2cqi,20px);
+}
+[data-lesson-simulator="download-rescue"] #global-network .dl-preview{overflow-wrap:anywhere}
+[data-lesson-simulator="download-rescue"] #global-network .dl-quest .dl-tools:has(>input){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;inline-size:min(100%,32rem);
+}
+[data-lesson-simulator="download-rescue"] #global-network .dl-tools:has(>input)>input{inline-size:100%}
+[data-lesson-simulator="download-rescue"] #global-network :is(.dl-tools>button,.dl-explorer .dl-file){
+  min-block-size:44px;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;
+}
+
+/* Communication: a compact board and a responsive meeting instead of one wide form. */
+[data-lesson-simulator="communication-hub"] #communication-hub .com-task{padding:clamp(12px,2.5cqi,22px)}
+[data-lesson-simulator="communication-hub"] #communication-hub .com-task :is(.com-service-map,.com-requests,.com-inbox,.com-support-grid,.com-two,.com-board,.com-call,.com-compose){
+  min-inline-size:0;max-inline-size:min(100%,52rem);margin-inline:auto;box-sizing:border-box;
+}
+[data-lesson-simulator="communication-hub"] #communication-hub .com-task :is(.com-pane,.com-request,.com-service-map>article,.com-sticky,.com-video-tile){
+  min-inline-size:0;overflow-wrap:anywhere;
+}
+[data-lesson-simulator="communication-hub"] #communication-hub .com-task :is(.com-pane,.com-request,.com-service-map>article){padding:clamp(12px,2.5cqi,18px)}
+[data-lesson-simulator="communication-hub"] #communication-hub .com-task :is(.com-compose textarea,.com-pane textarea){inline-size:100%;resize:vertical;min-block-size:6rem}
+[data-lesson-simulator="communication-hub"] #communication-hub .com-task :is(.com-controls,.com-actions,.com-call-header){flex-wrap:wrap;gap:8px}
+[data-lesson-simulator="communication-hub"] #communication-hub .com-task :is(.com-controls,.com-actions) button{
+  max-inline-size:100%;white-space:normal;min-block-size:44px;
+}
+
+/* Learning resources: readable lab, reading notes and water model without clipping. */
+[data-lesson-simulator="learning-resources"] #learning-resources .lr-task{padding:clamp(12px,2.5cqi,22px)}
+[data-lesson-simulator="learning-resources"] #learning-resources .lr-task :is(.lr-ocean,.lr-two,.lr-reader,.lr-water-model,.lr-notebook,.lr-report-banner,.lr-instructions){
+  min-inline-size:0;max-inline-size:min(100%,52rem);margin-inline:auto;box-sizing:border-box;
+}
+[data-lesson-simulator="learning-resources"] #learning-resources .lr-task :is(.lr-pane,.lr-lab,.lr-facts>article,.lr-reader,.lr-water-model){
+  padding:clamp(12px,2.5cqi,18px);min-inline-size:0;overflow-wrap:anywhere;
+}
+[data-lesson-simulator="learning-resources"] #learning-resources .lr-ocean{grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:clamp(10px,2cqi,18px)}
+[data-lesson-simulator="learning-resources"] #learning-resources .lr-article-cards{padding:clamp(8px,2cqi,16px);gap:12px}
+[data-lesson-simulator="learning-resources"] #learning-resources .lr-article-cards :is(p,.lr-reading,.lr-pane){max-inline-size:100%;overflow-wrap:anywhere}
+[data-lesson-simulator="learning-resources"] #learning-resources .lr-measures>span{flex:1 1 6rem;min-inline-size:0;padding:10px}
+[data-lesson-simulator="learning-resources"] #learning-resources .lr-water-model .lr-earth-grid{inline-size:min(100%,20rem)}
+[data-lesson-simulator="learning-resources"] #learning-resources .lr-report-banner>div{min-inline-size:0}
+[data-lesson-simulator="learning-resources"] #learning-resources .lr-task :is(.lr-actions,.lr-goals) :is(button,a){
+  min-block-size:44px;max-inline-size:100%;white-space:normal;
+}
+@container core-workspace (max-width:680px){
+  [data-lesson-simulator="download-rescue"] #global-network .dl-editor,
+  [data-lesson-simulator="communication-hub"] #communication-hub .com-task :is(.com-two,.com-requests,.com-inbox,.com-support-grid,.com-board-columns),
+  [data-lesson-simulator="learning-resources"] #learning-resources .lr-task :is(.lr-two,.lr-article-cards){grid-template-columns:minmax(0,1fr)}
+  [data-lesson-simulator="communication-hub"] #communication-hub .com-task .com-service-map{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container core-workspace (max-width:430px){
+  [data-lesson-simulator="download-rescue"] #global-network .dl-quest .dl-tools:has(>input),
+  [data-lesson-simulator="communication-hub"] #communication-hub .com-task :is(.com-service-map,.com-video-grid),
+  [data-lesson-simulator="learning-resources"] #learning-resources .lr-ocean{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Core workshops: give the actual mounts inner gutters, then size each work surface. */
+body[data-city-preview] .lesson-simulator :is(#digital-class,#workspace,#messages-mission,#slide-studio .ss-task){
+  box-sizing:border-box;padding:clamp(12px,2.5cqi,22px);
+  border:1px solid #b4d4f7;border-radius:18px;background:linear-gradient(145deg,#fff,#e9f4ff);
+  min-inline-size:0;
+}
+body[data-city-preview] .lesson-simulator #digital-class :is(.class-stations,.class-bins,.class-property-grid,.class-summary,.class-cards-bank){
+  max-inline-size:50rem;margin-inline:auto;
+}
+body[data-city-preview] .lesson-simulator #digital-class .dc-ball-track{
+  box-sizing:border-box;inline-size:100%;max-inline-size:44rem;margin-inline:auto;
+}
+body[data-city-preview] .lesson-simulator #digital-class :is(.class-card,.class-bin){min-inline-size:0;overflow-wrap:anywhere}
+
+body[data-city-preview] .lesson-simulator #workspace .workbench{
+  max-inline-size:50rem;margin-inline:auto;align-items:start;
+  grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:clamp(10px,2cqi,18px);
+}
+body[data-city-preview] .lesson-simulator #workspace .brief{max-inline-size:50rem;margin-inline:auto}
+body[data-city-preview] .lesson-simulator #workspace :is(.editor,.inspector){min-inline-size:0}
+body[data-city-preview] .lesson-simulator #workspace .editor-foot{flex-wrap:wrap}
+body[data-city-preview] .lesson-simulator #workspace .editor-foot button{white-space:normal}
+
+body[data-city-preview] .lesson-simulator #messages-mission :is(.msg-investigation,.msg-editor,.msg-broadcast,.msg-final-slides){
+  max-inline-size:50rem;margin-inline:auto;
+}
+body[data-city-preview] .lesson-simulator #messages-mission .msg-investigation{
+  padding:clamp(10px,2cqi,18px);grid-template-columns:minmax(9rem,.75fr) minmax(0,2fr);
+}
+body[data-city-preview] .lesson-simulator #messages-mission :is(.msg-observation,.msg-editor-controls,.msg-recipients article,.msg-final-slides>*){
+  min-inline-size:0;overflow-wrap:anywhere;
+}
+body[data-city-preview] .lesson-simulator #messages-mission > :is(.phase-alert,.msg-code-sign,.msg-legend,fieldset){max-inline-size:48rem}
+
+body[data-city-preview] .lesson-simulator #slide-studio :is(.ss-work-window,.ss-tip,.thought-check){
+  box-sizing:border-box;max-inline-size:50rem;margin-inline:auto;
+}
+body[data-city-preview] .lesson-simulator #slide-studio .sim-work-content > :is(ol,.ss-gallery,label,p){max-inline-size:42rem}
+body[data-city-preview] .lesson-simulator #slide-studio .ss-work-window .sim-work-content{
+  min-inline-size:0;padding:clamp(10px,2.5cqi,20px);
+}
+body[data-city-preview] .lesson-simulator #slide-studio .sample-methods p{min-inline-size:0;overflow-wrap:anywhere}
+body[data-city-preview] .lesson-simulator #slide-studio .ss-gallery button{min-inline-size:0}
+@container core-workspace (max-width:680px){
+  body[data-city-preview] .lesson-simulator #workspace .workbench,
+  body[data-city-preview] .lesson-simulator #messages-mission :is(.msg-investigation,.msg-editor,.msg-recipients,.msg-final-slides){
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
+
+/* Core adventure tabs use the same page edges, even though the simulator has its own wrapper. */
+body[data-city-preview][data-grade="5"] #root{
+  --core-adventure-page-width:72rem;
+  --core-adventure-inline-padding:clamp(14px,3vw,30px);
+}
+body[data-city-preview][data-grade="5"] #root > :is(.lw-page:has(.lw-hero > [data-go="academy"]),.game-layout:has(>main.academy-mission)){
+  box-sizing:border-box;
+  inline-size:min(100%,var(--core-adventure-page-width));
+  margin-inline:auto;
+}
+body[data-city-preview][data-grade="5"] #root > .game-layout > main.academy-mission{
+  box-sizing:border-box;
+  inline-size:100%;
+}
+body[data-city-preview][data-grade="5"] #root > .lw-page:has(.lw-hero > [data-go="academy"]),
+body[data-city-preview][data-grade="5"] #root > .game-layout > main.academy-mission{
+  padding-inline:var(--core-adventure-inline-padding);
+  border-inline-width:2px;
+}
