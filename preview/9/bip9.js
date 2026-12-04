@@ -8,8 +8,8 @@
  const hints={
   theory:['Порівняй складові на прикладі бібліотеки: чи це людина, фізичний пристрій, програма або запис?','У прикладі зі штрихкодом знайди, де дані отримали, записали, опрацювали й передали.'],
   sim:["Зчитай бірку велосипеда на стійці. Код з’явиться в рядку «Результат сканування».","Шукай кнопку «Зчитати бірку» під малюнком велосипеда. Журнал ще не має змінитися."],
-  quiz:['Обери по одному варіанту в усіх чотирьох запитаннях і натисни «Перевірити тест».','Якщо питання про дозволи, шукай, що прямо дозволяє ліцензія, а не скільки коштує програма.'],
-  practice:['Почни з даних магазину. Що зберігається в записі і яку дію з цим записом виконують після продажу?','Коли складаєш схему, підпиши стрілку. Наприклад: читач → бібліотека: запит на пошук книжки. У своєму прикладі назви інший запит і результат.'],
+  quiz:['Відкрий тест і відповідай по одному запитанню. У залік іде перша відповідь.','Після завершення відкрий «Розібрати відповіді» й прочитай пояснення.'],
+  practice:['У першій роботі обери установу. Потім запиши, які дані вона зберігає, хто ними користується та навіщо.','Щоб скласти схему, введи хто й які дані передає в обох напрямках. У другій роботі відкрий список програм і джерела ліцензій.'],
   progress:['Перевір три розділи, які дають бал. Якщо якогось ще немає, повернись до нього.', 'Чернетка власної схеми не змінює автоматичний бал.']
  };
  const stageNow=()=>stages.includes(location.hash.slice(1))?location.hash.slice(1):'theory';
@@ -42,11 +42,14 @@
  function target(){
   if(!mission)return get('grade9-cta')||document.querySelector('main a');
   if(stage==='sim')return document.querySelector('#sim [data-rental-current="true"]')||get('rental-next');
-  if(stage==='practice'||stage==='quiz'){
-   const i=feedback.get(stage)?.item;const n=Number.isInteger(i)&&i>=0?i:0;return get((stage==='practice'?'p':'q')+n+'-0');
+  if(stage==='quiz')return get('quiz-begin')||document.querySelector('#quiz [data-quiz-next],#quiz [data-quiz-answer]:not(:disabled),#quiz summary');
+  if(stage==='practice'){
+   const i=feedback.get('practice')?.item===1?1:0;
+   const fields=[...document.querySelectorAll('[data-practice-card="'+i+'"] [data-field]:not(:disabled)')];
+   return fields.find(x=>!String(x.value).trim())||fields[0]||document.querySelector('[data-practice-card="'+i+'"] summary');
   }
   if(stage==='theory')return document.querySelector('#theory h2');
-  return get('progress-content');
+  return get('adventure-result');
  }
  function close(restore=true){
   reply='';show(false);

@@ -1,0 +1,63 @@
+#root .shared-adventure-header .entry-menu {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+#root .shared-adventure-header .entry-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 5px 11px;
+  min-height: 48px;
+  color: #fff !important;
+  background: #0a3379;
+  border: 1px solid #9cd8fc8f;
+  box-shadow: none;
+  font-size: 0.9375rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+#root .shared-adventure-header .entry-link:hover {
+  background: #154d9f;
+  border-color: #c9f1ff;
+}
+#root .shared-adventure-header .entry-icon {
+  display: block;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  background: var(--entry-icon) center / contain no-repeat;
+}
+#root .shared-adventure-header .home-icon { --entry-icon: var(--city-home); }
+#root .shared-adventure-header .grades-icon { --entry-icon: var(--city-missions); }
+#root .shared-adventure-header .team-icon {
+  --entry-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%23e2d0ff' d='M2 25v-2a5 5 0 0 1 10 0v2z'/%3E%3Cpath fill='%2387efdf' d='M20 25v-2a5 5 0 0 1 10 0v2z'/%3E%3Ccircle fill='%23e2d0ff' cx='7' cy='14' r='3.4'/%3E%3Ccircle fill='%2387efdf' cx='25' cy='14' r='3.4'/%3E%3Ccircle fill='%23ffe59d' cx='16' cy='10' r='4.2'/%3E%3Cpath fill='%23ffe59d' stroke='%230a3379' stroke-width='1.4' d='M8.5 26v-2.7a7.5 7.5 0 0 1 15 0V26z'/%3E%3C/svg%3E");
+}
+
+body[data-city-preview][data-grade] #root > .shared-adventure-header{display:grid!important;grid-template-columns:minmax(0,1fr);align-items:center;gap:8px;max-height:none;overflow:visible;margin-bottom:18px;background:linear-gradient(145deg,#04163e,#0753a7);border:2px solid #b5eaff}
+#root .adventure-portal-line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+#root .adventure-portal-line .logo{color:#fff;text-decoration:none}
+body[data-city-preview][data-grade] #root>.shared-adventure-header .adventure-class-nav{justify-content:flex-start;border-top:1px solid #b5eaff55;padding-top:8px}
+#root .adventure-footer{margin-top:14px;display:flex;flex-wrap:wrap}
+#root .quiz-review{border-bottom:1px solid #bad2ed;padding:8px 0}
+#root .practice-edit-row,#root .practice-form-grid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#root .practice-edit-row{grid-template-columns:minmax(9rem,1fr) repeat(2,minmax(0,1.2fr));border:1px solid #b4cfee;border-radius:10px;padding:9px;margin:6px 0;background:#f4faff}
+#root .practice-field{display:grid;align-content:start;gap:3px;min-width:0;font-weight:700;color:#17376b}
+#root .practice-field :is(input,textarea,select){width:100%;min-width:0;box-sizing:border-box;background:#fff;color:#163664;border:1px solid #799ac5;border-radius:9px;padding:6px 8px;min-height:42px;margin:0}
+#root .practice-exchange,#root .practice-diagram,#root .practice-table{padding:10px;background:#edf6ff;border:1px solid #afd2f0;border-radius:10px;margin-block:8px;color:#153769;overflow-wrap:anywhere}
+#root .city-practice-window{margin-block:12px;color:#17376b}
+#root .practice-actions{align-items:center;margin-top:9px}
+#root #result-success{max-width:min(100%,470px);height:auto}
+@media(max-width:720px){
+ #root .adventure-portal-line{display:grid;grid-template-columns:minmax(0,1fr)}
+ #root .shared-adventure-header .entry-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #root .shared-adventure-header .entry-link{padding-inline:4px;font-size:.84rem;gap:4px;min-width:0;min-height:44px}
+ #root .shared-adventure-header .entry-icon{width:21px;height:21px}
+ #root .practice-edit-row,#root .practice-form-grid{grid-template-columns:minmax(0,1fr)}
+}
+
+@media(max-width:879px){
+ body[data-city-preview][data-grade] #root > .shared-adventure-header{position:relative;top:auto}
+ body[data-city-preview][data-grade] #root > main{padding-bottom:max(64px,env(safe-area-inset-bottom))}
+}

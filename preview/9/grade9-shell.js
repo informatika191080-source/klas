@@ -1,41 +1,21 @@
 'use strict';
 (() => {
- const $=id=>document.getElementById(id);
- const key='cyfropomich-preview/9/information-systems-v1', visitKey='cyfropomich-preview/9/information-systems-visited-v1';
- const toggle=$('g9MenuToggle'),header=toggle?.closest('header');
- function closeMenu(){header.dataset.menuOpen='false';toggle.setAttribute('aria-expanded','false');}
- toggle?.addEventListener('click',()=>{const open=header.dataset.menuOpen!=='true';header.dataset.menuOpen=String(open);toggle.setAttribute('aria-expanded',String(open));});
- document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&header?.dataset.menuOpen==='true'&&!window.CyfroBip9?.isOpen()){closeMenu();toggle.focus();}
- });
- const booleanArray=(arr,n)=>Array.isArray(arr)&&arr.length===n&&arr.every(x=>typeof x==='boolean');
- // Reads the existing pilot save without writing or converting its assessment data.
- function load(){
-  try{
-   const raw=JSON.parse(localStorage.getItem(key)||'null')||{};
-   const sim=Array.from({length:3},(_,i)=>raw.sim?.[i]===true).filter(Boolean).length;
-   const practice=booleanArray(raw.practice,4)?raw.practice.filter(Boolean).length:null;
-   const quiz=booleanArray(raw.quiz,4)?raw.quiz.filter(Boolean).length:null;
-   const count=Number(sim===3 || raw.simSubmitted===true)+Number(practice!==null)+Number(quiz!==null);
-   const mark=count===3?Math.max(1,Math.round((sim/3*20+practice/4*50+quiz/4*30)/100*12)):null;
-   const started=count>0||localStorage.getItem(visitKey)==='1'||Boolean(raw.drafts?.some?.(x=>x?.trim?.()));
-   const target=count===3?'#progress':!raw.simSubmitted&&sim<3?'#sim':quiz===null?'#quiz':'#practice';
-   return {count,mark,started,target};
-  }catch{return {count:0,mark:null,started:false,target:''};}
- }
+ const $=id=>document.getElementById(id), c=window.CyfroLesson01, A=window.CyfroAdventure;
+ if(!c||!A)return;
+ const host=$('adventure-header'); if(host)A.header(host,{page:host.dataset.page,portal:host.dataset.portal,grade:document.body.dataset.grade});
+ if(!$('grade9-cta'))return;
  function show(){
-  const x=load(),cta=$('grade9-cta');
-  if(!cta)return;
-  cta.textContent=x.count===3?'Повернутися до пригоди':x.started?'Продовжити пригоду':'Розпочати пригоду';
-  cta.href='game.html'+(x.started?x.target:'');
-  const card=$('grade9-card');if(card){card.dataset.status=x.count===3?'complete':x.started?'active':'new';card.classList.toggle('is-complete',x.count===3);$('grade9-status').textContent=x.count===3?'✓ Пригоду завершено':x.started?'◐ Пригода триває':'✦ Нова пригода';$('grade9-meter').value=x.count;}
-  $('grade9-card-count').textContent=x.count+' із 3 оцінюваних розділів';
+  const a=A.open(c),{g,n,started,target}=a.snapshot(),cta=$('grade9-cta');
+  cta.textContent=g.final?'Повернутися до пригоди':started?'Продовжити пригоду':'Розпочати пригоду';
+  cta.href='game.html'+(started?'#'+target:'');
+  const card=$('grade9-card');if(card){card.dataset.status=g.final?'complete':started?'active':'new';card.classList.toggle('is-complete',g.final);$('grade9-status').textContent=g.final?'✓ Пригоду завершено':started?'◐ Пригода триває':'✦ Нова пригода';$('grade9-meter').value=n;}
+  $('grade9-card-count').textContent=n+' із 3 оцінюваних розділів';
   if($('g9Completed')){
-   $('g9Completed').textContent=(x.count===3?'1':'0')+' із 1';
-   $('g9LastScore').textContent=x.mark===null?'Ще немає':x.mark+' із 12';
-   $('g9Next').textContent=x.count===3?'Відкрий результат і переглянь, що можна покращити.':x.started?'Повернися до незавершеного етапу.':'Почни з теорії.';
+   $('g9Completed').textContent=(g.final?'1':'0')+' із 1';
+   $('g9LastScore').textContent=!g.has?'Ще немає':(g.final?'Підсумкова · ':'Поточна · ')+g.mark+' із 12';
+   $('g9Next').textContent=g.final?'Усі три складники виконано.':started?A.pending(g):'Почни з теорії.';
+   A.result($('adventure-result'),g,a.s,c);
   }
  }
- if(document.querySelector('[data-mission]'))try{localStorage.setItem(visitKey,'1');}catch{}
  window.addEventListener('storage',show);window.addEventListener('pageshow',show);show();
 })();
