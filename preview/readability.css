@@ -1,4 +1,4 @@
-@import url('./fonts/roboto.css');
+@import url('../fonts/roboto.css');
 
 /* One font for text, controls, learning illustrations and print views. */
 html, body, body *, input::placeholder, textarea::placeholder {
