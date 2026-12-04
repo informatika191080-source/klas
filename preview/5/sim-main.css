@@ -297,3 +297,23 @@ body[data-city-preview] .lesson-simulator #slide-studio .ss-gallery button{min-i
     grid-template-columns:minmax(0,1fr)!important;
   }
 }
+
+/* Core adventure tabs use the same page edges, even though the simulator has its own wrapper. */
+body[data-city-preview][data-grade="5"] #root{
+  --core-adventure-page-width:72rem;
+  --core-adventure-inline-padding:clamp(14px,3vw,30px);
+}
+body[data-city-preview][data-grade="5"] #root > :is(.lw-page:has(.lw-hero > [data-go="academy"]),.game-layout:has(>main.academy-mission)){
+  box-sizing:border-box;
+  inline-size:min(100%,var(--core-adventure-page-width));
+  margin-inline:auto;
+}
+body[data-city-preview][data-grade="5"] #root > .game-layout > main.academy-mission{
+  box-sizing:border-box;
+  inline-size:100%;
+}
+body[data-city-preview][data-grade="5"] #root > .lw-page:has(.lw-hero > [data-go="academy"]),
+body[data-city-preview][data-grade="5"] #root > .game-layout > main.academy-mission{
+  padding-inline:var(--core-adventure-inline-padding);
+  border-inline-width:2px;
+}
