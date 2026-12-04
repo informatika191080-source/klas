@@ -91,7 +91,7 @@
 
  function pager(host,{count,index=0,previousLabel,nextLabel,change,cardCounter=null}){
   if(!host||!count)return;
-  host.classList.add('lw-pager','adventure-pager');
+  host.classList.add('lw-pager');if(!cardCounter)host.classList.add('adventure-pager');
   const button=(text,label,cls)=>{
    const n=document.createElement('button');n.type='button';n.className=cls;n.textContent=text;n.setAttribute('aria-label',label);host.append(n);return n;
   };
