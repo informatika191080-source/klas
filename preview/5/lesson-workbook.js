@@ -27,7 +27,7 @@ const prefix='cyfropomich5_workbook_v1/';
 const ram=new Map();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bound=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max?n:0;
-const fresh=()=>({layout:2,tab:0,card:0,seen:[],jobs:[0,1].map(()=>({choices:[-1,-1],attempts:0,best:null,hint:false,file:'',note:''})),answers:[],begun:false,sim:null});
+const fresh=()=>({layout:2,tab:0,card:0,seen:[],opened:false,jobs:[0,1].map(()=>({choices:[-1,-1],attempts:0,best:null,hint:false,file:'',note:''})),answers:[],begun:false,sim:null});
 function buildOptions(spec,i){const order=i===0?[2,3,0,1]:[1,3,2,0];return [...spec[2].map(row=>row[1]),spec[3]].map((_,j)=>order[j]);}
 function clean(id,value){
  const s=fresh(),x=value||{},u=unitFor(id);const oldTab=bound(x.tab,5);s.tab=x.layout===2?bound(x.tab,4):oldTab===1?0:Math.max(0,oldTab-1);s.card=bound(x.card,u.cards.length-1);s.seen=Array.isArray(x.seen)&&x.seen.includes(0)?[0]:[];
@@ -41,7 +41,7 @@ function clean(id,value){
   s.cityQuizVersion=x.cityQuizVersion===1||(!x.cityQuizVersion&&(x.begun||x.answers?.length))?1:2;
   s.cityTheoryVersion=2;if(x.cityTheoryVersion!==2){s.card=0;s.seen=[];}
  }
- s.begun=x.begun===true;s.answers=(Array.isArray(x.answers)?x.answers:[]).slice(0,12).filter(n=>Number.isInteger(n)&&n>=0&&n<3);
+ s.opened=x.opened===true;s.begun=x.begun===true;s.answers=(Array.isArray(x.answers)?x.answers:[]).slice(0,12).filter(n=>Number.isInteger(n)&&n>=0&&n<3);
  s.sim=Number.isInteger(x.sim)&&x.sim>=0&&x.sim<=100?x.sim:null;
  s.jobs.forEach((j,i)=>{const a=x.jobs?.[i]||{};j.choices=j.choices.map((_,k)=>[0,1,2].includes(a.choices?.[k])?a.choices[k]:-1);j.attempts=bound(a.attempts,3);j.best=j.attempts&&Number.isInteger(a.best)?Math.min(100,Math.max(0,a.best)):null;j.note=typeof a.note==='string'?a.note.slice(0,1200):'';j.hint=a.hint===true;j.file=typeof a.file==='string'?a.file.slice(0,140):'';
   if(s.practiceVersion===2){const used=new Set();j.draft=Array.from({length:3},(_,k)=>{const v=a.draft?.[k];if(![0,1,2,3].includes(v)||used.has(v))return -1;used.add(v);return v;});}});return s;
@@ -57,10 +57,42 @@ function simStatus(id){
   const city=id.startsWith('city/'),index=city?Number(id.slice(5))-1:0;
   let entry;if(city)entry=progress.cityEntry('',index,state);
   else{const def=window.CyfroAcademy.catalog().find(x=>x.id===id);let raw;try{raw=JSON.parse(localStorage.getItem(def.storageKey));}catch{}entry=progress.lessonEntry(def,raw,window.CyfroReplay?.completed(id)?{stage:3,finished:true}:null);}
-  return {part:entry.done/entry.total,done:entry.completed,errors:entry.errors};
+  return {part:entry.done/entry.total,done:entry.completed,started:entry.started,errors:entry.errors};
  }
- if(id.startsWith('city/')){const i=Number(id.slice(5))-1;const result=[0,1,2].map(j=>state.results[(i+1)+'-'+j]);const done=result.filter(x=>typeof x==='boolean').length;return {part:done/3,errors:result.filter(x=>x===false).length,done:done===3};}
- const st=window.CyfroAcademy.lessonStatus(id);return {part:st.finished?1:st.stage/3,done:st.finished,errors:st.errors};
+ if(id.startsWith('city/')){const i=Number(id.slice(5))-1;const result=[0,1,2].map(j=>state.results[(i+1)+'-'+j]);const done=result.filter(x=>typeof x==='boolean').length;return {part:done/3,errors:result.filter(x=>x===false).length,done:done===3,started:done>0};}
+ const st=window.CyfroAcademy.lessonStatus(id);return {part:st.finished?1:st.stage/3,done:st.finished,started:st.started,errors:st.errors};
+}
+/* Reading the map does not create empty saves. Keep the three assessed
+   parts and the diploma rule separate from simple visits to theory. */
+function peek(id){
+ if(ram.has(id))return ram.get(id);
+ let raw;try{raw=JSON.parse(localStorage.getItem(prefix+id));}catch{}
+ return clean(id,raw);
+}
+function cardProgress(id,s=peek(id)){
+ const sim=simStatus(id);
+ const milestones={1:sim.done,2:s.jobs.every(j=>j.best!==null),3:s.answers.length===12};
+ const parts=Object.values(milestones).filter(Boolean).length;
+ const started=!!(parts||sim.started||sim.part||s.opened||s.card||s.seen.length||s.begun||s.answers.length||s.sim!==null||
+   s.jobs.some(j=>j.attempts||j.hint||j.note||j.choices.some(x=>x>=0)||j.draft?.some(x=>x>=0)));
+ const status=parts===3?'complete':started?'active':'new';
+ let tab=0;
+ if(status==='complete')tab=4;
+ else if(status==='active'){
+  const assessedStarted=!!(parts||sim.started||sim.part||s.begun||s.answers.length||s.jobs.some(j=>j.attempts||j.hint||j.note||j.choices.some(x=>x>=0)||j.draft?.some(x=>x>=0)));
+  if(s.tab>=1&&s.tab<=3&&!milestones[s.tab])tab=s.tab;
+  else if(s.tab===0&&!s.seen.includes(0)&&!assessedStarted)tab=0;
+  else tab=sectionOrder.find(n=>n>=1&&n<=3&&!milestones[n])??0;
+ }
+ return {status,parts,total:3,tab};
+}
+function openFromCard(id){
+ if(!routes.includes(id))return;
+ const s=get(id);s.tab=cardProgress(id,s).tab;s.opened=true;save(id);
+}
+function visit(id){
+ if(!routes.includes(id))return;
+ const s=get(id);if(!s.opened){s.opened=true;save(id);}
 }
 function question(u,i){
  const cards=u.cards,n=cards.length,extra=i-n;
@@ -213,5 +245,5 @@ function bind(id){
  });
 }
 function report(){const entries=Object.keys(snapshot());if(!entries.length)return '';return '<details class="panel lw-report-summary"><summary>Оцінки за пригоди · 12-бальна шкала</summary><p class="tiny">Розгорни картку пригоди, щоб побачити складники оцінки та що залишилося виконати.</p><div class="lw-report-grid">'+entries.map(id=>'<details class="lw-report-item"><summary>'+esc(id.startsWith('city/')?'Міська заявка '+id.slice(5):units[id].title)+'<span>'+(!hasGrade(grade(id))?'Ще не оцінено':(grade(id).final?'Підсумкова':'Поточна')+' · '+grade(id).mark+'/12')+'</span></summary>'+bar(id)+'</details>').join('')+'</div></details>';}
-window.CyfroWorkbook={get,view,bind,reading:id=>routes.includes(id)&&get(id).tab!==1,restore,snapshot,reset,grade,report,question,quizQuestion,scoreRows};
+window.CyfroWorkbook={get,view,bind,cardProgress,openFromCard,visit,reading:id=>routes.includes(id)&&get(id).tab!==1,restore,snapshot,reset,grade,report,question,quizQuestion,scoreRows};
 })();

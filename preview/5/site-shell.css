@@ -266,3 +266,61 @@ body[data-city-preview][data-grade="5"] #root .guide-route-map > div:last-child 
   }
   body[data-city-preview][data-grade="5"] #root > .student-header .logo-icon {width:36px;height:36px;flex:0 0 36px}
 }
+
+/* Match the portal masthead: 24px logo, 28px icons and 48px controls.
+   Keep a compact menu toggle where five visible links would wrap. */
+@media(min-width:940px){
+  body[data-city-preview][data-grade="5"] #root > .student-header{
+    padding-block:16px;
+    gap:12px;
+    min-height:94px;
+    margin-bottom:18px;
+    border:2px solid #b5eaff;
+  }
+  body[data-city-preview][data-grade="5"] #root > .student-header .logo{
+    font-size:24px;
+    min-height:58px;
+  }
+  body[data-city-preview][data-grade="5"] #root > .student-header .toplinks{gap:8px}
+  body[data-city-preview][data-grade="5"] #root > .student-header .toplinks .navbtn{
+    min-height:48px;
+    gap:7px;
+    padding:5px 11px;
+  }
+}
+body[data-city-preview][data-grade="5"] #root > .student-header .nav-icon{
+  width:28px;
+  height:28px;
+}
+@media(max-width:939px){
+  body[data-city-preview][data-grade="5"] #root > .student-header{
+    position:sticky;
+    top:max(0px,env(safe-area-inset-top));
+  }
+  /* The fifth class has five links, the portal has four. Fold the links
+     before the logo and its menu would need a second desktop row. */
+  body[data-city-preview][data-grade="5"] #root > .student-header .city-menu-toggle{
+    display:inline-flex;
+    min-height:48px;
+  }
+  body[data-city-preview][data-grade="5"] #root > .student-header:not([data-menu-open="true"]) .toplinks{
+    display:none!important;
+  }
+  body[data-city-preview][data-grade="5"] #root > .student-header[data-menu-open="true"] .toplinks{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    flex:1 0 100%!important;
+    max-height:calc(100dvh - 105px);
+    overflow-y:auto;
+  }
+  body[data-city-preview][data-grade="5"] #root > .student-header .toplinks .navbtn{
+    justify-content:flex-start;
+    min-height:48px;
+  }
+  body[data-city-preview][data-grade="5"] .live-bip-launch{display:none!important}
+  body[data-city-preview][data-grade="5"] .live-bip-panel{bottom:0;max-height:calc(100dvh - 105px)}
+}
+@media(min-width:880px) and (max-width:939px){
+  body[data-city-preview][data-grade="5"] #root .lw-tabs{scroll-margin-top:calc(88px + env(safe-area-inset-top))}
+  body[data-city-preview][data-grade="5"] .game-notice{top:max(84px,calc(env(safe-area-inset-top) + 84px))}
+}
