@@ -11,7 +11,7 @@ let state=fresh();try{
  for(const k of ['practice','quiz'])if(Array.isArray(x[k])&&x[k].length===4&&x[k].every(v=>typeof v==='boolean'))state[k]=x[k];
  state.answers=Array.from({length:4},(_,i)=>[0,1,2].includes(x.answers?.[i])?x.answers[i]:null);
  }}catch{$('storage-note').hidden=false;}
-const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{$('storage-note').hidden=false;}};
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{$('storage-note').hidden=false;}bannerScore();};
 const create=(tag,value,parent)=>{const el=document.createElement(tag);if(value!==null)el.textContent=value;if(parent)parent.append(el);return el;};
 const icons={run:'M7 4v16l13-8Z',check:'m4 12 5 5L20 6',next:'M4 12h15m-6-6 6 6-6 6'};
 function icon(el,name){
@@ -56,7 +56,7 @@ function showTheory(i,move=false){
  if(move){const h=cards[i].querySelector('h3');h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:'nearest'});}
 }
 if(pick){
- cards.forEach((_,i)=>{const b=create('button',String(i+1),pick);b.type='button';b.className='secondary';b.setAttribute('aria-label','Картка '+(i+1));b.addEventListener('click',()=>showTheory(i,true));});
+ cards.forEach((_,i)=>{const b=create('button',String(i+1),pick);b.type='button';b.className='navbtn';b.setAttribute('aria-label','Картка '+(i+1));b.addEventListener('click',()=>showTheory(i,true));});
  $('theory-prev').addEventListener('click',()=>showTheory(Math.max(0,theoryStep-1),true));
  $('theory-next').addEventListener('click',()=>showTheory(Math.min(cards.length-1,theoryStep+1),true));
  showTheory(0);
@@ -80,7 +80,7 @@ for(const [i,[title,desc,hint,expected]] of exercises.entries()){
  const field=create('textarea',null,card);field.id=id;field.rows=3;field.maxLength=500;field.spellcheck=false;field.setAttribute('autocapitalize','off');field.value=state.drafts[i];
  field.addEventListener('input',()=>{state.drafts[i]=field.value;save();});
  create('p','Очікуваний вивід: '+expected,card).className='expected-output';
- const actions=create('div',null,card);actions.className='actions';const btn=create('button','Запустити код',actions);btn.dataset.python='';icon(btn,'run');
+ const actions=create('div',null,card);actions.className='actions';const btn=create('button','Запустити код',actions);btn.className='btn';btn.dataset.python='';icon(btn,'run');
  const mark=create('p',state.sim[i]?'Зараховано':'Ще не зараховано',card);simMarks.push(mark);
  const out=create('pre','Тут з’явиться результат.',card);out.className='console';out.setAttribute('aria-live','polite');
  btn.addEventListener('click',()=>run(field.value,[{rain:[2,0,5]}],[],out,({output})=>{
@@ -146,7 +146,7 @@ questions.forEach(([question,options],i)=>{
   create('span',option,label);input.addEventListener('change',()=>{state.answers[i]=j;save();});
  });
 });
-const qBtn=create('button','Перевірити тест',form);qBtn.type='submit';icon(qBtn,'check');
+const qBtn=create('button','Перевірити тест',form);qBtn.type='submit';qBtn.className='btn';icon(qBtn,'check');
 form.addEventListener('submit',e=>{
  e.preventDefault();const result=$('q-result');result.replaceChildren();
  if(questions.some((_,i)=>!Number.isInteger(state.answers[i]))){create('p','Спочатку відповідай на всі чотири запитання.',result);guideSignal('quiz',questions.findIndex((_,i)=>!Number.isInteger(state.answers[i])),'error','Ще не всі запитання мають відповідь.');return;}
@@ -166,13 +166,30 @@ function progress(){
   p.className='mark';p.textContent='Бал за місію: '+Math.max(1,Math.round(pct/100*12))+' із 12 ('+Intl.NumberFormat('uk',{maximumFractionDigits:1}).format(pct)+'%).';
  }
 }
+function bannerScore(){
+ const el=$('grade9-live-score');if(!el)return;
+ const sim=state.sim.filter(Boolean).length;
+ const parts=[['sim',20,sim?sim/3:null,'симулятор'],['quiz',30,state.quiz?state.quiz.filter(Boolean).length/4:null,'тест'],['practice',50,state.practice?state.practice.filter(Boolean).length/4:null,'практику']];
+ parts.forEach(([id,weight,value])=>{$('g9-part-'+id).textContent=weight+'% · '+(value===null?'—':Math.round(value*100)+'%');});
+ const pending=parts.filter(x=>x[2]===null).map(x=>x[3]);
+ $('g9-pending').textContent=pending.length?'Для підсумкового бала виконай: '+pending.join(', ')+'.':'Усі складники завершено.';
+ if(!sim||!state.practice||!state.quiz){const n=Number(sim>0)+Number(!!state.practice)+Number(!!state.quiz);el.textContent=n===0?'Ще не оцінено':n+' із 3 оцінюваних розділів';return;}
+ const pct=sim/3*20+state.practice.filter(Boolean).length/4*50+state.quiz.filter(Boolean).length/4*30;
+ el.textContent='Бал за місію: '+Math.max(1,Math.round(pct/100*12))+' із 12';
+}
 function route(move){
+ bannerScore();
  const name=location.hash.slice(1),id=sections.includes(name)?name:'theory';
  sections.forEach(s=>{$(s).hidden=s!==id;});
- document.querySelectorAll('.steps a').forEach(a=>{if(a.hash==='#'+id)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');});
+ document.querySelectorAll('.lw-tabs [data-route]').forEach(b=>{if(b.dataset.route===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  if(id==='progress')progress();
  document.dispatchEvent(new CustomEvent('grade9:stage',{detail:id}));
  if(move&&sections.includes(name)){const h=$(id).querySelector('h2');h.focus({preventScroll:true});$(id).scrollIntoView({block:'start'});}
 }
-document.querySelectorAll('.button').forEach(x=>icon(x,'next'));
-addEventListener('hashchange',()=>route(true));route(Boolean(location.hash));
+
+document.querySelectorAll('.lw-tabs [data-route]').forEach(b=>b.addEventListener('click',()=>{if(location.hash==='#'+b.dataset.route)route(true);else location.hash=b.dataset.route;}));
+addEventListener('hashchange',()=>route(true));route(false);
+addEventListener('load',()=>{
+ const type=performance.getEntriesByType('navigation')[0]?.type;
+ if(type==='navigate'&&sections.includes(location.hash.slice(1)))window.scrollTo({top:0,behavior:'instant'});
+},{once:true});

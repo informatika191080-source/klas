@@ -49,6 +49,7 @@
   open=isOpen;
   root.innerHTML=view.bipMarkup({context:context(),open,reply,branches:mission?branches:'',locate:true,mode:mission?'mission':'navigation'});
   root.querySelector('[data-bip-open]').setAttribute('aria-label','БІП: допомога');
+  document.querySelector('[data-header-help]')?.setAttribute('aria-expanded',String(open));
   if(focus&&open)root.querySelector('[data-bip-close]')?.focus({preventScroll:true});
  }
  function speak(message){reply=message;root.querySelector('.live-bip-message').textContent=reply;}
@@ -104,6 +105,7 @@
   else if(action==='consequences')speak(stage==='practice'?'Якщо вписати готові числа, вони збігатимуться тільки для одного набору. Формула працюватиме й після заміни даних.':stage==='sim'?'Якщо вийти за межі списку, Python зупинить код і вкаже рядок. Звір індекс і запусти ще раз.':context().text);
   else if(action==='context')speak(context().text);
  });
+ document.querySelector('[data-header-help]')?.addEventListener('click',e=>{if(open)close();else{origin=e.currentTarget;reply='';show(true,true);}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){e.stopImmediatePropagation();close();}},true);
  const offer=()=>get('bip-offer');
  function offerHelp(text){if(!offer()||open)return;get('bip-offer-text').textContent=text;offer().hidden=false;}

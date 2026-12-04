@@ -2,11 +2,11 @@
 (() => {
  const $=id=>document.getElementById(id);
  const key='cyfropomich-preview/9/rain-lists-v1', visitKey='cyfropomich-preview/9/rain-lists-visited-v1';
- const menu=$('g9Menu'),toggle=$('g9MenuToggle');
- function closeMenu(){menu.classList.remove('is-open');toggle.setAttribute('aria-expanded','false');}
- toggle?.addEventListener('click',()=>{const open=menu.classList.toggle('is-open');toggle.setAttribute('aria-expanded',String(open));});
+ const toggle=$('g9MenuToggle'),header=toggle?.closest('header');
+ function closeMenu(){header.dataset.menuOpen='false';toggle.setAttribute('aria-expanded','false');}
+ toggle?.addEventListener('click',()=>{const open=header.dataset.menuOpen!=='true';header.dataset.menuOpen=String(open);toggle.setAttribute('aria-expanded',String(open));});
  document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&menu?.classList.contains('is-open')&&!window.CyfroBip9?.isOpen()){closeMenu();toggle.focus();}
+  if(e.key==='Escape'&&header?.dataset.menuOpen==='true'&&!window.CyfroBip9?.isOpen()){closeMenu();toggle.focus();}
  });
  const booleanArray=(arr,n)=>Array.isArray(arr)&&arr.length===n&&arr.every(x=>typeof x==='boolean');
  // Reads the existing pilot save without writing or converting its assessment data.
@@ -28,6 +28,7 @@
   if(!cta)return;
   cta.textContent=x.count===3?'Повернутися до пригоди':x.started?'Продовжити пригоду':'Розпочати пригоду';
   cta.href='game.html'+(x.started?x.target:'');
+  const card=$('grade9-card');if(card){card.dataset.status=x.count===3?'complete':x.started?'active':'new';card.classList.toggle('is-complete',x.count===3);$('grade9-status').textContent=x.count===3?'✓ Пригоду завершено':x.started?'◐ Пригода триває':'✦ Нова пригода';$('grade9-meter').value=x.count;}
   $('grade9-card-count').textContent=x.count+' із 3 оцінюваних розділів';
   if($('g9Completed')){
    $('g9Completed').textContent=(x.count===3?'1':'0')+' із 1';
