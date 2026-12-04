@@ -130,5 +130,5 @@
 @media(min-width:940px){#root>.grade9-mission .grade9-stage{scroll-margin-top:174px}}
 
 #root #theory-reference .systems-diagram{width:100%;max-width:100%;height:auto}
-#root #theory-reference .lw-pager{width:auto;justify-content:space-between;margin:1rem 0 0}
 #root #theory-reference .lw-card article{min-width:0}
+#root #theory-reference .lw-illustration{width:100%;box-sizing:border-box}

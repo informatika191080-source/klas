@@ -107,6 +107,21 @@
   next.addEventListener('click',()=>{go(index+1);if(next.disabled)prev.focus({preventScroll:true});});
   update();return {go};
  }
+ function theory(host,{index=0,onPage=()=>{}}={}){
+  if(!host)return;
+  const cards=[...host.querySelectorAll('[data-theory-card]')],find=id=>host.querySelector('#'+id);
+  const copy=el=>[...el.childNodes].map(n=>n.cloneNode(true));
+  return pager(find('theory-pager'),{count:cards.length,index,cardCounter:find('theory-position'),previousLabel:'Попередня картка',nextLabel:'Наступна картка',change(i){
+   const card=cards[i].content,body=card.querySelector('div').cloneNode(true),example=body.querySelector('.note');
+   const scene=document.createElement('div');scene.className='lw-illustration';
+   scene.append(...copy(card.querySelector('figure')));
+   if(example){example.className='lw-illustration-example';scene.append(example);}
+   find('theory-title').textContent=card.querySelector('h2').textContent;
+   find('theory-art').replaceChildren(scene);
+   find('theory-content').replaceChildren(...body.childNodes);
+   onPage(i);
+  }});
+ }
  function header(host, cfg){
   if(!host)return;
   const E=(tag,cls,parent,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt)x.textContent=txt;parent.append(x);return x;};
@@ -161,5 +176,5 @@ function quiz(app,c,host,score,save){
 
  quizView();
  }
- window.CyfroAdventure={routes,labels,weights,open,levels,rubrics,value,heading,pending,breakdown,result,pager,header,quiz};
+ window.CyfroAdventure={routes,labels,weights,open,levels,rubrics,value,heading,pending,breakdown,result,pager,theory,header,quiz};
 })();

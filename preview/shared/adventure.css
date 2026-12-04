@@ -16,7 +16,9 @@ body[data-city-preview][data-grade="9"] #root > .shared-adventure-header{
  position:sticky;top:max(0px,env(safe-area-inset-top));margin-bottom:18px;
  background:linear-gradient(145deg,#04163e,#0753a7);border:2px solid #b5eaff;overflow:visible;
 }
-#root .shared-adventure-header .logo{color:#fff;text-decoration:none}
+#root .shared-adventure-header .logo{color:#fff;text-decoration:none;flex-wrap:nowrap!important;min-width:0}
+#root .shared-adventure-header .logo>span{min-width:0}
+#root .shared-adventure-header .logo small{white-space:normal}
 body[data-city-preview][data-grade="9"] #root > .shared-adventure-header .adventure-class-nav{flex-wrap:nowrap;gap:6px;margin:0}
 body[data-city-preview][data-grade="9"] #root > .shared-adventure-header .adventure-class-nav .navbtn{white-space:nowrap}
 #root .adventure-footer{margin-top:14px;display:flex;flex-wrap:wrap}
