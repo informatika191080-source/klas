@@ -221,3 +221,14 @@ body[data-city-preview][data-grade="5"] #root .guide-route-map > div:last-child 
 @media(max-width:600px){
   body[data-city-preview][data-grade="5"] #root .guide-route-map > div:last-child{grid-column:1/-1}
 }
+@media(max-width:350px){
+  body[data-city-preview][data-grade="5"] #root > .student-header {column-gap:8px}
+  body[data-city-preview][data-grade="5"] #root > .student-header:not([data-menu-open="true"]){flex-wrap:nowrap}
+  body[data-city-preview][data-grade="5"] #root > .student-header .logo {
+    min-width:0;flex:1 1 auto!important;font-size:1.06rem;
+  }
+  body[data-city-preview][data-grade="5"] #root > .student-header .logo small {
+    font-size:.63rem;letter-spacing:.015em;white-space:normal;
+  }
+  body[data-city-preview][data-grade="5"] #root > .student-header .logo-icon {width:36px;height:36px;flex:0 0 36px}
+}
