@@ -124,7 +124,7 @@ function progress(){
 function route(move){
  const name=location.hash.slice(1),id=sections.includes(name)?name:'theory';
  sections.forEach(s=>{$(s).hidden=s!==id;});
- document.querySelectorAll('.steps a,#progressLink').forEach(a=>{if(a.hash==='#'+id)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');});
+ document.querySelectorAll('.steps a').forEach(a=>{if(a.hash==='#'+id)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');});
  if(id==='progress')progress();
  if(move&&sections.includes(name)){const h=$(id).querySelector('h2');h.focus({preventScroll:true});$(id).scrollIntoView({block:'start'});}
 }
