@@ -21,3 +21,6 @@
  background:#ede9ff!important;color:#523a9d!important;border-color:#cbbce9;
  box-shadow:0 3px 0 #d8ccef;
 }
+
+/* A completed Digital Class run no longer needs the opening brief. */
+#root main:has(#digital-class .sim-finish) > .mission-request {display:none!important}
