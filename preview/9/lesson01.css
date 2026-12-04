@@ -112,6 +112,19 @@
 #root .rental-receipt[data-issued="true"]{background:#e2f7eb;color:#154b36;border-color:#3b775f}
 #root #rental-feedback[data-kind="error"]{border-left-color:#946019;background:#fff2da;color:#563810}
 #root #rental-feedback[data-kind="success"]{border-left-color:#287652;background:#e2f7eb;color:#154b36}
-@media(min-width:740px){#root .systems-theory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 @media(max-width:850px){#root .rental-panels{grid-template-columns:minmax(0,1fr)}#root .rental-scene{max-width:420px}}
 @media(max-width:460px){#root .rental-flow{grid-template-columns:minmax(0,1fr)}#root .rental-flow li{display:flex;justify-content:space-between;align-items:baseline;gap:10px}}
+
+#root .systems-theory-grid > .systems-card[hidden],#root [data-sim-exercise][hidden]{display:none!important}
+#root .adventure-pager{width:max-content;max-width:100%;margin:10px auto;justify-content:center}
+#root .adventure-pager > small{font-weight:750;color:#173b6b}
+#root .g9-lab-window{padding:clamp(10px,2vw,18px)}
+#root .g9-lab-window .actions{display:flex;flex-wrap:wrap;gap:8px}
+#root .g9-lab-window button[aria-pressed="true"]{outline:2px solid #065cbf;background:#cbeaff;color:#093b75}
+#root .g9-lab-output,#root .g9-lab-pcs>div{background:#e7f4ff;color:#153966;border:1px solid #91c1ec;border-radius:12px;padding:10px}
+#root .g9-lab-pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:8px}
+#root .g9-lab-window .note[data-kind="error"]{background:#fff0da;color:#682b13}
+#root .g9-lab-window .note[data-kind="success"]{background:#e4faed;color:#155638}
+#root>.grade9-mission .grade9-stage{scroll-margin-top:calc(157px + env(safe-area-inset-top))}
+@media(min-width:940px){#root>.grade9-mission .grade9-stage{scroll-margin-top:174px}}

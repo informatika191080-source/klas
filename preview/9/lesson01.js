@@ -25,7 +25,7 @@ const good=[
  'Готово! Відвідувач отримав квитанцію. Ти зібрав дані, оновив журнал і передав підтвердження.'
 ];
 const pending=['Спочатку зчитай бірку: без номера система не знає, який запис оновити.','Спочатку запиши повернення в журнал: квитанція підтверджує лише зареєстровану дію.'];
-let step=s.rentalStep;let attempting=!s.sim.every(Boolean);
+let step=s.rentalStep;let attempting=!s.sim.slice(0,3).every(Boolean);
 function rentalRender(){
  s.rentalStep=step;const done=step===3;
  $('rental-scan-output').textContent=step>=1?'B-017 · код отримано':'Ще не зчитано';
@@ -52,8 +52,65 @@ controls.forEach((id,i)=>$(id).addEventListener('click',()=>{
  rentalRender();save();score();
  dispatch('feedback',{stage:'sim',item:i,status:'success',message:good[i]});
 }));
-$('rental-reset').addEventListener('click',()=>{step=0;attempting=!s.sim.every(Boolean);if(attempting)s.simErrors=0;rentalRender();save();$('rental-scan').focus();});
+$('rental-reset').addEventListener('click',()=>{step=0;attempting=!s.sim.slice(0,3).every(Boolean);rentalRender();save();$('rental-scan').focus();});
 rentalRender();
+const cards=[...document.querySelectorAll('.systems-theory-grid > .systems-card')];
+A.pager($('theory-pager'),{count:cards.length,index:s.theoryPage,previousLabel:'Попередня картка',nextLabel:'Наступна картка',change(i){
+ cards.forEach((card,j)=>card.hidden=i!==j);s.theoryPage=i;save();
+}});
+const exercises=[...document.querySelectorAll('[data-sim-exercise]')];
+const labels=['Пункт прокату велосипедів','Робочий стіл','Пульт ліцензій'];
+const scenario=()=>[s.sim.slice(0,3).every(Boolean),...s.labDone];
+function summary(){
+ const count=scenario().filter(Boolean).length;
+ $('sim-activities-count').textContent='Виконано '+count+' із 3 завдань.'+(s.legacySim&&count<3?' Попередній бал збережено. Нові завдання можна пройти для тренування.':'');
+}
+A.pager($('sim-pager'),{count:exercises.length,index:Math.max(0,scenario().indexOf(false)),previousLabel:'Попереднє завдання',nextLabel:'Наступне завдання',change(i){
+ exercises.forEach((x,j)=>x.hidden=i!==j);$('sim').dataset.exercise=String(i);
+ $('sim-exercise-title').textContent='Завдання '+(i+1)+' із 3 · '+labels[i];summary();dispatch('rental',step);
+}});
+let file='',pkg='';
+const fileButtons=[...document.querySelectorAll('[data-lab-file]')],packageButtons=[...document.querySelectorAll('[data-lab-package]')];
+function labFeedback(id,msg,ok,item,assessed=true){
+ $(id).textContent=msg;$(id).dataset.kind=ok?'success':'error';
+ if(!ok&&assessed&&!s.sim[item])app.simulator(item,false);
+ dispatch('feedback',{stage:'sim',item,status:ok?'success':'error',message:msg});save();score();
+}
+function completeLab(item){
+ s.labDone[item-3]=true;if(!s.sim[item])app.simulator(item,true);summary();
+}
+function showFiles(){
+ $('lab-doc-window').textContent=s.labFiles[0]?'Відкрито у Word · Оголошення.docx: «Запрошуємо на шкільну виставку!»':'Оголошення: ще не відкрито.';
+ $('lab-zip-window').textContent=s.labFiles[1]?'Відкрито у 7-Zip · Матеріали.zip: афіша.png, план.txt':'Архів: ще не відкрито.';
+ fileButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.labFile===file)));
+}
+fileButtons.forEach(b=>b.onclick=()=>{file=b.dataset.labFile;showFiles();$('lab-files-feedback').textContent='Вибрано '+b.textContent.slice(3)+'. Запусти відповідну програму.';$('lab-files-feedback').dataset.kind='info';});
+document.querySelectorAll('[data-lab-app]').forEach(b=>b.onclick=()=>{
+ if(!file)return labFeedback('lab-files-feedback','Спочатку обери файл, з яким працюватимеш.',false,3,false);
+ const index=file==='doc'?0:1,appId=b.dataset.labApp;
+ if(appId!==['word','zip'][index])return labFeedback('lab-files-feedback',index===0?'Документ не відкрився для редагування. Потрібен текстовий редактор.':'Архів не відкрився. Потрібна програма, яка розпаковує файли.',false,3);
+ s.labFiles[index]=true;file='';showFiles();
+ if(s.labFiles.every(Boolean))completeLab(3);
+ labFeedback('lab-files-feedback',s.labDone[0]?'Готово! Обидва файли відкрито відповідними програмами.':'Файл відкрито. Тепер підготуй другий.',true,3);
+});
+const terms={single:'Пакет А: можна встановити лише на один ПК.',school:'Пакет Б: можна встановити на обидва ПК у цьому кабінеті.'};
+function showLicense(){
+ packageButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.labPackage===pkg)));
+ if(pkg)$('lab-license-terms').textContent=terms[pkg];
+ s.labInstall.forEach((p,i)=>{$('lab-pc'+i).textContent=p?'Редактор установлено · пакет '+(p==='school'?'Б':'А')+'.':'Редактор не встановлено.';});
+}
+packageButtons.forEach(b=>b.onclick=()=>{pkg=b.dataset.labPackage;showLicense();$('lab-license-feedback').textContent='Умови відкрито. Тепер обери комп’ютер.';$('lab-license-feedback').dataset.kind='info';});
+document.querySelectorAll('[data-lab-pc]').forEach(b=>b.onclick=()=>{
+ const i=Number(b.dataset.labPc);
+ if(s.labInstall[i])return labFeedback('lab-license-feedback','На цьому ПК редактор уже встановлено.',true,4);
+ if(!pkg)return labFeedback('lab-license-feedback','Спочатку відкрий умови одного з пакетів.',false,4,false);
+ if(pkg==='single'&&s.labInstall.includes(pkg))return labFeedback('lab-license-feedback','Установлення не відбулося: пакет А вже використано на іншому ПК. Перевір дозвіл пакета Б.',false,4);
+ s.labInstall[i]=pkg;showLicense();if(s.labInstall.every(Boolean))completeLab(4);
+ labFeedback('lab-license-feedback',s.labDone[1]?'Готово! Обидва ПК мають редактор, жодних умов не порушено.':'Редактор установлено. Підготуй другий ПК.',true,4);
+});
+showFiles();showLicense();
+document.addEventListener('grade9:rental',summary);
+
 const inv=[["Windows 11","Керує пристроями й запускає програми","операційн|системн","пристро|комп’ютер|комп'ютер|компютер|запуск|ресурс"],["Google Chrome","Відкриває вебсторінки","браузер|приклад","брауз|веб|сайт|інтернет"],["Paint","Створює та редагує малюнки","графіч|приклад","зображ|малю|графіч"],["Безпека у Windows","Виявляє загрози для пристрою","служб|захист|антивірус|системн","захист|вірус|загроз|безпек|шкідлив"],["Microsoft Excel","Виконує обчислення за формулами та будує діаграми","таблич|приклад","таблиц|обчисл|діаграм|формул"],["7-Zip","Пакує та розпаковує файли","архів|служб|системн","архів|паков|стис|запак"],["Microsoft Word","Допомагає оформлювати текстові документи","текстов|приклад","текст|документ"],["VLC Media Player","Відтворює звук і відео","програвач|приклад|медіа","відео|звук|аудіо|медіа"]];
 const lic=[["Windows 11 (попередньо встановлена)","Переглянь умови попередньо встановленої копії. Шукай зв’язок дозволу з пристроєм.","https://www.microsoft.com/en-us/useterms","oem|оем|попередньо встанов","пристро|обладнан|ноутбук|попередньо"],["7-Zip","Перевір назву основної ліцензії та чи дозволено змінювати код за її умовами.","https://www.7-zip.org/license.txt","lgpl|вільн|відкрит","lgpl|змін|код|пошир"],["LibreOffice","На сторінці ліцензій знайди умови для основного коду. Запиши назву або поясни дозвіл.","https://www.libreoffice.org/about-us/licenses/","mpl|mozilla|вільн|відкрит","mpl|mozilla|код|змін|пошир"],["Google Chrome","Звір умови самого Chrome, а не відкритого проєкту Chromium.","https://www.google.com/chrome/terms/","пропрієтар|закрит|власниць|freeware|безоплат|безкоштов","chromium|власниць|пропрієтар|код|змін|умов"]];
 

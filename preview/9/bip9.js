@@ -15,8 +15,12 @@
  const stageNow=()=>stages.includes(location.hash.slice(1))?location.hash.slice(1):'theory';
  let open=false,stage=stageNow(),reply='',origin,lit,wait;
  const feedback=new Map(),levels=new Map(),fails=new Map();
- const rentalHints=[["Зчитай бірку велосипеда на стійці. Код з’явиться в рядку «Результат сканування».","Шукай кнопку «Зчитати бірку» під малюнком велосипеда. Журнал ще не має змінитися."],["Тепер онови журнал: там досі записано, що B-017 у прокаті.","Натисни «Записати повернення». Звір стан B-017, час і кількість вільних велосипедів."],["Запис збережено. Видай квитанцію, щоб відвідувач отримав підтвердження.","Натисни «Видати квитанцію» і звір, що в ній правильна бірка й час."],["Повернення завершено. Можеш перейти до тесту або повторити симуляцію.","Кнопка «Пройти ще раз» скине пульт, але не зітре твій найкращий бал."]];
- const activeSim=()=>{const el=document.querySelector('[data-rental-card][aria-current="step"]');return el?Number(el.dataset.rentalCard):3;};
+ const rentalHints=[["Зчитай бірку велосипеда на стійці. Код з’явиться в рядку «Результат сканування».","Шукай кнопку «Зчитати бірку» під малюнком велосипеда. Журнал ще не має змінитися."],["Тепер онови журнал: там досі записано, що B-017 у прокаті.","Натисни «Записати повернення». Звір стан B-017, час і кількість вільних велосипедів."],["Запис збережено. Видай квитанцію, щоб відвідувач отримав підтвердження.","Натисни «Видати квитанцію» і звір, що в ній правильна бірка й час."],["Повернення завершено. Перейди до наступного завдання симулятора або повтори це.","Кнопка «Пройти ще раз» скине пульт, але не зітре твій найкращий бал."]];
+ rentalHints.push(
+  ['Обери файл на робочому столі й запусти відповідну програму.','Текстовий документ відкриває Word. Перевір, яка програма працює з архівами ZIP.'],
+  ['Відкрий умови пакета й перевір, на скільки ПК він дозволяє встановити редактор.','Пакет А має дозвіл на один ПК. Пакет Б дозволяє встановлення на обидва.']
+ );
+ const activeSim=()=>{const e=Number(get('sim')?.dataset.exercise||0);if(e>0)return e+3;const el=document.querySelector('[data-rental-card][aria-current="step"]');return el?Number(el.dataset.rentalCard):3;};
  const selected=()=>stage==='sim'?activeSim():0;
  const key=()=>stage+':'+selected();
  function context(){
@@ -41,7 +45,10 @@
  function error(){const f=feedback.get(stage);return f?.status==='error'?f.message:'Немає нової помилки для пояснення. '+context().text;}
  function target(){
   if(!mission)return get('grade9-cta')||document.querySelector('main a');
-  if(stage==='sim')return document.querySelector('#sim [data-rental-current="true"]')||get('rental-next');
+  if(stage==='sim'){
+   const panel=document.querySelector('[data-sim-exercise]:not([hidden])');
+   return panel?.querySelector('[data-rental-current="true"], [data-lab-file], [data-lab-package]')||get('sim-pager')?.querySelector('button.btn:not(:disabled)')||get('rental-next');
+  }
   if(stage==='quiz')return get('quiz-begin')||document.querySelector('#quiz [data-quiz-next],#quiz [data-quiz-answer]:not(:disabled),#quiz summary');
   if(stage==='practice'){
    const i=feedback.get('practice')?.item===1?1:0;

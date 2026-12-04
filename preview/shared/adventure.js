@@ -19,7 +19,7 @@
  function open(c,storage=localStorage){
   const emptyJob=()=>({draft:{},best:null,attempts:0,hint:false,feedback:[]});
   let raw;try{raw=JSON.parse(storage.getItem(c.key)||(c.oldKey&&storage.getItem(c.oldKey))||'null');}catch{}
-  const s={opened:false,tab:'theory',theory:false,sim:Array(c.length).fill(false),simErrors:0,simBest:null,rentalStep:0,begun:false,answers:[],jobs:Array.from({length:2},emptyJob)};
+  const s={opened:false,tab:'theory',theory:false,sim:Array(c.length).fill(false),simErrors:0,simBest:null,rentalStep:0,theoryPage:0,labDone:[false,false],labFiles:[false,false],labInstall:["",""],legacySim:false,begun:false,answers:[],jobs:Array.from({length:2},emptyJob)};
   if(raw?.schema===2){
    Object.assign(s,{opened:raw.opened===true,theory:raw.theory===true,tab:routes.includes(raw.tab)?raw.tab:'theory',sim:s.sim.map((_,i)=>raw.sim?.[i]===true),
     rentalStep:range(raw.rentalStep,0,c.length)?raw.rentalStep:0,simErrors:range(raw.simErrors,0,1000)?raw.simErrors:0,simBest:range(raw.simBest,0,100)?raw.simBest:null,begun:raw.begun===true,
@@ -30,6 +30,18 @@
    s.sim=s.sim.map((_,i)=>raw.sim?.[i]===true);
    if(s.sim.every(Boolean))s.simBest=100;
    s.rentalStep=range(raw.rentalStep,0,c.length)?raw.rentalStep:0;
+  }
+  if(c.legacySimLength){
+   const old=c.legacySimLength;
+   if(range(raw?.theoryPage,0,100))s.theoryPage=raw.theoryPage;
+   s.labFiles=s.labFiles.map((_,i)=>raw?.labFiles?.[i]===true);
+   s.labInstall=s.labInstall.map((_,i)=>["single","school"].includes(raw?.labInstall?.[i])?raw.labInstall[i]:"");
+   s.labDone=s.labDone.map((_,i)=>raw?.labDone?.[i]===true);
+   s.legacySim=raw?.legacySim===true||(raw?.sim?.length===old&&raw.sim.every(v=>v===true));
+   if(s.legacySim){
+    s.sim.fill(true);
+    if(s.simBest===null)s.simBest=raw?.schema===2?Math.max(40,100-10*s.simErrors):100;
+   }
   }
   const grade=()=>gradeData(s,c);
   function save(){try{storage.setItem(c.key,JSON.stringify({schema:2,...s}));return true;}catch{return false;}}
@@ -77,6 +89,24 @@
   make('small','Це оцінка за правилами пригоди, не оцінка в журнал. Учитель перевіряє зміст вільних відповідей і застосовує критерії закладу.');
  }
 
+ function pager(host,{count,index=0,previousLabel,nextLabel,change}){
+  if(!host||!count)return;
+  host.classList.add('lw-pager','adventure-pager');
+  const button=(text,label,cls)=>{
+   const n=document.createElement('button');n.type='button';n.className=cls;n.textContent=text;n.setAttribute('aria-label',label);host.append(n);return n;
+  };
+  if(!Number.isInteger(index)||index<0||index>=count)index=0;
+  const prev=button('←',previousLabel,'navbtn');
+  const dots=document.createElement('span');dots.setAttribute('aria-hidden','true');host.append(dots);
+  for(let i=0;i<count;i++)dots.append(document.createElement('i'));
+  const next=button('→',nextLabel,'btn'),counter=document.createElement('small');
+  host.append(counter);counter.setAttribute('role','status');
+  const update=()=>{prev.disabled=index===0;next.disabled=index===count-1;[...dots.children].forEach((dot,i)=>dot.classList.toggle('current',i===index));counter.textContent=(index+1)+' із '+count;change(index);};
+  function go(i){index=Math.max(0,Math.min(count-1,i));update();}
+  prev.addEventListener('click',()=>{go(index-1);if(prev.disabled)next.focus({preventScroll:true});});
+  next.addEventListener('click',()=>{go(index+1);if(next.disabled)prev.focus({preventScroll:true});});
+  update();return {go};
+ }
  function header(host, cfg){
   if(!host)return;
   const E=(tag,cls,parent,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt)x.textContent=txt;parent.append(x);return x;};
@@ -132,5 +162,5 @@ function quiz(app,c,host,score,save){
 
  quizView();
  }
- window.CyfroAdventure={routes,labels,weights,open,levels,rubrics,value,heading,pending,breakdown,result,header,quiz};
+ window.CyfroAdventure={routes,labels,weights,open,levels,rubrics,value,heading,pending,breakdown,result,pager,header,quiz};
 })();

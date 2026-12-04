@@ -1,0 +1,70 @@
+'use strict';
+// Run with Playwright available: BASE_URL=http://localhost:8000/klas/ node preview/9/qa-adventure.cjs
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/klas/').replace(/\/$/,'');
+(async()=>{
+const b=await chromium.launch();
+try {
+for(const width of [390,1440]){
+const p=await b.newPage({viewport:{width,height:900},ignoreHTTPSErrors:true});
+const pageErrors=[];p.on('pageerror',e=>pageErrors.push(e.message));
+const click=sel=>p.locator(sel).click();
+const visible=sel=>p.locator(sel).isVisible();
+const txt=sel=>p.locator(sel).textContent();
+const wait=async (sel,pattern)=>{await p.locator(sel).filter({hasText:pattern}).waitFor({state:'visible'});};
+await p.goto(base+'/preview/9/game.html#theory');
+await wait('#theory-pager small','1 із 9');
+const header=p.locator('#adventure-header'),toggle=p.locator('#g9MenuToggle');
+const position=await header.evaluate(el=>getComputedStyle(el).position);
+assert.equal(position,'sticky');
+if(width<940){
+ const logo=await p.locator('.grade-logo-link').boundingBox(),menu=await toggle.boundingBox();
+ assert(Math.abs(logo.y-menu.y)<=16,'Кнопка меню має бути поряд із логотипом');
+ await toggle.click();await p.locator('#city-main-menu').waitFor();
+ await p.keyboard.press('Escape');assert(!(await visible('#city-main-menu')));
+}
+await p.evaluate(()=>window.scrollTo(0,400));
+assert((await header.boundingBox()).y>=-1,'Меню не зникає під час прокручування');
+assert.equal(await p.locator('.systems-card:visible').count(),1);
+assert(await p.getByRole('button',{name:'Попередня картка'}).isDisabled());
+await p.getByRole('button',{name:'Наступна картка'}).click();
+await p.reload();await wait('#theory-pager small','2 із 9');
+for(let i=2;i<9;i++){await p.getByRole('button',{name:'Наступна картка'}).click();await wait('#theory-pager small',(i+1)+' із 9');}
+assert(await p.getByRole('button',{name:'Наступна картка'}).isDisabled());
+await click('#theory-next');await wait('#sim-exercise-title','Пункт прокату');
+await click('#rental-send');await wait('#rental-feedback','Спочатку зчитай');
+await click('#rental-scan');await click('#rental-save');await click('#rental-send');
+await wait('#rental-receipt-text','R-017');await wait('#sim-activities-count','1 із 3');
+await p.getByRole('button',{name:'Наступне завдання'}).click();await wait('#sim-exercise-title','Робочий стіл');
+await click('[data-lab-file=doc]');await click('[data-lab-app=excel]');await wait('#lab-files-feedback','Документ не відкрився');
+await click('[data-lab-app=word]');await wait('#lab-doc-window','Відкрито у Word');
+await p.reload();await wait('#sim-exercise-title','Робочий стіл');await wait('#lab-doc-window','Відкрито у Word');
+await click('[data-lab-file=zip]');await click('[data-lab-app=zip]');await wait('#sim-activities-count','2 із 3');
+await p.getByRole('button',{name:'Наступне завдання'}).click();await wait('#sim-exercise-title','Пульт ліцензій');
+await click('[data-lab-package=single]');await click('[data-lab-pc="0"]');await click('[data-lab-pc="1"]');await wait('#lab-license-feedback','пакет А вже');
+await click('[data-lab-package=school]');await click('[data-lab-pc="1"]');await wait('#sim-activities-count','3 із 3');await wait('#g9-part-sim','70%');
+await click('#rental-next');await p.locator('#quiz h2').waitFor();assert(await visible('#quiz-begin'));
+await click('#quiz-begin');
+const correct=await p.evaluate(()=>window.CyfroLesson01.quiz.map(q=>q.answer));
+for(const i of correct){await click('[data-quiz-answer="'+i+'"]');if(await visible('[data-quiz-next]'))await click('[data-quiz-next]');}
+await click('[data-route=practice]');assert.equal(await p.locator('#practice input[type=radio],#practice [data-quiz-answer]').count(),0);
+const field=(name,value)=>p.locator('[data-field="'+name+'"]').fill(value);
+const draft={data:'Розклад і номери кабінетів',people:'Учні та вчителі',purpose:'Перегляд розкладу',device:'Комп’ютер',app:'Шкільний портал',records:'Розклад уроків',users:'Учні','in-who':'Адміністратор','in-what':'Новий розклад','out-who':'Учні','out-what':'Розклад занять'};
+await p.locator('[data-field=org]').selectOption({label:'Школа'});
+for(const [k,v] of Object.entries(draft))await field(k,v);
+await click('[data-check="0"]');
+const types=['операційна система','браузер','графічний редактор','службова','табличний процесор','архіватор','текстовий редактор','медіапрогравач'];
+const uses=['керує ресурсами комп’ютера','відкриває вебсайти','редагує зображення','антивірусний захист','формули та діаграми','розпаковує архіви','редагує документи','відтворює відео'];
+for(let i=0;i<8;i++){await field('i'+i+'t',types[i]);await field('i'+i+'p',uses[i]);}
+const ltype=['OEM','LGPL','MPL','пропрієтарна'];const lwhy=['прив’язана до пристрою','можна змінювати код за LGPL','можна змінювати код за MPL','Chromium окремий проєкт'];
+for(let i=0;i<4;i++){await field('l'+i+'t',ltype[i]);await field('l'+i+'p',lwhy[i]);}
+await click('[data-check="1"]');
+await click('[data-route=progress]');
+console.log(width,await txt('#result-heading'),await txt('#g9-pending'));assert(!(await txt('#result-heading')).includes('поточний'));
+await p.goto(base+'/preview/9/progress.html');await wait('#g9Completed','1 із 1');
+assert.deepEqual(pageErrors,[]);
+await p.close();
+}
+} finally {await b.close();}
+})().catch(e=>{console.error(e);process.exit(1)});
