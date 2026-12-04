@@ -1,5 +1,5 @@
 /* Entry banners: replace the legacy purple text fill as well as ordinary foreground. */
-body[data-city-preview] :is(.campaign-hero h1 .gradient,.world-welcome h1 em){
+body[data-city-preview] :is(.campaign-hero h1 .gradient,.play-atlas .world-welcome h1 em){
   background:none !important;
   color:#fff2b3 !important;
   -webkit-text-fill-color:currentColor !important;
