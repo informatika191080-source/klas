@@ -307,3 +307,72 @@ body[data-city-preview][data-grade="5"] #root .city-mission-banner .city-extra-a
     max-height:clamp(165px,53vw,230px);
   }
 }
+
+/* Keep the simulated warning and the city finale readable independently of legacy themes. */
+body[data-city-preview][data-grade="5"] #root .city-password-scene{
+  background:#eaf4ff!important;
+  color:#19385d;
+  border-color:#abc6e5;
+}
+body[data-city-preview][data-grade="5"] #root .city-password-scene .v4-scene-head{
+  background:#204979;
+  padding:9px 12px;
+  border-radius:10px;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+body[data-city-preview][data-grade="5"] #root .city-password-scene .v4-mail-body{
+  background:#f5faff;
+  color:#183659;
+}
+body[data-city-preview][data-grade="5"] #root .city-password-scene .v4-mail-body > strong,
+body[data-city-preview][data-grade="5"] #root .city-password-scene > p{
+  color:#183659!important;
+  -webkit-text-fill-color:#183659!important;
+  text-shadow:none;
+}
+body[data-city-preview][data-grade="5"] #root .city-password-scene .v4-attachment{
+  background:#fff0d9;
+  color:#583913!important;
+  -webkit-text-fill-color:#583913!important;
+  border-color:#b98e52;
+}
+
+body[data-city-preview][data-grade="5"] #root .final-feature,
+body[data-city-preview][data-grade="5"] #root .final-feature.locked{
+  opacity:1;
+  background:#edf6ff;
+  color:#173762;
+  border:2px solid #b6d3f1;
+  box-shadow:0 4px 0 #c1daf2;
+}
+body[data-city-preview][data-grade="5"] #root .final-feature :is(.caps,h3,.muted,.tiny){
+  color:#173762!important;
+  -webkit-text-fill-color:#173762!important;
+  text-shadow:none;
+}
+body[data-city-preview][data-grade="5"] #root .final-feature .key-track{
+  display:flex;
+  flex-wrap:wrap;
+}
+body[data-city-preview][data-grade="5"] #root .final-feature .key-tile{
+  background:#d9f5eb;
+  border-color:#6da996;
+  color:#174e45;
+  -webkit-text-fill-color:#174e45;
+}
+body[data-city-preview][data-grade="5"] #root .final-feature .key-tile.hidden{
+  background:#e7eef8;
+  border-color:#8b9ebc;
+  color:#3d5272;
+  -webkit-text-fill-color:#3d5272;
+}
+body[data-city-preview][data-grade="5"] #root .final-feature button:disabled{
+  opacity:1;
+  background:#e3edf8;
+  border-color:#a0b3cc;
+  color:#354e6e!important;
+  -webkit-text-fill-color:#354e6e!important;
+  cursor:not-allowed;
+  box-shadow:none;
+}
