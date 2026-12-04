@@ -59,6 +59,11 @@ rentalRender();
 A.theory($('theory-reference'),{index:s.theoryPage,onPage(i){s.theoryPage=i;save();}});
 const exercises=[...document.querySelectorAll('[data-sim-exercise]')];
 const labels=['Пункт прокату велосипедів','Робочий стіл','Пульт ліцензій'];
+$('sim-trophy').innerHTML=window.CyfroSimFinish.markup({
+ grade9:true,title:'Симулятор завершено!',
+ description:'Ти прийняв велосипед, відкрив файли потрібними програмами й підготував два ПК за умовами ліцензії.',
+ skills:[['Дані','Оновлено журнал прокату'],['Програми','Відкрито документ і архів'],['Ліцензії','Установлено редактор на два ПК']]
+});
 const scenario=()=>[step===3,...s.labDone];
 let showingSimTrophy=false;
 function simTrophy(show,focus=false){

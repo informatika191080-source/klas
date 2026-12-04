@@ -1,0 +1,23 @@
+#root .sim-finish{width:min(100%,50rem);box-sizing:border-box;margin-inline:auto;padding:34px 18px;text-align:center}
+#root .sim-finish-medal{width:110px;height:110px;margin:auto;background:var(--city-trophy) center/contain no-repeat}
+#root .sim-finish h2{color:#24634b}
+#root .sim-finish p{max-width:490px;margin:0 auto 24px;color:#53618a}
+#root .sim-finish .class-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px auto}
+#root .sim-finish .class-summary>div{padding:16px;text-align:left;background:#f1f7ff;color:#354777;border:2px solid #b8ccee;border-radius:22px;box-shadow:0 4px 0 #dce7f8}
+#root .sim-finish .class-summary strong{display:block;color:#6650ac;margin-bottom:7px}
+#root .sim-finish .class-summary span{display:block;font-size:13px}
+#root .sim-finish .foot{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#root .sim-finish .foot>.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-align:center}
+#root main:has(#digital-class .sim-finish [data-lw="tab3"])>.lw-foot>[data-lw="tab3"]{display:none!important}
+@media(max-width:720px){#root .sim-finish .class-summary{grid-template-columns:1fr}}
+/* Lock the Grade 5 result-card palette against grade-specific button themes. */
+#root .sim-finish h2{color:#24634b!important}
+#root .sim-finish .foot>.btn{
+ background:#ffcf48!important;color:#493361!important;border:1px solid #d5a229;
+ border-radius:12px;font-size:18px;font-weight:850;padding:8px 12px;
+ box-shadow:0 3px 0 #d9aa2f;text-decoration:none;
+}
+#root .sim-finish .foot>.btn.secondary{
+ background:#ede9ff!important;color:#523a9d!important;border-color:#cbbce9;
+ box-shadow:0 3px 0 #d8ccef;
+}

@@ -41,7 +41,7 @@ const transitions=await p.locator('.adventure-footer a[href^="#"], #theory-next'
    '#theory':'--city-theory','#sim':'--city-simulator','#quiz':'--city-test','#practice':'--city-practice','#progress':'--city-result'
  }[node.hash]).trim()
 })));
-assert.equal(transitions.length,9);
+assert.equal(transitions.length,8);
 for(const {target,icon,reference} of transitions){
  assert(reference.startsWith('url(')&&icon!=='none', 'No themed icon: '+target);
  assert.equal(icon.replaceAll('"',''),reference.replaceAll('"',''), 'Wrong themed icon: '+target);
