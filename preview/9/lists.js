@@ -20,6 +20,10 @@ function icon(el,name){
  p.setAttribute('d',icons[name]);svg.append(p);el.prepend(svg);
 }
 let worker=null,busy=false;
+function guideSignal(stage, item, status, message='', criterion=''){
+ document.dispatchEvent(new CustomEvent('grade9:feedback',{detail:{stage,item,status,message,criterion}}));
+}
+
 function runPython(code,cases,keys){
  return new Promise(resolve=>{
   if(!worker)worker=new Worker('python-worker.js?v=1');
@@ -32,13 +36,35 @@ function runPython(code,cases,keys){
  });
 }
 function buttons(disabled){document.querySelectorAll('[data-python]').forEach(b=>{b.setAttribute('aria-disabled',String(disabled));b.classList.toggle('working',disabled);});}
-async function run(code,cases,keys,out,then){
+async function run(code,cases,keys,out,then,onError=()=>{}){
  if(busy)return;
- if(!code.trim()){out.textContent='Спочатку введи хоча б один рядок Python.';return;}
+ if(!code.trim()){out.textContent='Спочатку введи хоча б один рядок Python.';onError(out.textContent);return;}
  busy=true;buttons(true);out.textContent='Запускаємо Python. Перший запуск може тривати довше.';
- try{const result=await runPython(code,cases,keys);if(result.message)out.textContent=result.message;else then(result);}
- catch{out.textContent='Не вдалося запустити код. Спробуй ще раз.';}
+ try{const result=await runPython(code,cases,keys);if(result.message){out.textContent=result.message;onError(result.message);}else then(result);}
+ catch{out.textContent='Не вдалося запустити код. Спробуй ще раз.';onError(out.textContent);}
  finally{busy=false;buttons(false);}
+}
+const cards=[...document.querySelectorAll('[data-theory]')];
+const pick=$('theory-picker');let theoryStep=0;
+function showTheory(i,move=false){
+ theoryStep=i;
+ cards.forEach((c,j)=>c.hidden=j!==i);
+ [...pick.children].forEach((b,j)=>{if(j===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+ $('theory-count').textContent='Картка '+(i+1)+' із '+cards.length;
+ $('theory-prev').disabled=i===0;$('theory-next').disabled=i===cards.length-1;
+ document.dispatchEvent(new CustomEvent('grade9:theory',{detail:i}));
+ if(move){const h=cards[i].querySelector('h3');h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:'nearest'});}
+}
+if(pick){
+ cards.forEach((_,i)=>{const b=create('button',String(i+1),pick);b.type='button';b.className='secondary';b.setAttribute('aria-label','Картка '+(i+1));b.addEventListener('click',()=>showTheory(i,true));});
+ $('theory-prev').addEventListener('click',()=>showTheory(Math.max(0,theoryStep-1),true));
+ $('theory-next').addEventListener('click',()=>showTheory(Math.min(cards.length-1,theoryStep+1),true));
+ showTheory(0);
+ const demo=$('theory-run'),out=$('theory-out');demo.dataset.python='';icon(demo,'run');
+ demo.addEventListener('click',()=>run($('theory-code').value,[{}],[],out,({output})=>{
+  out.textContent='Вивід:\n'+(output[0]||'На екрані нічого не виведено.')+'\n\nПриклад не оцінюється.';
+  guideSignal('theory',2,'success');
+ },msg=>guideSignal('theory',2,'error',msg)));
 }
 const exercises=[
  ['Виведи весь список','Виведи rain командою print.','Згадай, що у дужках після print можна вказати ім’я списку.','[2, 0, 5]'],
@@ -47,21 +73,23 @@ const exercises=[
 ];
 const simMarks=[];
 for(const [i,[title,desc,hint,expected]] of exercises.entries()){
- const card=create('article',null,$('exercises'));card.className='exercise';
+ const card=create('article',null,$('exercises'));card.className='exercise';card.dataset.simIndex=String(i);card.dataset.simDone=String(state.sim[i]);
  create('h3',(i+1)+'. '+title,card);create('p',desc,card);
  const details=create('details',null,card);create('summary','Підказка',details);create('p',hint,details);
  const label=create('label','Код вправи '+(i+1),card),id='sim-code-'+i;label.htmlFor=id;label.className='editor-label';
  const field=create('textarea',null,card);field.id=id;field.rows=3;field.maxLength=500;field.spellcheck=false;field.setAttribute('autocapitalize','off');field.value=state.drafts[i];
  field.addEventListener('input',()=>{state.drafts[i]=field.value;save();});
+ create('p','Очікуваний вивід: '+expected,card).className='expected-output';
  const actions=create('div',null,card);actions.className='actions';const btn=create('button','Запустити код',actions);btn.dataset.python='';icon(btn,'run');
  const mark=create('p',state.sim[i]?'Зараховано':'Ще не зараховано',card);simMarks.push(mark);
  const out=create('pre','Тут з’явиться результат.',card);out.className='console';out.setAttribute('aria-live','polite');
  btn.addEventListener('click',()=>run(field.value,[{rain:[2,0,5]}],[],out,({output})=>{
   const val=output[0];
   const ok=val.replace(/\s/g,'')===expected.replace(/\s/g,'');
-  if(ok){state.sim[i]=true;save();mark.textContent='Зараховано';}
-  out.textContent=(val||'На екрані нічого не виведено.')+'\n\n'+(ok?'Правильно!':'Ще не збігається з умовою. '+hint);
- }));
+  if(ok){state.sim[i]=true;card.dataset.simDone='true';save();mark.textContent='Зараховано';}
+  out.textContent='Вивід: '+(val||'На екрані нічого не виведено.')+'\n\n'+(ok?'Правильно!':'Ще не збігається з умовою. '+hint);
+  guideSignal('sim',i,ok?'success':'error',ok?'':hint);
+ },msg=>guideSignal('sim',i,'error',msg)));
 }
 const sets=[
  {month1:[2,0,5,1,0,3,0,4,2,1],month2:[0,7,2,0,6,0,1,8,0,3]},
@@ -72,6 +100,14 @@ const keys=['sum1','sum2','avg1','avg2'];
 const expectations=sets.map(({month1,month2})=>[sum(month1),sum(month2),sum(month1)/month1.length,sum(month2)/month2.length]);
 $('set1').textContent=sets[0].month1.join(' · ');$('set2').textContent=sets[0].month2.join(' · ');
 const code=$('practice-code');code.value=state.code;
+$('p-outline')?.addEventListener('click',()=>{
+ if(!code.value.trim()){
+  code.value='# 1. Знайди суму першої декади: sum1\n# 2. Знайди суму другої декади: sum2\n# 3. Обчисли перше середнє: avg1\n# 4. Обчисли друге середнє: avg2\n';
+  state.code=code.value;save();
+ }else $('p-out').textContent='Твою чернетку не змінено. Усі чотири кроки вже є в блоці «План роботи» над редактором.';
+ code.focus();
+});
+
 code.addEventListener('input',()=>{state.code=code.value;save();});
 for(const [id,grade] of [['p-run',false],['p-check',true]]){
  const button=$(id);button.dataset.python='';icon(button,grade?'check':'run');
@@ -80,10 +116,19 @@ for(const [id,grade] of [['p-run',false],['p-check',true]]){
   const count=sc=>sc.filter(Boolean).length;
   if(grade&&(!state.practice||count(marks)>=count(state.practice))){state.practice=marks;save();}
   const visible=keys.map(k=>k+' = '+(values[0][k]??'ще немає')).join('\n');
+  const miss=marks.indexOf(false);
+  keys.forEach((k,i)=>{
+   const li=$('crit-'+k);if(!li)return;
+   let sign=li.querySelector('.criterion-feedback');if(!sign){sign=create('span','',li);sign.className='criterion-feedback';}
+   sign.textContent=marks[i]?(grade?' · ✓ Зараховано':' · ✓ Збігається в пробному запуску'):' · Ще не збігається';
+   sign.dataset.pass=String(marks[i]);
+  });
+  guideSignal('practice',0,miss<0?'success':grade?'error':'partial',miss<0?'':values[0][keys[miss]]===null?'Змінна ще не обчислена.':'Значення не збігається. Перевір, з якого списку його обчислено.',miss<0?'':keys[miss]);
+
   const summary=marks.every(Boolean)?'Правильно! Тепер порівняй два середні значення.':'Перевір обчислення або назви змінних.';
   if(grade&&marks.every(Boolean))$('compare').hidden=false;
   $('p-out').textContent=[output[0],visible,grade?count(marks)+' із 4 критеріїв пройшли перевірку на двох наборах. '+summary:'Це пробний запуск. Щоб зарахувати роботу, натисни «Перевірити й зарахувати».',grade?marks.map((ok,i)=>(ok?'✓ ':'Ще ні: ')+keys[i]).join('\n'):''].filter(Boolean).join('\n\n');
- }));
+ },msg=>guideSignal('practice',0,'error',msg)));
 }
 if(state.practice?.every(Boolean))$('compare').hidden=false;
 document.querySelectorAll('[data-comparison]').forEach(b=>b.addEventListener('click',()=>{$('compare-out').textContent=b.dataset.comparison==='2'?'Правильно! Порівняй 2,7 мм із 1,8 мм: друге середнє більше.':'Спробуй ще: порівняй avg1 і avg2 у результатах запуску.';}));
@@ -104,10 +149,10 @@ questions.forEach(([question,options],i)=>{
 const qBtn=create('button','Перевірити тест',form);qBtn.type='submit';icon(qBtn,'check');
 form.addEventListener('submit',e=>{
  e.preventDefault();const result=$('q-result');result.replaceChildren();
- if(questions.some((_,i)=>!Number.isInteger(state.answers[i]))){create('p','Спочатку відповідай на всі чотири запитання.',result);return;}
+ if(questions.some((_,i)=>!Number.isInteger(state.answers[i]))){create('p','Спочатку відповідай на всі чотири запитання.',result);guideSignal('quiz',questions.findIndex((_,i)=>!Number.isInteger(state.answers[i])),'error','Ще не всі запитання мають відповідь.');return;}
  const marks=questions.map((q,i)=>q[2]===state.answers[i]),count=sc=>sc.filter(Boolean).length;
  if(!state.quiz||count(marks)>=count(state.quiz)){state.quiz=marks;save();}
- create('p','Правильних відповідей: '+count(marks)+' із 4.',result);
+ create('p','Правильних відповідей: '+count(marks)+' із 4.',result);guideSignal('quiz',marks.indexOf(false),marks.every(Boolean)?'success':'error','Прочитай пояснення під результатом тесту.');
  const ul=create('ul',null,result);marks.forEach((ok,i)=>create('li',(i+1)+'. '+(ok?'Правильно! ':'Спробуй ще. ')+questions[i][3],ul));
 });
 function progress(){
@@ -126,6 +171,7 @@ function route(move){
  sections.forEach(s=>{$(s).hidden=s!==id;});
  document.querySelectorAll('.steps a').forEach(a=>{if(a.hash==='#'+id)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');});
  if(id==='progress')progress();
+ document.dispatchEvent(new CustomEvent('grade9:stage',{detail:id}));
  if(move&&sections.includes(name)){const h=$(id).querySelector('h2');h.focus({preventScroll:true});$(id).scrollIntoView({block:'start'});}
 }
 document.querySelectorAll('.button').forEach(x=>icon(x,'next'));
