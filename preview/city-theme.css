@@ -229,3 +229,11 @@ body[data-city-preview] :is(.dl-explorer,.net-browser,.com-call,.com-chat-window
 #digital-class .dc-medal{width:110px;height:110px;margin:auto;background:var(--city-trophy) center/contain no-repeat}
 #digital-class :is(button):focus-visible{outline:3px solid #1260bd;outline-offset:3px}
 @media(max-width:650px){#digital-class .class-stations,#digital-class .class-property-grid{grid-template-columns:minmax(0,1fr)}#digital-class .class-bins{grid-template-columns:minmax(0,1fr)}#digital-class .dc-object-art{height:65px}}
+
+/* Classroom 01: preserve the visible model position even on narrow screens. */
+#digital-class .dc-ball-track{position:relative;min-height:150px}
+#digital-class .dc-ball-track .dc-ball{position:absolute;left:8px;top:50%;width:min(100px,42%);height:auto;aspect-ratio:1;transform:translateY(-50%);transition:left .42s ease,transform .42s ease}
+#digital-class .dc-ball-track .dc-ball.moved{left:calc(100% - min(100px,42%) - 8px);transform:translateY(-50%)}
+#digital-class .dc-ball-track .dc-ball svg{display:block;width:100%;height:100%}
+#digital-class .class-bin button,#digital-class .class-token,#digital-class .foot button{min-height:44px}
+@media(prefers-reduced-motion:reduce){#digital-class .dc-ball-track .dc-ball{transition:none}}

@@ -29,7 +29,22 @@ const obj=(k,t)=>box(icon(k)+'<b>'+esc(t)+'</b>');
 const text=t=>box('<b>'+esc(t)+'</b>');
 const selection='<span class="cm-selection">виставка</span>';
 const ribbon='<b>Основне</b>　Вставлення　Вигляд';
-function model(key,index,nodes){const k=kinds[key]?.[index];let h='';
+function mainModel(route,index){
+ const p=s=>'<p>'+s+'</p>';
+ switch(route+':'+index){
+ case 'digital-class:3':return flow(obj('ball','М’яч'),text('Назви ознак: матеріал · діаметр · колір'));
+ case 'digital-class:4':return '<div class="cm-table"><div>Матеріал <b>гума</b></div><div>Діаметр <b>20 см</b></div><div>Колір <b>синій</b></div></div>';
+ case 'messages:3':return box('<div class="cm-braille"><span aria-hidden="true">▲</span></div><b>Опукла стрілка на кнопці ліфта · відчуваємо пальцем</b>');
+ case 'data-processes:3':return flow(obj('mail','Електронний лист'),text('Учениця читає лист · приймач'));
+ case 'download-rescue:0':return windowBox('Навчальна модель текстового редактора','Основне　Вставлення　Вигляд',p('Заголовок статті')+p('<mark>Потрібний абзац для експоната.</mark>')+p('Наступний абзац не виділено.'));
+ case 'communication-hub:0':return windowBox('Електронна пошта','Новий лист','<div class="cm-table"><div>Кому: <b>адреса отримувача</b></div><div>Тема: <b>Виставка</b></div><div>Текст: <b>Запрошуємо на виставку!</b></div><div>Вкладення: <b>афіша.pdf (за потреби)</b></div></div>');
+ case 'learning-resources:3':return windowBox('Віртуальний музей','Зали　Експонати　Екскурсія',flow(obj('image','Експонат'),text('Переглянути опис'),text('Перейти до наступного залу')));
+ case 'media-detective:3':return flow(text('Оголошення: 15 вересня 2024 року'),text('Відкрий чинний розклад'),text('Звір дату та рік'));
+ default:return '';
+ }
+}
+function model(key,index,nodes,route){const k=kinds[key]?.[index];let h='';
+ const exact=route===key?mainModel(route,index):'';if(exact)return '<div class="city-model" aria-label="Навчальна схема, не справжня програма">'+exact+'</div>';
 switch(k){
 case'desk':h=flow(obj('pc','Клавіатура'),text('Склянка'),text('Інший стіл'));break;
 case'bike':h=obj('bike','Рама · колеса · кермо');break;
