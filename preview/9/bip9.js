@@ -51,7 +51,8 @@
   }
   if(stage==='quiz')return get('quiz-begin')||document.querySelector('#quiz [data-quiz-next],#quiz [data-quiz-answer]:not(:disabled),#quiz summary');
   if(stage==='practice'){
-   const i=feedback.get('practice')?.item===1?1:0;
+   const active=document.querySelector('[data-practice-card]:not([hidden])');
+   const i=Number(active?.dataset.practiceCard||0);
    const fields=[...document.querySelectorAll('[data-practice-card="'+i+'"] [data-field]:not(:disabled)')];
    return fields.find(x=>!String(x.value).trim())||fields[0]||document.querySelector('[data-practice-card="'+i+'"] summary');
   }

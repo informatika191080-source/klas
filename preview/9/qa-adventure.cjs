@@ -67,7 +67,12 @@ await p.reload();await wait('#sim-exercise-title','Робочий стіл');awa
 await click('[data-lab-file=zip]');await click('[data-lab-app=zip]');await wait('#sim-activities-count','2 із 3');
 await p.getByRole('button',{name:'Наступне завдання'}).click();await wait('#sim-exercise-title','Пульт ліцензій');
 await click('[data-lab-package=single]');await click('[data-lab-pc="0"]');await click('[data-lab-pc="1"]');await wait('#lab-license-feedback','пакет А вже');
-await click('[data-lab-package=school]');await click('[data-lab-pc="1"]');await wait('#sim-activities-count','3 із 3');await wait('#g9-part-sim','70%');
+await click('[data-lab-package=school]');await click('[data-lab-pc="1"]');await wait('#sim-activities-count','3 із 3');
+const bar=await p.locator('#sim-pager').evaluate(n=>[n,...n.children].map(e=>{const b=e.getBoundingClientRect();return {x:b.x,w:b.width}}));
+assert(Math.abs(bar[0].x-bar[1].x)<2);
+assert(Math.abs(bar[0].x+bar[0].w-bar[3].x-bar[3].w)<2);
+assert(Math.abs(bar[0].x+bar[0].w/2-bar[4].x-bar[4].w/2)<2);
+await wait('#g9-part-sim','70%');
 await click('#rental-next');await p.locator('#quiz h2').waitFor();assert(await visible('#quiz-begin'));
 await click('#quiz-begin');
 const correct=await p.evaluate(()=>window.CyfroLesson01.quiz.map(q=>q.answer));
@@ -78,6 +83,12 @@ const draft={data:'Розклад і номери кабінетів',people:'У
 await p.locator('[data-field=org]').selectOption({label:'Школа'});
 for(const [k,v] of Object.entries(draft))await field(k,v);
 await click('[data-check="0"]');
+assert.equal(await p.locator('[data-practice-card]:visible').count(),1);
+await p.getByRole('button',{name:'Наступна практична робота'}).click();
+assert(await visible('[data-practice-card="1"]'));
+await p.getByRole('button',{name:'Попередня практична робота'}).click();
+assert.equal(await p.locator('[data-field="purpose"]').inputValue(),draft.purpose);
+await p.getByRole('button',{name:'Наступна практична робота'}).click();
 const types=['операційна система','браузер','графічний редактор','службова','табличний процесор','архіватор','текстовий редактор','медіапрогравач'];
 const uses=['керує ресурсами комп’ютера','відкриває вебсайти','редагує зображення','антивірусний захист','формули та діаграми','розпаковує архіви','редагує документи','відтворює відео'];
 for(let i=0;i<8;i++){await field('i'+i+'t',types[i]);await field('i'+i+'p',uses[i]);}

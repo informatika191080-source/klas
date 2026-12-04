@@ -179,6 +179,16 @@ try{
   if(prior.drafts?.some(x=>x?.trim())){const d=node('details',null,a);node('summary','Моя попередня чернетка',d);prior.drafts.filter(x=>typeof x==='string'&&x.trim()).forEach(x=>node('p',x,d));}
  }
 }catch{}
+const practicalCards=[...document.querySelectorAll('[data-practice-card]')];
+let practicePagerReady=false;
+A.pager($('practice-pager'),{count:practicalCards.length,index:0,previousLabel:'Попередня практична робота',nextLabel:'Наступна практична робота',change(i){
+ practicalCards.forEach((card,j)=>card.hidden=i!==j);
+ if(practicePagerReady){
+  const title=practicalCards[i].querySelector('h3');title.tabIndex=-1;title.focus({preventScroll:true});
+  $('practice').scrollIntoView();
+ }
+ practicePagerReady=true;
+}});
 function route(focus=false){
  const hash=location.hash.slice(1),id=A.routes.includes(hash)?hash:'theory';
  for(const r of A.routes)$(r).hidden=r!==id;
