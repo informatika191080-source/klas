@@ -76,3 +76,92 @@ body[data-city-preview] .lesson-simulator .msg-editor .msg-slide-preview>svg{
     grid-template-columns:minmax(0,1fr)!important;
   }
 }
+
+/* Apply the readable measure to the working panels, not just their outer wrapper. */
+body[data-city-preview] .lesson-simulator[data-lesson-simulator]{max-inline-size:60rem}
+body[data-city-preview] .lesson-simulator :is(.dp-task,.net-task,.ss-task,.dl-quest,.com-task,.lr-task,.msg-task,.class-task){
+  box-sizing:border-box;
+  min-inline-size:0;
+  max-inline-size:100%;
+}
+body[data-city-preview] .lesson-simulator :is(.dp-task,.net-task,.ss-task,.dl-quest,.com-task,.lr-task,.workbench) :is(p,legend){
+  overflow-wrap:anywhere;
+}
+body[data-city-preview] .lesson-simulator :is(.dp-letter,.dl-message,.phase-alert,.mission-request,.dp-situation,.net-task>p,.com-task>p,.lr-task>p){
+  max-inline-size:min(100%,62ch);
+}
+
+/* Data dispatcher: compact input form; separate record, copy and display panels. */
+body[data-city-preview] .lesson-simulator #data-processes .dp-task{padding:clamp(12px,2.5cqi,22px)}
+body[data-city-preview] .lesson-simulator #data-processes :is(.dp-two,.dp-three,.dp-flow,.dp-slide-list,.dp-task>.dp-pane){
+  max-inline-size:50rem;
+  margin-inline:auto;
+}
+body[data-city-preview] .lesson-simulator #data-processes :is(.dp-two,.dp-three){align-items:start}
+body[data-city-preview] .lesson-simulator #data-processes :is(.dp-pane,.dp-node,.dp-screen,.dp-slide-edit){
+  padding:clamp(12px,2.5cqi,20px);
+  overflow-wrap:anywhere;
+}
+body[data-city-preview] .lesson-simulator #data-processes .dp-pane :is(input,select):not([type=checkbox]):not([type=radio]){
+  display:block;
+  inline-size:min(100%,23rem);
+}
+body[data-city-preview] .lesson-simulator #data-processes :is(#dp-record-time,#dp-record-duration,#dp-end){
+  inline-size:min(100%,12rem);
+}
+body[data-city-preview] .lesson-simulator #data-processes .dp-slide-edit textarea{inline-size:100%;min-inline-size:0}
+
+/* Search and media literacy: distinguish the browser chrome, controls and reading results. */
+body[data-city-preview] .lesson-simulator #global-network .net-task{padding:clamp(12px,2.5cqi,22px)}
+body[data-city-preview] .lesson-simulator #global-network :is(.net-fields,.net-task>.net-line){
+  inline-size:100%;max-inline-size:42rem;
+}
+body[data-city-preview] .lesson-simulator #global-network :is(.net-browser,.net-results,fieldset,.net-document){
+  max-inline-size:50rem;
+}
+body[data-city-preview] .lesson-simulator #global-network .net-browser{
+  box-sizing:border-box;
+  padding:clamp(12px,2.5cqi,20px);
+  border-radius:12px;
+}
+body[data-city-preview] .lesson-simulator #global-network .net-browser .sim-caption{
+  margin:0 0 12px;
+  border-radius:6px;
+}
+body[data-city-preview] .lesson-simulator #global-network .net-line:has(input){
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+}
+body[data-city-preview] .lesson-simulator #global-network .net-line:has(input)>input{inline-size:100%}
+body[data-city-preview] .lesson-simulator #global-network .net-line:has(input)>button{min-block-size:44px}
+body[data-city-preview] .lesson-simulator #global-network .net-fields label{min-inline-size:0}
+
+/* Keep each of the other tools complete, but bound standalone forms and gutters. */
+body[data-city-preview] .lesson-simulator :is(.com-compose,.lr-reader,.lr-water-model,.dl-editor,.ss-work-window,.msg-editor,.workbench){
+  max-inline-size:100%;min-inline-size:0;
+}
+body[data-city-preview] .lesson-simulator :is(.com-compose,.lr-reader,.lr-water-model,.dl-editor){
+  box-sizing:border-box;
+  padding:clamp(12px,2.5cqi,20px);
+}
+body[data-city-preview] .lesson-simulator :is(.com-compose,.lr-reader,.lr-water-model) :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]){
+  display:block;
+  inline-size:min(100%,40rem);
+}
+body[data-city-preview] .lesson-simulator .ss-work-window .sim-work-content{display:flow-root}
+
+@container core-workspace (max-width:720px){
+  body[data-city-preview] .lesson-simulator #data-processes :is(.dp-flow,.dp-three,.dp-members,.dp-slide-edit){grid-template-columns:minmax(0,1fr)}
+  body[data-city-preview] .lesson-simulator #data-processes .dp-flow .dp-arrow{text-align:center;transform:rotate(90deg)}
+}
+@container core-workspace (max-width:380px){
+  body[data-city-preview] .lesson-simulator #global-network .net-line:has(input){grid-template-columns:minmax(0,1fr)}
+}
+/* Late-stage prompts sometimes sit directly inside the task instead of a form grid. */
+body[data-city-preview] .lesson-simulator #global-network .net-task > :is(input,select,textarea,label),
+body[data-city-preview] .lesson-simulator #global-network fieldset > :is(input,select,textarea){
+  box-sizing:border-box;
+  inline-size:min(100%,42rem);
+}
