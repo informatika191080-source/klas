@@ -324,3 +324,37 @@ body[data-city-preview][data-grade="5"] #root > .student-header .nav-icon{
   body[data-city-preview][data-grade="5"] #root .lw-tabs{scroll-margin-top:calc(88px + env(safe-area-inset-top))}
   body[data-city-preview][data-grade="5"] .game-notice{top:max(84px,calc(env(safe-area-inset-top) + 84px))}
 }
+
+/* Only the real button opens an adventure; the illustration and text are static. */
+body[data-city-preview][data-grade="5"] #root .learning-cards article.mission-card{
+  cursor:default;
+  min-width:0;
+}
+body[data-city-preview][data-grade="5"] #root .learning-cards article.mission-card:hover{
+  transform:none;
+}
+body[data-city-preview][data-grade="5"] #root article.mission-card .mission-description{
+  margin:0;
+}
+body[data-city-preview][data-grade="5"] #root article.mission-card .adventure-card-button{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:48px;
+  min-width:0;
+  width:100%;
+  margin-top:5px;
+  padding:9px 14px;
+  border:1px solid #124d99;
+  border-radius:13px;
+  background:var(--control-primary,linear-gradient(150deg,#0861c7,#114698));
+  color:#fff;
+  box-shadow:0 3px 0 #103b78;
+  cursor:pointer;
+  text-align:center;
+  white-space:normal;
+}
+body[data-city-preview][data-grade="5"] #root article.mission-card .adventure-card-button:focus-visible{
+  outline:3px solid #0c5da7;
+  outline-offset:3px;
+}

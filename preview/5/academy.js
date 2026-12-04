@@ -47,7 +47,17 @@ function adventureAction(status){return adventureActions[status]||adventureActio
 function missionCard({route,title,description,world,face,topic,next}){
  const art=cityCoverArt(route),{status,parts,total}=window.CyfroWorkbook.cardProgress(route);
  const action=adventureAction(status),done=status==='complete';
- return `<button type="button" class="mission-card curriculum-card ${done?'is-complete':''} ${next?'is-next':''}" data-adventure="${route}" data-status="${status}" data-world="${world}" aria-label="${safe(action+': '+title)}" aria-description="${safe(parts+' із '+total+' оцінюваних розділів завершено')}"><span class="mission-cover">${art}<span class="card-status-pill">${done?'✓ Пригоду завершено':status==='active'?'◐ Пригода триває':'✦ Нова пригода'}</span><span class="world-mission-token" aria-hidden="true">${done?'★':'✧'}</span>${(mainCoverSrc(route)||cityFramedCover(route)||art.includes("city-transparent-scene"))?"":`<span class="face">${portrait(face)}</span>`}</span><span class="mission-card-body"><span class="card-topic">${topicFor(route)?.number?safe(lessonLabel(route))+" · ":""}${safe(topic)}</span><strong class="mission-name">${safe(title)}</strong><span class="mission-description">${safe(description)}</span><span class="card-progress"><span class="progress-track"><i style="width:${parts/total*100}%"></i></span>${parts} із ${total} оцінюваних розділів</span><span class="card-action">${action}<b aria-hidden="true">→</b></span></span></button>`;
+ const cardId='adventure-'+route.replace('/','-'),progressId=cardId+'-progress';
+ return `<article class="mission-card curriculum-card ${done?'is-complete':''} ${next?'is-next':''}" data-adventure-card="${route}" data-status="${status}" data-world="${world}" aria-labelledby="${cardId}">
+  <div class="mission-cover">${art}<span class="card-status-pill">${done?'✓ Пригоду завершено':status==='active'?'◐ Пригода триває':'✦ Нова пригода'}</span><span class="world-mission-token" aria-hidden="true">${done?'★':'✧'}</span>${(mainCoverSrc(route)||cityFramedCover(route)||art.includes("city-transparent-scene"))?"":`<span class="face">${portrait(face)}</span>`}</div>
+  <div class="mission-card-body">
+   <span class="card-topic">${topicFor(route)?.number?safe(lessonLabel(route))+" · ":""}${safe(topic)}</span>
+   <h3 class="mission-name" id="${cardId}">${safe(title)}</h3>
+   <p class="mission-description">${safe(description)}</p>
+   <div class="card-progress" id="${progressId}"><span class="progress-track" aria-hidden="true"><i style="width:${parts/total*100}%"></i></span>${parts} із ${total} оцінюваних розділів</div>
+   <button type="button" class="btn adventure-card-button" data-adventure="${route}" aria-label="${safe(action+': '+title)}" aria-describedby="${progressId}">${action}</button>
+  </div>
+ </article>`;
 }
 function cityCard(i,next){const entry=routeEntry('city/'+(i+1));
  const descriptions=[
