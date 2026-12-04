@@ -1,7 +1,7 @@
 'use strict';
 (() => {
  const $=id=>document.getElementById(id);
- const key='cyfropomich-preview/9/rain-lists-v1', visitKey='cyfropomich-preview/9/rain-lists-visited-v1';
+ const key='cyfropomich-preview/9/information-systems-v1', visitKey='cyfropomich-preview/9/information-systems-visited-v1';
  const toggle=$('g9MenuToggle'),header=toggle?.closest('header');
  function closeMenu(){header.dataset.menuOpen='false';toggle.setAttribute('aria-expanded','false');}
  toggle?.addEventListener('click',()=>{const open=header.dataset.menuOpen!=='true';header.dataset.menuOpen=String(open);toggle.setAttribute('aria-expanded',String(open));});
@@ -16,10 +16,10 @@
    const sim=Array.from({length:3},(_,i)=>raw.sim?.[i]===true).filter(Boolean).length;
    const practice=booleanArray(raw.practice,4)?raw.practice.filter(Boolean).length:null;
    const quiz=booleanArray(raw.quiz,4)?raw.quiz.filter(Boolean).length:null;
-   const count=Number(sim>0)+Number(practice!==null)+Number(quiz!==null);
+   const count=Number(sim===3 || raw.simSubmitted===true)+Number(practice!==null)+Number(quiz!==null);
    const mark=count===3?Math.max(1,Math.round((sim/3*20+practice/4*50+quiz/4*30)/100*12)):null;
-   const started=count>0||localStorage.getItem(visitKey)==='1'||Boolean(raw.code?.trim?.()||raw.drafts?.some?.(x=>x?.trim?.())||raw.answers?.some?.(Number.isInteger));
-   const target=count===3?'#progress':sim===0?'#sim':quiz===null&&!raw.code?.trim?.()&&practice===null?'#quiz':practice===null?'#practice':'#quiz';
+   const started=count>0||localStorage.getItem(visitKey)==='1'||Boolean(raw.drafts?.some?.(x=>x?.trim?.()));
+   const target=count===3?'#progress':!raw.simSubmitted&&sim<3?'#sim':quiz===null?'#quiz':'#practice';
    return {count,mark,started,target};
   }catch{return {count:0,mark:null,started:false,target:''};}
  }
