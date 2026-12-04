@@ -144,3 +144,50 @@ body[data-city-preview][data-grade="5"] #root .city-workspace-footer > button{
   min-height:44px;
   white-space:normal;
 }
+
+/* One framed illustration, consistent with the cover cards just above it. */
+body[data-city-preview][data-grade="5"] #root .city-invitation{
+  background:linear-gradient(140deg,#f7fcff,#e0efff);
+  border:2px solid #fff;
+  border-radius:24px;
+  box-shadow:0 5px 0 #adcdf3,0 10px 24px #124b8926;
+}
+body[data-city-preview][data-grade="5"] #root .city-invitation::before{display:none}
+body[data-city-preview][data-grade="5"] #root .city-invitation h2{color:#153e77}
+body[data-city-preview][data-grade="5"] #root .city-invitation h2 em{color:#1658a0}
+body[data-city-preview][data-grade="5"] #root .city-invitation-story{color:#274970}
+body[data-city-preview][data-grade="5"] #root .city-invitation-art{
+  display:block;
+  align-self:center;
+  width:100%;
+  height:auto;
+  margin:0;
+  border-radius:19px;
+  overflow:hidden;
+  border:2px solid #cbebff;
+  box-shadow:0 5px 0 #b4d5f2;
+}
+body[data-city-preview][data-grade="5"] #root .city-invitation-art img{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:72/35;
+  object-fit:cover;
+}
+@media print{
+  body[data-city-preview][data-grade="5"] #root .city-invitation-art{display:none}
+}
+
+/* Reset the legacy gradient text fill on both entry points to the city. */
+body[data-city-preview][data-grade="5"] #root .city-invitation h2 em {
+  background:none!important;
+  color:#123e76!important;
+  -webkit-text-fill-color:#123e76!important;
+  text-shadow:none!important;
+}
+body[data-city-preview][data-grade="5"] #root .city-welcome h1 em {
+  background:none!important;
+  color:#fff2ab!important;
+  -webkit-text-fill-color:#fff2ab!important;
+  text-shadow:0 2px 4px #0b3577!important;
+}
