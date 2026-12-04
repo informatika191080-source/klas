@@ -84,6 +84,9 @@ const task2=p.getByRole('button',{name:'Практичне завдання 2',e
 await task2.click();assert(await visible('[data-practice-card="1"]'));
 assert.equal(await task2.getAttribute('aria-pressed'),'true');
 await p.locator('[data-field=i0t]').fill('Чернетка другої роботи');
+await p.reload();await p.locator('[data-practice-card="1"]').waitFor();
+assert.equal(await task2.getAttribute('aria-pressed'),'true');
+assert.equal(await p.locator('[data-field=i0t]').inputValue(),'Чернетка другої роботи');
 await task1.click();assert(await visible('[data-practice-card="0"]'));
 await task2.click();assert.equal(await p.locator('[data-field=i0t]').inputValue(),'Чернетка другої роботи');
 await task1.click();assert.equal(await task1.getAttribute('aria-pressed'),'true');

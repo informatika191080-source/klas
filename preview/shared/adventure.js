@@ -19,7 +19,7 @@
  function open(c,storage=localStorage){
   const emptyJob=()=>({draft:{},best:null,attempts:0,hint:false,feedback:[]});
   let raw;try{raw=JSON.parse(storage.getItem(c.key)||(c.oldKey&&storage.getItem(c.oldKey))||'null');}catch{}
-  const s={opened:false,tab:'theory',theory:false,sim:Array(c.length).fill(false),simErrors:0,simBest:null,rentalStep:0,theoryPage:0,labDone:[false,false],labFiles:[false,false],labInstall:["",""],legacySim:false,begun:false,answers:[],jobs:Array.from({length:2},emptyJob)};
+  const s={opened:false,tab:'theory',theory:false,sim:Array(c.length).fill(false),simErrors:0,simBest:null,rentalStep:0,theoryPage:0,practicePage:0,labDone:[false,false],labFiles:[false,false],labInstall:["",""],legacySim:false,begun:false,answers:[],jobs:Array.from({length:2},emptyJob)};
   if(raw?.schema===2){
    Object.assign(s,{opened:raw.opened===true,theory:raw.theory===true,tab:routes.includes(raw.tab)?raw.tab:'theory',sim:s.sim.map((_,i)=>raw.sim?.[i]===true),
     rentalStep:range(raw.rentalStep,0,c.length)?raw.rentalStep:0,simErrors:range(raw.simErrors,0,1000)?raw.simErrors:0,simBest:range(raw.simBest,0,100)?raw.simBest:null,begun:raw.begun===true,
@@ -31,6 +31,7 @@
    if(s.sim.every(Boolean))s.simBest=100;
    s.rentalStep=range(raw.rentalStep,0,c.length)?raw.rentalStep:0;
   }
+  if(range(raw?.practicePage,0,s.jobs.length-1))s.practicePage=raw.practicePage;
   if(c.legacySimLength){
    const old=c.legacySimLength;
    if(range(raw?.theoryPage,0,100))s.theoryPage=raw.theoryPage;
