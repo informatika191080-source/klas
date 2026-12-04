@@ -77,7 +77,17 @@ await click('#rental-next');await p.locator('#quiz h2').waitFor();assert(await v
 await click('#quiz-begin');
 const correct=await p.evaluate(()=>window.CyfroLesson01.quiz.map(q=>q.answer));
 for(const i of correct){await click('[data-quiz-answer="'+i+'"]');if(await visible('[data-quiz-next]'))await click('[data-quiz-next]');}
-await click('[data-route=practice]');assert.equal(await p.locator('#practice input[type=radio],#practice [data-quiz-answer]').count(),0);
+await click('[data-route=practice]');
+await wait('#practice','Тут два практичні завдання.');
+const task1=p.getByRole('button',{name:'Практичне завдання 1',exact:true});
+const task2=p.getByRole('button',{name:'Практичне завдання 2',exact:true});
+await task2.click();assert(await visible('[data-practice-card="1"]'));
+assert.equal(await task2.getAttribute('aria-pressed'),'true');
+await p.locator('[data-field=i0t]').fill('Чернетка другої роботи');
+await task1.click();assert(await visible('[data-practice-card="0"]'));
+await task2.click();assert.equal(await p.locator('[data-field=i0t]').inputValue(),'Чернетка другої роботи');
+await task1.click();assert.equal(await task1.getAttribute('aria-pressed'),'true');
+assert.equal(await p.locator('#practice input[type=radio],#practice [data-quiz-answer]').count(),0);
 const field=(name,value)=>p.locator('[data-field="'+name+'"]').fill(value);
 const draft={data:'Розклад і номери кабінетів',people:'Учні та вчителі',purpose:'Перегляд розкладу',device:'Комп’ютер',app:'Шкільний портал',records:'Розклад уроків',users:'Учні','in-who':'Адміністратор','in-what':'Новий розклад','out-who':'Учні','out-what':'Розклад занять'};
 await p.locator('[data-field=org]').selectOption({label:'Школа'});

@@ -145,3 +145,7 @@
 #root :is(#sim,#practice) > .adventure-footer{justify-content:space-between;gap:8px}
 #root #practice [data-practice-card][hidden]{display:none!important}
 #root .g9-practice-directions li+li{margin-top:.55rem}
+
+#root .practice-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;margin:14px 0}
+#root .practice-choices .navbtn{min-height:44px;white-space:normal}
+#root .practice-choices .navbtn[aria-pressed="true"]{background:#0a4caa;color:#fff;border-color:#0a4caa}
