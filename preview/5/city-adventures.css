@@ -1,0 +1,128 @@
+/* The additional missions use the same page shell and task measure as core lessons. */
+body[data-city-preview][data-grade="5"] #root :is(.city-extra-page,.city-extra-sim) .city-extra-art{
+  width:min(34%,15rem);
+  height:clamp(88px,17vw,160px);
+  object-fit:contain;
+}
+body[data-city-preview][data-grade="5"] #root .city-extra-workspace{
+  width:min(100%,60rem);
+  min-width:0;
+  margin:20px auto;
+  container:city-extra / inline-size;
+}
+body[data-city-preview][data-grade="5"] #root .city-extra-workspace :is(.m1-call,.m2-call,.m3-report,.m6-talk,.v4-talk){
+  padding:clamp(12px,2.2cqi,20px);
+  min-width:0;
+  max-width:50rem;
+  margin-inline:auto;
+  overflow-wrap:anywhere;
+  line-height:1.55;
+}
+body[data-city-preview][data-grade="5"] #root .city-extra-workspace :is(.m1-drive,.m2-net,.m3-chatapp,.m6-browser,.v4-scene){
+  box-sizing:border-box;
+  max-width:min(100%,50rem);
+  min-width:0;
+  margin-inline:auto;
+}
+body[data-city-preview][data-grade="5"] #root .city-extra-workspace :is(.m1-head,.m2-head,.m3-head,.m6-head,.v4-heading){
+  background:linear-gradient(140deg,#eef9ff,#dcecff);
+  border:1px solid #b9d8f5;
+  border-radius:18px;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+body[data-city-preview][data-grade="5"] #root .city-extra-workspace :is(.v4-row,.v4-toolrow,.m6-footer,.v4-footer,.m1-foot,.m2-footer){
+  flex-wrap:wrap;
+  min-width:0;
+}
+body[data-city-preview][data-grade="5"] #root .city-extra-workspace :is(.v4-network,.v4-row,.m2-net,.m6-browser,.v4-scene) > *{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+body[data-city-preview][data-grade="5"] .city-concept-icon{
+  display:block;
+  width:64px;
+  height:64px;
+  background:var(--city-theory) center/contain no-repeat;
+}
+body[data-city-preview][data-grade="5"] .city-concept-nodes{
+  list-style:none;
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  justify-content:center;
+  margin:0;
+  padding:0;
+}
+body[data-city-preview][data-grade="5"] .city-concept-nodes li{
+  background:#d9edff;
+  color:#133e70;
+  border:1px solid #b4d6f7;
+  border-radius:12px;
+  padding:8px 10px;
+  overflow-wrap:anywhere;
+}
+body[data-city-preview][data-grade="5"] .city-concept .lw-illustration-example{
+  background:#fff;
+  border:1px solid #bee1fb;
+  border-radius:12px;
+  padding:10px;
+}
+body[data-city-preview][data-grade="5"] .city-missions-label{
+  display:inline-block;
+  margin-bottom:6px;
+  color:#123d78;
+  font-weight:800;
+  letter-spacing:.04em;
+  font-size:.85rem;
+}
+@media(max-width:700px){
+  body[data-city-preview][data-grade="5"] #root :is(.city-extra-page,.city-extra-sim) .city-extra-art{
+    float:right;
+    width:27%;
+    margin:0 0 8px 10px;
+    height:clamp(56px,20vw,100px);
+  }
+}
+@container city-extra (max-width:480px){
+  body[data-city-preview][data-grade="5"] .city-extra-workspace :is(.v4-network,.v4-row,.m2-net){
+    grid-template-columns:minmax(0,1fr);
+  }
+  body[data-city-preview][data-grade="5"] .city-extra-workspace :is(.v4-wire,.m2-wire){
+    line-height:1;
+    justify-self:center;
+  }
+  body[data-city-preview][data-grade="5"] .city-extra-workspace :is(.m6-address,.v4-inspect-result,.v4-mail-body){
+    overflow-wrap:anywhere;
+  }
+}
+body[data-city-preview][data-grade="5"] #root .city-extra-workspace .m6-tab[aria-pressed="true"]{
+  background:#fff;
+  color:#16345d;
+  box-shadow:inset 0 -3px #1874bf;
+}
+body[data-city-preview][data-grade="5"] #root .city-copy-name{
+  display:grid;
+  gap:5px;
+  margin-block:10px;
+  font-weight:750;
+  color:inherit;
+}
+body[data-city-preview][data-grade="5"] #root .city-copy-name select{
+  width:min(100%,24rem);
+  min-height:44px;
+  color:#18334f;
+  background:#fff;
+  border:1px solid #9eb6d1;
+  border-radius:8px;
+  padding:5px 10px;
+}
+body[data-city-preview][data-grade="5"] #root .city-extra-workspace #m1-note{
+  width:100%;
+  min-height:44px;
+  font-size:16px;
+  color:#18334f;
+  background:#fff;
+  border:1px solid #9eb6d1;
+  border-radius:8px;
+}

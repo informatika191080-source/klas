@@ -98,7 +98,7 @@ function afterRender(){
  const activeStage=root.querySelector('main.stage');
  if(activeStage&&state.screen==='game'){
   const head=activeStage.querySelector('.m1-head,.m2-head,.m3-head,.m6-head,.v4-heading');if(head&&!head.querySelector('.mission-scenery'))head.insertAdjacentHTML('beforeend',window.CyfroWorld.headerArt(state.ticket===2||state.ticket===7?'messages':state.ticket===3||state.ticket===4?'workshop':'city'));
-  const title=activeStage.querySelector('.m1-head h2,.m2-head h2,.m3-head h2,.m6-head h2,.v4-heading h2');if(title){const h=document.createElement('h1');for(const a of title.attributes)h.setAttribute(a.name,a.value);h.className='mission-heading';h.innerHTML=title.innerHTML;title.replaceWith(h);}
+  const title=activeStage.querySelector('.m1-head h2,.m2-head h2,.m3-head h2,.m6-head h2,.v4-heading h2');if(title&&!activeStage.querySelector('.lw-header h1')){const h=document.createElement('h1');for(const a of title.attributes)h.setAttribute(a.name,a.value);h.className='mission-heading';h.innerHTML=title.innerHTML;title.replaceWith(h);}
   const track=activeStage.querySelector('[role="progressbar"],.m1-progress,.m6-progress,.v4-track');
   if(track){const label=document.createElement('p');label.className='task-progress-label';const phase=coachPhase()==='b'?'Уточнення та завершення':'Початкове звернення';label.textContent=coachStage()==='done'?'✓ Місію завершено':(missionStatus(state.ticket).closed?'Повторне тренування · ':'')+phase;track.before(label);}
  }
