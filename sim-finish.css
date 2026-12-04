@@ -22,5 +22,6 @@
  box-shadow:0 3px 0 #d8ccef;
 }
 
-/* A completed Digital Class run no longer needs the opening brief. */
+/* A completed run no longer needs the opening brief. */
 #root main:has(#digital-class .sim-finish) > .mission-request {display:none!important}
+#root main > .mission-request[hidden] {display:none!important}

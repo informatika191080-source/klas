@@ -199,7 +199,11 @@ function bind(id){
  else window.CyfroMission={title:u.title,help:()=>[u.cards[s.card][1],'',(s.practiceVersion===2?'Вибери картку матеріалу, потім натисни відповідний рядок чернетки.':'Відкрий критерії роботи та заповни обидва поля.'),'Обери відповідь на поточне запитання.','Переглянь результати та критерії оцінювання.'][s.tab],branches:()=>[],locate:()=>main.querySelector('h2')?.scrollIntoView({block:'center'})};
  function redraw(){save(id);render();const h=document.querySelector('.lw-card h2,.lw-panel h2,.lw-header h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}
  let lastScore;
- function sync(){if(!main.isConnected)return;const sim=simStatus(id);if(sim.done&&s.sim===null){s.sim=Math.round(Math.max(40,100-10*sim.errors));save(id);}const box=main.querySelector('[data-lw-score]');if(box){const html=bar(id);if(lastScore!==html){lastScore=html;box.innerHTML=html;}}}
+ function sync(){if(!main.isConnected)return;
+  // Use the current attempt's stage, not the previously earned result.
+  const brief=s.tab===1&&isMain(id)?main.querySelector(':scope > .mission-request'):null;
+  if(brief)brief.hidden=window.CyfroAcademy.lessonStatus(id).stage===3;
+  const sim=simStatus(id);if(sim.done&&s.sim===null){s.sim=Math.round(Math.max(40,100-10*sim.errors));save(id);}const box=main.querySelector('[data-lw-score]');if(box){const html=bar(id);if(lastScore!==html){lastScore=html;box.innerHTML=html;}}}
  sync();
  if(s.tab===1){const observer=new MutationObserver(sync);observer.observe(main,{childList:true,subtree:true});const dispose=window.CyfroLessonDispose;window.CyfroLessonDispose=()=>{observer.disconnect();dispose?.();};}
  main.addEventListener('input',e=>{if(e.target.matches('[data-lw-note]')){s.jobs[+e.target.dataset.lwNote].note=e.target.value;save(id);}});
