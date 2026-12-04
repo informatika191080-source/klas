@@ -132,3 +132,10 @@
 #root #theory-reference .systems-diagram{width:100%;max-width:100%;height:auto}
 #root #theory-reference .lw-card article{min-width:0}
 #root #theory-reference .lw-illustration{width:100%;box-sizing:border-box}
+
+#root a[data-stage-link]{display:inline-flex;align-items:center;gap:8px}
+#root a[data-stage-link]::before{content:"";inline-size:24px;block-size:24px;flex:none;background:var(--step-icon) center/contain no-repeat}
+#root a[data-stage-link="sim"]{--step-icon:var(--city-simulator)}
+#root a[data-stage-link="quiz"]{--step-icon:var(--city-test)}
+#root #sim-pager{width:100%;justify-content:space-between}
+#root .g9-practice-directions li+li{margin-top:.55rem}

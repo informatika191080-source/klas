@@ -18,7 +18,7 @@ await wait('#theory-position','1 із 9');
 const header=p.locator('#adventure-header'),toggle=p.locator('#g9MenuToggle');
 const position=await header.evaluate(el=>getComputedStyle(el).position);
 assert.equal(position,'sticky');
-if(width<1050){
+if(width<940){
  const logo=await p.locator('.grade-logo-link').boundingBox(),menu=await toggle.boundingBox();
  assert(Math.abs(logo.y-menu.y)<=16,'Кнопка меню має бути поряд із логотипом');
  await toggle.click();await p.locator('#city-main-menu').waitFor();
@@ -26,9 +26,16 @@ if(width<1050){
 }
 else {
  const items=await p.locator('#city-main-menu .navbtn').evaluateAll(nodes=>nodes.map(n=>Math.round(n.getBoundingClientRect().top)));
- assert.equal(items.length,7);assert(Math.max(...items)-Math.min(...items)<=2,'Усі пункти в одному ряду');
+ assert.equal(items.length,5);assert(Math.max(...items)-Math.min(...items)<=2,'Усі пункти в одному ряду');
 }
 assert.equal(await p.locator('#theory-reference .lw-card > figure + article > #theory-pager').count(),1);
+const nav=p.locator('#city-main-menu');
+if(width<940)await toggle.click();
+assert.deepEqual(await nav.locator('.navbtn > span:last-child').allTextContents(),['Пригоди','Мій поступ','Допомога','Як грати','Інші класи']);
+const icons=await nav.locator('.nav-icon').evaluateAll(ns=>ns.map(n=>getComputedStyle(n).backgroundImage));
+assert(icons.every(x=>x!=='none')&&new Set(icons).size===5);
+if(width<940)await p.keyboard.press('Escape');
+assert(await p.locator('#theory-next').evaluate(e=>getComputedStyle(e,'::before').backgroundImage!=='none'));
 await p.evaluate(()=>window.scrollTo(0,400));
 assert((await header.boundingBox()).y>=-1,'Меню не зникає під час прокручування');
 assert.equal(await p.locator('#theory-reference .lw-card:visible').count(),1);
@@ -38,6 +45,8 @@ await p.reload();await wait('#theory-position','2 із 9');
 for(let i=2;i<9;i++){await p.getByRole('button',{name:'Наступна картка'}).click();await wait('#theory-position',(i+1)+' із 9');}
 assert(await p.getByRole('button',{name:'Наступна картка'}).isDisabled());
 await click('#theory-next');await wait('#sim-exercise-title','Пункт прокату');
+assert((await p.locator('#sim-pager').boundingBox()).y>(await p.locator('[data-sim-exercise="0"]').boundingBox()).y);
+
 await click('#rental-send');await wait('#rental-feedback','Спочатку зчитай');
 await click('#rental-scan');await click('#rental-save');await click('#rental-send');
 await wait('#rental-receipt-text','R-017');await wait('#sim-activities-count','1 із 3');

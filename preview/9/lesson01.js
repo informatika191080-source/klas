@@ -25,6 +25,7 @@ const good=[
  'Готово! Відвідувач отримав квитанцію. Ти зібрав дані, оновив журнал і передав підтвердження.'
 ];
 const pending=['Спочатку зчитай бірку: без номера система не знає, який запис оновити.','Спочатку запиши повернення в журнал: квитанція підтверджує лише зареєстровану дію.'];
+let simPagerReady=false;
 let step=s.rentalStep;let attempting=!s.sim.slice(0,3).every(Boolean);
 function rentalRender(){
  s.rentalStep=step;const done=step===3;
@@ -64,7 +65,10 @@ function summary(){
 }
 A.pager($('sim-pager'),{count:exercises.length,index:Math.max(0,scenario().indexOf(false)),previousLabel:'Попереднє завдання',nextLabel:'Наступне завдання',change(i){
  exercises.forEach((x,j)=>x.hidden=i!==j);$('sim').dataset.exercise=String(i);
- $('sim-exercise-title').textContent='Завдання '+(i+1)+' із 3 · '+labels[i];summary();dispatch('rental',step);
+ const title=$('sim-exercise-title');
+ title.textContent='Завдання '+(i+1)+' із 3 · '+labels[i];summary();dispatch('rental',step);
+ if(simPagerReady){title.tabIndex=-1;title.focus({preventScroll:true});$('sim').scrollIntoView();}
+ simPagerReady=true;
 }});
 let file='',pkg='';
 const fileButtons=[...document.querySelectorAll('[data-lab-file]')],packageButtons=[...document.querySelectorAll('[data-lab-package]')];

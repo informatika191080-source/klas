@@ -1,15 +1,8 @@
-#root .shared-adventure-header .entry-icon {
-  display: block;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  background: var(--entry-icon) center / contain no-repeat;
-}
-#root .shared-adventure-header .home-icon { --entry-icon: var(--city-home); }
-#root .shared-adventure-header .grades-icon { --entry-icon: var(--city-missions); }
-#root .shared-adventure-header .team-icon {
-  --entry-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%23e2d0ff' d='M2 25v-2a5 5 0 0 1 10 0v2z'/%3E%3Cpath fill='%2387efdf' d='M20 25v-2a5 5 0 0 1 10 0v2z'/%3E%3Ccircle fill='%23e2d0ff' cx='7' cy='14' r='3.4'/%3E%3Ccircle fill='%2387efdf' cx='25' cy='14' r='3.4'/%3E%3Ccircle fill='%23ffe59d' cx='16' cy='10' r='4.2'/%3E%3Cpath fill='%23ffe59d' stroke='%230a3379' stroke-width='1.4' d='M8.5 26v-2.7a7.5 7.5 0 0 1 15 0V26z'/%3E%3C/svg%3E");
-}
+body[data-city-preview][data-grade="9"] #root .shared-adventure-header .adventure-icon-missions{background-image:var(--city-missions)}
+body[data-city-preview][data-grade="9"] #root .shared-adventure-header .adventure-icon-progress{background-image:var(--city-progress)}
+body[data-city-preview][data-grade="9"] #root .shared-adventure-header .adventure-icon-bip{background-image:var(--city-logo)}
+body[data-city-preview][data-grade="9"] #root .shared-adventure-header .adventure-icon-help{background-image:var(--city-help)}
+body[data-city-preview][data-grade="9"] #root .shared-adventure-header .adventure-icon-home{background-image:var(--city-home)}
 
 body[data-city-preview][data-grade="9"] #root > .shared-adventure-header{
  display:flex!important;flex-wrap:nowrap;align-items:center;justify-content:space-between;
@@ -34,12 +27,12 @@ body[data-city-preview][data-grade="9"] #root > .shared-adventure-header .advent
 @media(max-width:720px){
  #root .practice-edit-row,#root .practice-form-grid{grid-template-columns:minmax(0,1fr)}
 }
-@media(min-width:1050px){
+@media(min-width:940px){
  body[data-city-preview][data-grade="9"] #root > .shared-adventure-header .city-menu-toggle{display:none}
- body[data-city-preview][data-grade="9"] #root > .shared-adventure-header .adventure-class-nav .navbtn{padding-inline:8px;gap:5px}
- body[data-city-preview][data-grade="9"] #root > .shared-adventure-header .adventure-class-nav .nav-icon{width:24px;height:24px;flex:none}
+ body[data-city-preview][data-grade="9"] #root > .shared-adventure-header .adventure-class-nav .navbtn{padding:5px 11px;gap:7px}
+ body[data-city-preview][data-grade="9"] #root > .shared-adventure-header .adventure-class-nav .nav-icon{width:28px;height:28px;flex:none}
 }
-@media(max-width:1049px){
+@media(max-width:939px){
  body[data-city-preview][data-grade="9"] #root > .shared-adventure-header .city-menu-toggle{display:inline-flex;min-height:48px}
  body[data-city-preview][data-grade="9"] #root > .shared-adventure-header:not([data-menu-open="true"]) .adventure-class-nav{display:none!important}
  body[data-city-preview][data-grade="9"] #root > .shared-adventure-header[data-menu-open="true"] .adventure-class-nav{
