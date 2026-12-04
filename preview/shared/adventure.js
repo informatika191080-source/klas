@@ -89,7 +89,7 @@
   make('small','Це оцінка за правилами пригоди, не оцінка в журнал. Учитель перевіряє зміст вільних відповідей і застосовує критерії закладу.');
  }
 
- function pager(host,{count,index=0,previousLabel,nextLabel,change}){
+ function pager(host,{count,index=0,previousLabel,nextLabel,change,cardCounter=null}){
   if(!host||!count)return;
   host.classList.add('lw-pager','adventure-pager');
   const button=(text,label,cls)=>{
@@ -100,8 +100,8 @@
   const dots=document.createElement('span');dots.setAttribute('aria-hidden','true');host.append(dots);
   for(let i=0;i<count;i++)dots.append(document.createElement('i'));
   const next=button('→',nextLabel,'btn'),counter=document.createElement('small');
-  host.append(counter);counter.setAttribute('role','status');
-  const update=()=>{prev.disabled=index===0;next.disabled=index===count-1;[...dots.children].forEach((dot,i)=>dot.classList.toggle('current',i===index));counter.textContent=(index+1)+' із '+count;change(index);};
+  if(!cardCounter){host.append(counter);counter.setAttribute('role','status');}
+  const update=()=>{prev.disabled=index===0;next.disabled=index===count-1;[...dots.children].forEach((dot,i)=>dot.classList.toggle('current',i===index));(cardCounter||counter).textContent=(cardCounter?'Картка ':'')+(index+1)+' із '+count;change(index);};
   function go(i){index=Math.max(0,Math.min(count-1,i));update();}
   prev.addEventListener('click',()=>{go(index-1);if(prev.disabled)next.focus({preventScroll:true});});
   next.addEventListener('click',()=>{go(index+1);if(next.disabled)prev.focus({preventScroll:true});});
@@ -111,14 +111,13 @@
   if(!host)return;
   const E=(tag,cls,parent,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt)x.textContent=txt;parent.append(x);return x;};
   const link=(nav,r,cls,icon)=>{const a=E('a',cls,nav);a.href=r[1];if(r[2])a.setAttribute('aria-current','page');const i=E('span',icon, a,r[3]||'');i.setAttribute('aria-hidden','true');E('span','',a,r[0]);return a;};
-  const line=E('div','adventure-portal-line',host),logo=E('a','logo grade-logo-link',line);
+  const logo=E('a','logo grade-logo-link',host);
   logo.href=cfg.portal;logo.setAttribute('aria-label','ЦифроПоміч — головна порталу');
   E('div','logo-icon',logo,'🤖');const label=E('span','',logo,'ЦифроПоміч');E('small','',label,'АКАДЕМІЯ ЦИФРОВИХ РІШЕНЬ');
-  const primary=E('nav','entry-menu',line);primary.setAttribute('aria-label','Навігація порталу');
-  [['Головна',cfg.portal,'home-icon'],['Класи',cfg.portal+'#choose-grade','grades-icon'],['Команда',cfg.portal+'#portal-team','team-icon']].forEach(([label,url,icon])=>link(primary,[label,url],'navbtn entry-link','entry-icon '+icon));
-  const toggle=E('button','city-menu-toggle',host,'☰ Меню '+cfg.grade+' класу');toggle.type='button';toggle.id='g9MenuToggle';toggle.setAttribute('aria-controls','city-main-menu');toggle.setAttribute('aria-expanded','false');
-  const local=E('nav','toplinks adventure-class-nav',host);local.id='city-main-menu';local.setAttribute('aria-label','Меню '+cfg.grade+' класу');
-  const add=(label,url,page,icon)=>link(local,[label,url,cfg.page===page,icon],'navbtn'+(cfg.page===page?' active':''),'nav-icon');
+  const toggle=E('button','city-menu-toggle',host);E('span','',toggle,'☰').setAttribute('aria-hidden','true');E('span','',toggle,'Меню');toggle.type='button';toggle.id='g9MenuToggle';toggle.setAttribute('aria-controls','city-main-menu');toggle.setAttribute('aria-expanded','false');
+  const local=E('nav','toplinks adventure-class-nav',host);local.id='city-main-menu';local.setAttribute('aria-label','Головне меню');
+  [['Головна',cfg.portal,'home-icon'],['Класи',cfg.portal+'#choose-grade','grades-icon'],['Команда',cfg.portal+'#portal-team','team-icon']].forEach(([label,url,icon])=>link(local,[label,url],'navbtn','nav-icon entry-icon '+icon));
+  const add=(label,url,page,icon)=>link(local,[label,url,(cfg.page===page||(page==='catalog'&&cfg.page==='adventure')),icon],'navbtn'+(cfg.page===page?' active':''),'nav-icon');
   add('Пригоди','./','catalog','🗺️');add('Мій поступ','progress.html','progress','🏆');
   const help=E('button','navbtn',local);help.type='button';help.dataset.headerHelp='';help.setAttribute('aria-label','БІП · Допомога');help.setAttribute('aria-controls','bip-dialog');help.setAttribute('aria-expanded','false');
   E('span','nav-icon',help,'🤖').setAttribute('aria-hidden','true');E('span','',help,'Допомога');

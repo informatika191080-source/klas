@@ -54,9 +54,13 @@ controls.forEach((id,i)=>$(id).addEventListener('click',()=>{
 }));
 $('rental-reset').addEventListener('click',()=>{step=0;attempting=!s.sim.slice(0,3).every(Boolean);rentalRender();save();$('rental-scan').focus();});
 rentalRender();
-const cards=[...document.querySelectorAll('.systems-theory-grid > .systems-card')];
-A.pager($('theory-pager'),{count:cards.length,index:s.theoryPage,previousLabel:'Попередня картка',nextLabel:'Наступна картка',change(i){
- cards.forEach((card,j)=>card.hidden=i!==j);s.theoryPage=i;save();
+const cards=[...document.querySelectorAll('[data-theory-card]')];
+A.pager($('theory-pager'),{count:cards.length,index:s.theoryPage,cardCounter:$('theory-position'),previousLabel:'Попередня картка',nextLabel:'Наступна картка',change(i){
+ const card=cards[i].content;
+ $('theory-title').textContent=card.querySelector('h2').textContent;
+ $('theory-art').replaceChildren(...[...card.querySelector('figure').childNodes].map(n=>n.cloneNode(true)));
+ $('theory-content').replaceChildren(...[...card.querySelector('div').childNodes].map(n=>n.cloneNode(true)));
+ s.theoryPage=i;save();
 }});
 const exercises=[...document.querySelectorAll('[data-sim-exercise]')];
 const labels=['Пункт прокату велосипедів','Робочий стіл','Пульт ліцензій'];

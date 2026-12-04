@@ -14,23 +14,28 @@ const visible=sel=>p.locator(sel).isVisible();
 const txt=sel=>p.locator(sel).textContent();
 const wait=async (sel,pattern)=>{await p.locator(sel).filter({hasText:pattern}).waitFor({state:'visible'});};
 await p.goto(base+'/preview/9/game.html#theory');
-await wait('#theory-pager small','1 із 9');
+await wait('#theory-position','1 із 9');
 const header=p.locator('#adventure-header'),toggle=p.locator('#g9MenuToggle');
 const position=await header.evaluate(el=>getComputedStyle(el).position);
 assert.equal(position,'sticky');
-if(width<940){
+if(width<1050){
  const logo=await p.locator('.grade-logo-link').boundingBox(),menu=await toggle.boundingBox();
  assert(Math.abs(logo.y-menu.y)<=16,'Кнопка меню має бути поряд із логотипом');
  await toggle.click();await p.locator('#city-main-menu').waitFor();
  await p.keyboard.press('Escape');assert(!(await visible('#city-main-menu')));
 }
+else {
+ const items=await p.locator('#city-main-menu .navbtn').evaluateAll(nodes=>nodes.map(n=>Math.round(n.getBoundingClientRect().top)));
+ assert.equal(items.length,7);assert(Math.max(...items)-Math.min(...items)<=2,'Усі пункти в одному ряду');
+}
+assert.equal(await p.locator('#theory-reference .lw-card > figure + article > #theory-pager').count(),1);
 await p.evaluate(()=>window.scrollTo(0,400));
 assert((await header.boundingBox()).y>=-1,'Меню не зникає під час прокручування');
-assert.equal(await p.locator('.systems-card:visible').count(),1);
+assert.equal(await p.locator('#theory-reference .lw-card:visible').count(),1);
 assert(await p.getByRole('button',{name:'Попередня картка'}).isDisabled());
 await p.getByRole('button',{name:'Наступна картка'}).click();
-await p.reload();await wait('#theory-pager small','2 із 9');
-for(let i=2;i<9;i++){await p.getByRole('button',{name:'Наступна картка'}).click();await wait('#theory-pager small',(i+1)+' із 9');}
+await p.reload();await wait('#theory-position','2 із 9');
+for(let i=2;i<9;i++){await p.getByRole('button',{name:'Наступна картка'}).click();await wait('#theory-position',(i+1)+' із 9');}
 assert(await p.getByRole('button',{name:'Наступна картка'}).isDisabled());
 await click('#theory-next');await wait('#sim-exercise-title','Пункт прокату');
 await click('#rental-send');await wait('#rental-feedback','Спочатку зчитай');
