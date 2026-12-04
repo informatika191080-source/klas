@@ -7,21 +7,21 @@
  const names=['Теорія','Симулятор','Тест','Практика','Результат'];
  const hints={
   theory:['Порівняй складові на прикладі бібліотеки: чи це людина, фізичний пристрій, програма або запис?','У прикладі зі штрихкодом знайди, де дані отримали, записали, опрацювали й передали.'],
-  sim:['Знайди дію, про яку питає завдання. Зроби вибір і натисни «Перевірити крок».','Якщо сумніваєшся, відділи предмет від дії: пристрій можна взяти в руки, а опрацювання змінює або впорядковує дані.'],
+  sim:["Зчитай бірку велосипеда на стійці. Код з’явиться в рядку «Результат сканування».","Шукай кнопку «Зчитати бірку» під малюнком велосипеда. Журнал ще не має змінитися."],
   quiz:['Обери по одному варіанту в усіх чотирьох запитаннях і натисни «Перевірити тест».','Якщо питання про дозволи, шукай, що прямо дозволяє ліцензія, а не скільки коштує програма.'],
   practice:['Почни з даних магазину. Що зберігається в записі і яку дію з цим записом виконують після продажу?','Коли складаєш схему, підпиши стрілку. Наприклад: читач → бібліотека: запит на пошук книжки. У своєму прикладі назви інший запит і результат.'],
   progress:['Перевір три розділи, які дають бал. Якщо якогось ще немає, повернись до нього.', 'Чернетка власної схеми не змінює автоматичний бал.']
  };
  const stageNow=()=>stages.includes(location.hash.slice(1))?location.hash.slice(1):'theory';
- let open=false,stage=stageNow(),sim=-1,reply='',origin,lit,wait;
+ let open=false,stage=stageNow(),reply='',origin,lit,wait;
  const feedback=new Map(),levels=new Map(),fails=new Map();
- const firstSim=()=>Number(document.querySelector('[data-sim-index][data-sim-done="false"]')?.dataset.simIndex??0);
- const activeSim=()=>sim<0?firstSim():sim;
+ const rentalHints=[["Зчитай бірку велосипеда на стійці. Код з’явиться в рядку «Результат сканування».","Шукай кнопку «Зчитати бірку» під малюнком велосипеда. Журнал ще не має змінитися."],["Тепер онови журнал: там досі записано, що B-017 у прокаті.","Натисни «Записати повернення». Звір стан B-017, час і кількість вільних велосипедів."],["Запис збережено. Видай квитанцію, щоб відвідувач отримав підтвердження.","Натисни «Видати квитанцію» і звір, що в ній правильна бірка й час."],["Повернення завершено. Можеш перейти до тесту або повторити симуляцію.","Кнопка «Пройти ще раз» скине пульт, але не зітре твій найкращий бал."]];
+ const activeSim=()=>{const el=document.querySelector('[data-rental-card][aria-current="step"]');return el?Number(el.dataset.rentalCard):3;};
  const selected=()=>stage==='sim'?activeSim():0;
  const key=()=>stage+':'+selected();
  function context(){
   if(!mission)return {title:'9 клас · ЦифроПоміч',text:'Відкрий «Інформаційні системи та програмне забезпечення»: там є теорія, тренування, тест і практична робота.'};
-  return {title:names[stages.indexOf(stage)],text:hints[stage][0]};
+  return {title:names[stages.indexOf(stage)],text:stage==='sim'?rentalHints[activeSim()][0]:hints[stage][0]};
  }
  const branches='<div class="live-bip-actions live-bip-extra"><button type="button" data-bip-action="error">Поясни помилку</button></div>';
  function show(isOpen,focus=false){
@@ -35,13 +35,13 @@
  function hint(){
   if(!mission)return context().text;
   const i=Math.min((levels.get(key())||0)+1,2);levels.set(key(),i);
-  const tip=stage==='sim'&&i===2?['Порівняй сканер і код, який він зчитує. Що з них фізичний предмет?','Якщо система переставляє записи за часом, це дія над уже отриманими даними.','Потрібен інструмент, у якому можна організувати дані в рядках і стовпцях.'][activeSim()]:hints[stage][i-1];
+  const tip=stage==='sim'?rentalHints[activeSim()][i-1]:hints[stage][i-1];
   return 'Підказка '+i+' із 2. '+tip;
  }
  function error(){const f=feedback.get(stage);return f?.status==='error'?f.message:'Немає нової помилки для пояснення. '+context().text;}
  function target(){
   if(!mission)return get('grade9-cta')||document.querySelector('main a');
-  if(stage==='sim')return document.querySelector('[data-sim-index="'+activeSim()+'"] input');
+  if(stage==='sim')return document.querySelector('#sim [data-rental-current="true"]')||get('rental-next');
   if(stage==='practice'||stage==='quiz'){
    const i=feedback.get(stage)?.item;const n=Number.isInteger(i)&&i>=0?i:0;return get((stage==='practice'?'p':'q')+n+'-0');
   }
@@ -79,10 +79,9 @@
   stage=e.detail;if(offer())offer().hidden=true;idle();
   if(open){reply='';show(true);} 
  });
- document.addEventListener('focusin',e=>{const c=e.target.closest('[data-sim-index]');if(c)sim=Number(c.dataset.simIndex);});
+ document.addEventListener('grade9:rental',()=>{feedback.delete('sim');if(open){reply='';show(true);} });
  document.addEventListener('input',e=>{if(e.target.matches('textarea, input'))idle();});
  document.addEventListener('grade9:feedback',({detail:d})=>{
-  if(d.stage==='sim')sim=d.item;
   feedback.set(d.stage,d);
   feedback.set(d.stage+':'+(d.stage==='sim'||d.stage==='theory'?d.item:0),d);
   if(d.status==='success'){fails.set(key(),0);if(offer())offer().hidden=true;clearTimeout(wait);return;}

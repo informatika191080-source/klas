@@ -82,3 +82,36 @@
 #root .systems-flow{font-weight:800;color:#153769;line-height:1.6}
 #root .grade9-stage :is(.btn,.navbtn){margin-top:8px}
 #root .grade9-stage :is(form,fieldset){min-width:0}
+
+#root .systems-theory-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:14px}
+#root .systems-theory-grid>.systems-card{margin:0;max-width:none;width:100%;box-sizing:border-box}
+#root .systems-diagram{display:block;width:100%;height:auto;margin:0 0 10px;color:#16366d}
+#root .systems-diagram text{font:700 13px Roboto,Arial,sans-serif;fill:#16366d}
+#root .rental-board{margin:12px 0 0}
+#root .rental-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;margin:0 0 12px;list-style:none}
+#root .rental-flow li{padding:8px 9px;border:1px solid #a6c3e5;border-radius:10px;background:#edf5ff;color:#1c3d6d}
+#root .rental-flow li span{display:block;font-size:.85rem}
+#root .rental-flow li[data-state="active"]{background:#d8ecff;border:2px solid #1a61a3;padding:7px 8px}
+#root .rental-flow li[data-state="done"]{background:#e2f7eb;border-color:#8ebca2;color:#154f36}
+#root .rental-flow li[data-state="done"] strong::before{content:"✓ "}
+#root .rental-panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#root .rental-panel{width:100%;box-sizing:border-box;min-width:0;display:flex;flex-direction:column;margin:0;padding:12px;gap:8px;background:#f5faff;color:#153769;border:1px solid #b9d3ef}
+#root .rental-panel h3{margin:0;color:#153769}
+#root .rental-panel .btn{min-height:44px;margin-top:auto;white-space:normal}
+#root .rental-panel [data-rental-current="true"]{box-shadow:0 0 0 3px #f0cb73}
+#root .rental-scene{display:block;width:100%;height:auto}
+#root .rental-field{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
+#root .rental-field b,#root .rental-field strong{background:#e8f3ff;color:#153769;padding:2px 6px;border-radius:6px}
+#root .rental-table{width:100%;font-size:.87rem;border-collapse:collapse;color:#153769}
+#root .rental-table th,#root .rental-table td{padding:5px 4px;border-bottom:1px solid #c1d6ee;text-align:left;overflow-wrap:anywhere}
+#root .rental-table caption{text-align:left;padding-bottom:5px;font-weight:700}
+#root .rental-table #rental-record{background:#dbeeff}
+#root .rental-table #rental-record[data-returned="true"]{background:#d8f3e4;color:#145035}
+#root .rental-receipt{padding:8px 10px;border:1px dashed #739ac6;border-radius:10px;background:#fff;color:#173866}
+#root .rental-receipt p{margin:5px 0}
+#root .rental-receipt[data-issued="true"]{background:#e2f7eb;color:#154b36;border-color:#3b775f}
+#root #rental-feedback[data-kind="error"]{border-left-color:#946019;background:#fff2da;color:#563810}
+#root #rental-feedback[data-kind="success"]{border-left-color:#287652;background:#e2f7eb;color:#154b36}
+@media(min-width:740px){#root .systems-theory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){#root .rental-panels{grid-template-columns:minmax(0,1fr)}#root .rental-scene{max-width:420px}}
+@media(max-width:460px){#root .rental-flow{grid-template-columns:minmax(0,1fr)}#root .rental-flow li{display:flex;justify-content:space-between;align-items:baseline;gap:10px}}
