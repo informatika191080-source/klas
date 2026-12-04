@@ -35,7 +35,17 @@ assert.deepEqual(await nav.locator('.navbtn > span:last-child').allTextContents(
 const icons=await nav.locator('.nav-icon').evaluateAll(ns=>ns.map(n=>getComputedStyle(n).backgroundImage));
 assert(icons.every(x=>x!=='none')&&new Set(icons).size===5);
 if(width<940)await p.keyboard.press('Escape');
-assert(await p.locator('#theory-next').evaluate(e=>getComputedStyle(e,'::before').backgroundImage!=='none'));
+const transitions=await p.locator('.adventure-footer a[href^="#"], #theory-next').evaluateAll(nodes=>nodes.map(node=>({
+ target:node.hash,icon:getComputedStyle(node,'::before').backgroundImage,
+ reference:getComputedStyle(document.documentElement).getPropertyValue({
+   '#theory':'--city-theory','#sim':'--city-simulator','#quiz':'--city-test','#practice':'--city-practice','#progress':'--city-result'
+ }[node.hash]).trim()
+})));
+assert.equal(transitions.length,8);
+for(const {target,icon,reference} of transitions){
+ assert(reference.startsWith('url(')&&icon!=='none', 'No themed icon: '+target);
+ assert.equal(icon.replaceAll('"',''),reference.replaceAll('"',''), 'Wrong themed icon: '+target);
+}
 await p.evaluate(()=>window.scrollTo(0,400));
 assert((await header.boundingBox()).y>=-1,'Меню не зникає під час прокручування');
 assert.equal(await p.locator('#theory-reference .lw-card:visible').count(),1);

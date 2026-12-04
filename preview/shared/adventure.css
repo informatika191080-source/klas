@@ -45,3 +45,17 @@ body[data-city-preview][data-grade="9"] #root > .shared-adventure-header .advent
  }
 }
 body[data-city-preview][data-grade="9"] #root .grade9-mission :is(.grade9-stage,.lw-tabs,h2[tabindex="-1"]){scroll-margin-top:calc(105px + env(safe-area-inset-top))}
+
+/* Use the same thematic images on the lesson tabs and lower navigation. */
+#root :is(.adventure-footer a,#theory-next):is([href="#theory"],[href="#sim"],[href="#quiz"],[href="#practice"],[href="#progress"]){
+ display:inline-flex;align-items:center;gap:8px;
+}
+#root :is(.adventure-footer a,#theory-next):is([href="#theory"],[href="#sim"],[href="#quiz"],[href="#practice"],[href="#progress"])::before{
+ content:"";inline-size:24px;block-size:24px;flex:none;
+ background:var(--stage-link-icon) center/contain no-repeat;
+}
+#root :is(.adventure-footer a,#theory-next)[href="#theory"]{--stage-link-icon:var(--city-theory)}
+#root :is(.adventure-footer a,#theory-next)[href="#sim"]{--stage-link-icon:var(--city-simulator)}
+#root :is(.adventure-footer a,#theory-next)[href="#quiz"]{--stage-link-icon:var(--city-test)}
+#root :is(.adventure-footer a,#theory-next)[href="#practice"]{--stage-link-icon:var(--city-practice)}
+#root :is(.adventure-footer a,#theory-next)[href="#progress"]{--stage-link-icon:var(--city-result)}
