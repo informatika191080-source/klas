@@ -130,21 +130,6 @@ body[data-city-preview][data-grade="5"] #root :is(.city-extra-page,.city-extra-s
   outline:none;
 }
 
-/* Keep the map link below the task, never in the start-action row. */
-body[data-city-preview][data-grade="5"] #root .city-extra-workspace > .city-workspace-footer{
-  position:static;
-  display:flex;
-  justify-content:flex-start;
-  margin-block:20px 0;
-  padding-block-start:14px;
-  border-block-start:1px solid #c4def5;
-  min-width:0;
-}
-body[data-city-preview][data-grade="5"] #root .city-workspace-footer > button{
-  min-height:44px;
-  white-space:normal;
-}
-
 /* One framed illustration, consistent with the cover cards just above it. */
 body[data-city-preview][data-grade="5"] #root .city-invitation{
   background:linear-gradient(140deg,#f7fcff,#e0efff);
@@ -190,4 +175,135 @@ body[data-city-preview][data-grade="5"] #root .city-welcome h1 em {
   color:#fff2ab!important;
   -webkit-text-fill-color:#fff2ab!important;
   text-shadow:0 2px 4px #0b3577!important;
+}
+
+/* The city has one toolbar, not a back action above and below the activity. */
+body[data-city-preview][data-grade="5"] #root .city-mission-tabs {
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  gap:10px;
+}
+body[data-city-preview][data-grade="5"] #root .city-mission-tabs > button {
+  min-width:0;
+  min-height:92px;
+  grid-area:auto!important;
+  text-align:center;
+}
+body[data-city-preview][data-grade="5"] #root .city-mission-tabs > button::before {
+  width:40px;
+  height:40px;
+}
+body[data-city-preview][data-grade="5"] #root .city-mission-tabs > .city-map-tab{
+  --icon:var(--city-missions);
+  --tone:#18578f;
+  --light:#e4effa;
+}
+body[data-city-preview][data-grade="5"] #root .city-mission-tabs > [data-lw="tab0"]{
+  --icon:var(--city-theory);
+  --tone:#1068b6;
+  --light:#b6ebff;
+}
+body[data-city-preview][data-grade="5"] #root .city-mission-tabs > [data-lw="tab1"]{
+  --icon:var(--city-simulator);
+  --tone:#8138eb;
+  --light:#e0c8ff;
+}
+body[data-city-preview][data-grade="5"] #root .city-mission-tabs > [data-lw="tab2"]{
+  --icon:var(--city-practice);
+  --tone:#a74c08;
+  --light:#ffe2ad;
+}
+body[data-city-preview][data-grade="5"] #root .city-mission-tabs > [data-lw="tab3"]{
+  --icon:var(--city-test);
+  --tone:#08776f;
+  --light:#a5f5e8;
+}
+body[data-city-preview][data-grade="5"] #root .city-mission-tabs > [data-lw="tab4"]{
+  --icon:var(--city-trophy);
+  --tone:#3155b6;
+  --light:#c8ddff;
+}
+body[data-city-preview][data-grade="5"] #root .city-task-actions {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-block:16px 6px;
+}
+body[data-city-preview][data-grade="5"] #root .city-task-actions > button{
+  width:auto;
+  max-width:100%;
+  min-height:46px;
+}
+body[data-city-preview][data-grade="5"] #root .city-task-actions .btn::before{
+  content:"";
+  display:inline-block;
+  vertical-align:middle;
+  width:22px;
+  height:22px;
+  margin-inline-end:8px;
+  background:var(--city-missions) center/contain no-repeat;
+}
+
+/* Show the whole scene. Do not use background cover or crop characters in headers. */
+body[data-city-preview][data-grade="5"] #root .city-mission-banner{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+  align-items:center;
+  gap:clamp(14px,2.5vw,30px);
+  padding:clamp(14px,2.4vw,28px)!important;
+}
+body[data-city-preview][data-grade="5"] #root .city-mission-banner-copy{min-width:0}
+body[data-city-preview][data-grade="5"] #root .city-mission-banner-copy small{margin:0;color:#eef8ff}
+body[data-city-preview][data-grade="5"] #root .city-mission-banner-copy h1{
+  font-size:clamp(1.65rem,3vw,2.45rem);
+  line-height:1.15;
+  overflow-wrap:anywhere;
+}
+body[data-city-preview][data-grade="5"] #root .city-mission-banner-copy p{line-height:1.52}
+body[data-city-preview][data-grade="5"] #root .city-mission-banner-picture{
+  display:grid;
+  place-items:center;
+  box-sizing:border-box;
+  min-width:0;
+  width:100%;
+  border-radius:18px;
+  border:1px solid #bfeaff;
+  background:radial-gradient(ellipse at 50% 75%,#8adfff,#d6efff 72%,#e9f6ff);
+  padding:clamp(7px,1vw,13px);
+}
+body[data-city-preview][data-grade="5"] #root .city-mission-banner .city-hero-topic{
+  float:none;
+  display:block;
+  width:100%;
+  height:auto;
+  max-width:100%;
+  max-height:clamp(170px,24vw,278px);
+  margin:0;
+  object-fit:contain;
+  object-position:center;
+  border-radius:12px;
+}
+body[data-city-preview][data-grade="5"] #root .city-mission-banner-picture:has(.city-extra-art-framed){
+  padding:0;
+  background:#1262b6;
+  overflow:hidden;
+}
+body[data-city-preview][data-grade="5"] #root .city-mission-banner .city-extra-art-framed{
+  border-radius:inherit;
+}
+@media(max-width:860px){
+  body[data-city-preview][data-grade="5"] #root .city-mission-tabs{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  }
+}
+@media(max-width:600px){
+  body[data-city-preview][data-grade="5"] #root .city-mission-tabs{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  body[data-city-preview][data-grade="5"] #root .city-mission-tabs > button{min-height:78px}
+  body[data-city-preview][data-grade="5"] #root .city-mission-banner{grid-template-columns:minmax(0,1fr)}
+  body[data-city-preview][data-grade="5"] #root .city-mission-banner-picture{grid-row:1}
+  body[data-city-preview][data-grade="5"] #root .city-mission-banner .city-hero-topic{
+    max-height:clamp(165px,53vw,230px);
+  }
 }
