@@ -88,6 +88,11 @@ function summary(){
  $('rental-next').hidden=count===3;
  $('sim-activities-count').textContent='Виконано '+count+' із 3 завдань.'+(s.legacySim&&count<3?' Попередній бал збережено. Нові завдання можна пройти для тренування.':'');
 }
+const byteCard=window.CyfroSuccessCard.create({role:'bayt'});
+byteCard.querySelector('p').id='sim-byte-text';
+byteCard.querySelector('p').setAttribute('role','status');
+byteCard.querySelector('button').id='sim-byte-next';
+$('sim-byte-feedback').append(byteCard);
 const byteText=[
  'Ти зчитав бірку, оновив журнал і підтвердив повернення квитанцією. Так система збирає, зберігає, опрацьовує й передає дані.',
  'Ти відкрив текстовий документ у Word, а архів у 7-Zip. Різні програми потрібні для різної роботи з файлами.',
@@ -100,7 +105,10 @@ function showByte(i,bringIntoView=false){
  const done=scenario().every(Boolean),next=i+1<exercises.length?i+1:scenario().indexOf(false);
  $('sim-byte-next').textContent=done?'Далі: підсумок симулятора →':'Далі: '+(labels[next]||'продовжити')+' →';
  $('sim-byte-text').textContent=ready?byteText[i]:'';
- if(ready&&bringIntoView)panel.scrollIntoView({block:'nearest'});
+ if(ready&&bringIntoView){
+  $('sim-byte-next').focus({preventScroll:true});
+  byteCard.scrollIntoView({block:'nearest',behavior:'instant'});
+ }
 }
 const simNavigation=A.pager($('sim-pager'),{count:exercises.length,index:Math.max(0,scenario().indexOf(false)),previousLabel:'Попереднє завдання',nextLabel:'Наступне завдання',change(i){
  exercises.forEach((x,j)=>x.hidden=i!==j);$('sim').dataset.exercise=String(i);showByte(i);

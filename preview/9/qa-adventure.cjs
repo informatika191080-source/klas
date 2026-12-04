@@ -66,8 +66,8 @@ await click('#rental-send');await wait('#rental-feedback','Спочатку зч
 await click('#rental-scan');await click('#rental-save');await click('#rental-send');
 await wait('#rental-receipt-text','R-017');await wait('#sim-activities-count','1 із 3');
 await wait('#sim-byte-feedback','Правильно!');
-assert(await p.locator('#sim-byte-feedback img').evaluate(e=>e.complete&&e.naturalWidth>0));
-assert.equal(await p.locator('#sim-byte-next').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 219, 98)');
+assert.equal(await p.locator('#sim-byte-feedback .success-hero svg, #sim-byte-feedback .success-hero img').count(),1);
+assert.equal(await p.locator('#sim-byte-next').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 207, 72)');
 await click('#sim-byte-next');await wait('#sim-exercise-title','Робочий стіл');
 assert(!(await visible('#sim-byte-feedback')));
 await click('[data-lab-file=doc]');await click('[data-lab-app=excel]');await wait('#lab-files-feedback','Документ не відкрився');

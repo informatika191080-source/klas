@@ -45,9 +45,7 @@ function pass({text,title='Правильно!',nextLabel='Далі →',role='b
  const scope=document.querySelector('main.stage,main.final-layout,main.panel.lab-activity');if(!scope){onNext();return;}
  closeGameNotice();document.getElementById('mission-notice')?.remove();bipPanelOpen=false;updateBip();
  const trigger=actionSelector(lastAction?.isConnected?lastAction:document.activeElement);
- const box=document.createElement('section');box.className='success-card';box.id='success-card';box.setAttribute('role','region');box.setAttribute('aria-label','Правильне рішення');
- box.innerHTML='<div class="success-hero" aria-hidden="true">'+window.CyfroVisual.character(['bayt','pixel','kiber'].includes(role)?role:'bayt','celebrate')+'</div><div class="success-copy"><span class="success-kicker">БАЙТ · ВІДПОВІДЬ ПЕРЕВІРЕНО</span><h2></h2><p></p></div><button type="button" class="btn success-next" data-success-next></button><div class="success-sparks" aria-hidden="true">✦ <i>✧</i> ✦ <b>✧</b></div>';
- box.querySelector('.success-kicker').textContent=({bayt:'БАЙТ',pixel:'ПІКСЕЛЬ',kiber:'КІБЕР'}[role]||'БАЙТ')+' · ВІДПОВІДЬ ПЕРЕВІРЕНО';box.querySelector('h2').textContent=title;box.querySelector('p').textContent=text;box.querySelector('button').textContent=nextLabel;
+ const box=window.CyfroSuccessCard.create({role,title,text,nextLabel});
  const anchor=[...scope.querySelectorAll('.foot,.m1-foot,.m2-footer,.m3-actions:last-child,.m6-footer,.v4-footer,.actions,.final-options')].find(n=>n.getClientRects().length);
  const controls=[...scope.querySelectorAll('button,input,select,textarea')].map(el=>[el,el.disabled]);
  for(const [el] of controls)el.disabled=true;

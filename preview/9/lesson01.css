@@ -150,13 +150,6 @@
 #root .practice-choices .navbtn{min-height:44px;white-space:normal}
 #root .practice-choices .navbtn[aria-pressed="true"]{background:#0a4caa;color:#fff;border-color:#0a4caa}
 
-#root .sim-byte-feedback{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:clamp(8px,2vw,16px);margin:14px 0;padding:clamp(10px,2vw,16px);border:2px solid #ffe08c;border-radius:18px;background:#fff5d1;color:#523000}
-#root .sim-byte-feedback[hidden]{display:none!important}
-#root .sim-byte-feedback img{width:clamp(46px,11vw,80px);height:auto;object-fit:contain}
-#root .sim-byte-feedback p{margin:0 0 6px}
-#root .sim-byte-feedback .sim-byte-label{font-size:.9rem;color:#684420}
-#root #sim-byte-next{min-height:44px;background:#ffdb62!important;color:#472800!important;border:1px solid #a36700;box-shadow:0 3px 0 #c38723}
-#root #sim-byte-next:hover{background:#ffeb9f!important;color:#472800!important}
 
 #root #sim :is(#sim-trophy,#sim-stage-footer,#sim-pager,#rental-next)[hidden]{display:none!important}
 

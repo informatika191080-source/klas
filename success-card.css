@@ -1,0 +1,14 @@
+/* Both class shells keep the checked-answer palette from Grade 5. */
+#root main .success-card{
+ background:#dff8ed;border:2px solid #80c7aa;border-bottom:6px solid #60a98c;
+ box-shadow:0 5px 0 #c5eadb;border-radius:24px;
+}
+#root main .success-card .success-copy h2{color:#276e51!important}
+#root main .success-card :is(.success-copy p,.success-kicker){color:#376a57!important}
+#root main .success-card .success-next{
+ background:#ffcf48!important;color:#493361!important;border:1px solid #d5a229;
+ border-radius:12px!important;font-size:18px;font-weight:850!important;min-height:44px;
+ box-shadow:0 3px 0 #d9aa2f;
+}
+#root main .success-card .success-next:hover{background:#ffe17c!important}
+#root #sim-byte-feedback[hidden]{display:none!important}
