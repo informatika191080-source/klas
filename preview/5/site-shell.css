@@ -205,15 +205,49 @@ body[data-city-preview][data-grade="5"] #root :is(.lw-foot,.lw-panel) button.btn
 @media(min-width:940px){
   body[data-city-preview][data-grade="5"] .guide-route-map{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
-/* Match the portal banner and keep the progress labels legible over the dark cards. */
-body[data-city-preview][data-grade="5"] #root :is(.report,.guide-page) .pupil-hero {
-  background:radial-gradient(ellipse at 92% 12%,#275aaf 0%,transparent 60%),linear-gradient(125deg,#0b2456,#124e99 60%,#43347c);
-  color:#f4f8ff;
-  border:2px solid #bddbff;
-  box-shadow:0 5px 0 #aecbf1;
+/* Reuse the lesson introduction banner; keep stats and steps below the title. */
+body[data-city-preview][data-grade="5"] #root .student-page-hero {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(66px,25%);
+  align-items:center;
+  gap:clamp(10px,2.4vw,28px);
+  padding:clamp(14px,3vw,30px)!important;
+  min-height:190px;
 }
-body[data-city-preview][data-grade="5"] #root :is(.report,.guide-page) .pupil-hero h1 {color:#fff2af}
-body[data-city-preview][data-grade="5"] #root :is(.report,.guide-page) .pupil-hero h1[tabindex="-1"]:focus {outline:none}
+body[data-city-preview][data-grade="5"] #root .student-page-hero small{
+  margin:0;
+  color:#e0f4ff;
+}
+body[data-city-preview][data-grade="5"] #root .student-page-hero h1{
+  font-size:clamp(1.65rem,3.4vw,2.65rem);
+  line-height:1.17;
+}
+body[data-city-preview][data-grade="5"] #root .student-page-hero h1[tabindex="-1"]:focus{outline:none}
+body[data-city-preview][data-grade="5"] #root .student-page-hero p{
+  max-width:56ch;
+  line-height:1.55;
+}
+body[data-city-preview][data-grade="5"] #root .student-page-hero .navbtn{
+  margin-top:12px;
+  color:#143770;
+  border:1px solid #b9eaff;
+  background:linear-gradient(145deg,#fff,#d9edff);
+  border-radius:12px;
+}
+body[data-city-preview][data-grade="5"] #root .student-page-hero-art{
+  display:block;
+  height:clamp(72px,14vw,164px);
+  background:var(--city-progress) center/contain no-repeat;
+  filter:drop-shadow(0 8px 12px #073d8d55);
+}
+body[data-city-preview][data-grade="5"] #root [data-student-hero="guide"] .student-page-hero-art{
+  background-image:var(--city-help);
+}
+body[data-city-preview][data-grade="5"] #root :is(.pupil-summary,.guide-map-panel) :is(.pupil-stats,.guide-route-map){
+  margin-top:0;
+}
+body[data-city-preview][data-grade="5"] #root .pupil-summary .pupil-stats{margin-bottom:0}
+body[data-city-preview][data-grade="5"] #root .pupil-summary .pupil-stats strong{color:#fff6bb}
 body[data-city-preview][data-grade="5"] #root .report .pupil-stats > div {background:#18396d;border-color:#96bbee}
 body[data-city-preview][data-grade="5"] #root .report .pupil-stats > div > span:not(.pupil-symbol) {color:#f1f7ff}
 body[data-city-preview][data-grade="5"] #root .guide-route-map > div {background:#244784;border-color:#8aade8}

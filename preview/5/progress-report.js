@@ -73,18 +73,25 @@ function pupilGrades(lessons){
   return {lesson:x,grade:g&&(g.p!==null||g.s!==null||g.t!==null)?g:null};
  });
 }
+function studentHero(page,action){
+ const [id,kicker,title,intro]=page==='guide'
+  ?['guide-title','Поради від БІПа','Як грати','Обери пригоду. Спочатку дізнайся нове, потім випробуй це в завданнях.']
+  :['pupil-title','Твоя навчальна пригода','Мій поступ','Подивись, що вже вдалося і куди рушати далі.'];
+ return `<header class="lw-hero city-topic-hero student-page-hero no-print" data-student-hero="${page}" aria-labelledby="${id}">
+  <div><small>${kicker}</small><h1 id="${id}">${title}</h1><p>${intro}</p>${action}</div>
+  <span class="student-page-hero-art" aria-hidden="true"></span>
+ </header>`;
+}
 function view(){
  const m=snapshot(),lessons=m.entries.filter(x=>x.group==='lessons'),marks=pupilGrades(lessons),finished=marks.filter(x=>x.grade?.final).length,run=lessons.filter(x=>x.completed).length;
  const available=marks.filter(x=>x.grade||x.lesson.started),next=available.find(x=>!x.grade?.final)?.lesson;
- return `<section class="panel pupil-hero no-print" aria-labelledby="pupil-title">
-   <div class="pupil-kicker">⭐ Твоя навчальна пригода</div><h1 id="pupil-title">Мій поступ</h1>
-   <p>Подивись, що вже вдалося і куди рушати далі.</p>
+ const action=`<button type="button" class="navbtn" ${next?'data-lesson="'+esc(next.id)+'"':'data-go="academy"'}>${next?'Продовжити пригоду':'До пригод'}</button>`;
+ return studentHero('report',action)+`<section class="panel pupil-panel pupil-summary no-print" aria-label="Загальний поступ">
    <div class="pupil-stats">
     <div>${symbol('⭐')}<strong>${finished} із ${lessons.length}</strong><span>пригод завершено</span>${meters('Завершені пригоди',finished,lessons.length)}</div>
     <div>${symbol('🎮')}<strong>${run} із ${lessons.length}</strong><span>симуляторів пройдено</span>${meters('Пройдені симулятори',run,lessons.length)}</div>
     <div>${symbol('🏙')}<strong>${m.cityFinished} із ${m.cityTotal}</strong><span>міських місій виконано</span>${meters('Виконані міські місії',m.cityFinished,m.cityTotal)}</div>
    </div>
-   <button type="button" class="btn" ${next?'data-lesson="'+esc(next.id)+'"':'data-go="academy"'}>${symbol(next?'▶':'🗺')}${next?'Продовжити пригоду':'До пригод'}</button>
   </section>
   <section class="panel pupil-panel no-print" aria-labelledby="pupil-grades"><h2 id="pupil-grades">${symbol('★')} Оцінки за пригоди</h2>
    <p>Бали від 1 до 12. Щоб отримати підсумковий бал за пригоду, пройди симулятор, виконай практику й тест.</p>
@@ -120,5 +127,5 @@ function bind(){if(bound||typeof document==='undefined')return;bound=true;
  window.addEventListener('storage',e=>{if(typeof state==='undefined')return;const catalog=window.CyfroAcademy?.catalog()||[];if(e.key!==null&&e.key!==STORAGE&&!catalog.some(x=>x.storageKey===e.key))return;if((e.key===STORAGE||e.key===null)&&!['game','finale'].includes(state.screen))syncPrimary(e.key===null?null:e.newValue);refresh();});
  window.addEventListener('focus',readAndRefresh);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')readAndRefresh();});
 }
-window.CyfroProgress={model,lessonEntry,cityEntry,snapshot,outcomes,view,text,csv,download,refresh,syncPrimary,bind};
+window.CyfroProgress={model,lessonEntry,cityEntry,snapshot,outcomes,studentHero,view,text,csv,download,refresh,syncPrimary,bind};
 })();
