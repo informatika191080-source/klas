@@ -157,3 +157,12 @@
 #root .sim-byte-feedback .sim-byte-label{font-size:.9rem;color:#684420}
 #root #sim-byte-next{min-height:44px;background:#ffdb62!important;color:#472800!important;border:1px solid #a36700;box-shadow:0 3px 0 #c38723}
 #root #sim-byte-next:hover{background:#ffeb9f!important;color:#472800!important}
+
+#root #sim :is(#sim-trophy,#sim-stage-footer,#sim-pager,#rental-next)[hidden]{display:none!important}
+#root .sim-trophy{padding:clamp(12px,3vw,24px);margin:14px 0;scroll-margin-top:110px;border:2px solid #f0ca68;background:#fff8dd;color:#233759}
+#root .sim-trophy h3{display:flex;align-items:center;gap:10px}
+#root .sim-trophy-icon{width:54px;height:54px;flex:none;background:var(--city-trophy) center/contain no-repeat}
+#root .sim-trophy-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));gap:8px}
+#root .sim-trophy-stats div{border-radius:12px;background:#fff;padding:8px;text-align:center}
+#root .sim-trophy-stats dt{font-weight:700}
+#root .sim-trophy-stats dd{margin:3px 0 0;font-size:1.3rem;font-weight:800}

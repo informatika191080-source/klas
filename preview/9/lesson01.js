@@ -50,18 +50,37 @@ controls.forEach((id,i)=>$(id).addEventListener('click',()=>{
  }
  step++;s.rentalStep=step;
  if(attempting)app.simulator(i,true);
- rentalRender();save();score();
+ rentalRender();summary();save();score();
  dispatch('feedback',{stage:'sim',item:i,status:'success',message:good[i]});
  if(step===3)showByte(0,true);
 }));
-$('rental-reset').addEventListener('click',()=>{step=0;attempting=!s.sim.slice(0,3).every(Boolean);rentalRender();showByte(0);save();$('rental-scan').focus();});
+$('rental-reset').addEventListener('click',()=>{step=0;attempting=!s.sim.slice(0,3).every(Boolean);rentalRender();summary();showByte(0);save();$('rental-scan').focus();});
 rentalRender();
 A.theory($('theory-reference'),{index:s.theoryPage,onPage(i){s.theoryPage=i;save();}});
 const exercises=[...document.querySelectorAll('[data-sim-exercise]')];
 const labels=['Пункт прокату велосипедів','Робочий стіл','Пульт ліцензій'];
-const scenario=()=>[s.sim.slice(0,3).every(Boolean),...s.labDone];
+const scenario=()=>[step===3,...s.labDone];
+let showingSimTrophy=false;
+function simTrophy(show,focus=false){
+ showingSimTrophy=show;
+ $('sim-trophy').hidden=!show;
+ for(const id of ['sim-pager','sim-activities-count','sim-stage-footer','sim-exercise-title'])$(id).hidden=show;
+ if(show){
+  exercises.forEach(x=>x.hidden=true);$('sim-byte-feedback').hidden=true;
+  $('sim-retry-count').textContent=s.simRunRetries;
+  $('sim-hint-count').textContent=s.simRunHints;
+  if(focus){$('sim-trophy-title').focus({preventScroll:true});$('sim-trophy').scrollIntoView({block:'start'});}
+ }
+}
+document.addEventListener('grade9:feedback',({detail})=>{
+ if(detail.stage==='sim'&&detail.status==='error'){s.simRunRetries=Math.min(10000,s.simRunRetries+1);save();}
+});
+document.addEventListener('grade9:sim-hint',()=>{
+ s.simRunHints=Math.min(10000,s.simRunHints+1);$('sim-hint-count').textContent=s.simRunHints;save();
+});
 function summary(){
  const count=scenario().filter(Boolean).length;
+ $('rental-next').hidden=count===3;
  $('sim-activities-count').textContent='Виконано '+count+' із 3 завдань.'+(s.legacySim&&count<3?' Попередній бал збережено. Нові завдання можна пройти для тренування.':'');
 }
 const byteText=[
@@ -72,7 +91,9 @@ const byteText=[
 function showByte(i,bringIntoView=false){
  const ready=i===0?step===3:s.labDone[i-1];
  const panel=$('sim-byte-feedback');
- panel.hidden=!ready;
+ panel.hidden=!ready||showingSimTrophy;
+ const done=scenario().every(Boolean),next=i+1<exercises.length?i+1:scenario().indexOf(false);
+ $('sim-byte-next').textContent=done?'Далі: підсумок симулятора →':'Далі: '+(labels[next]||'продовжити')+' →';
  $('sim-byte-text').textContent=ready?byteText[i]:'';
  if(ready&&bringIntoView)panel.scrollIntoView({block:'nearest'});
 }
@@ -85,10 +106,9 @@ const simNavigation=A.pager($('sim-pager'),{count:exercises.length,index:Math.ma
 }});
 $('sim-byte-next').addEventListener('click',()=>{
  const i=Number($('sim').dataset.exercise);
- if(i<exercises.length-1){simNavigation.go(i+1);return;}
- const pendingExercise=scenario().indexOf(false);
- if(pendingExercise!==-1){simNavigation.go(pendingExercise);return;}
- location.hash='quiz';
+ if(scenario().every(Boolean)){simTrophy(true,true);return;}
+ const next=i+1<exercises.length?i+1:scenario().indexOf(false);
+ if(next!==-1)simNavigation.go(next);
 });
 let file='',pkg='';
 const fileButtons=[...document.querySelectorAll('[data-lab-file]')],packageButtons=[...document.querySelectorAll('[data-lab-package]')];
@@ -132,6 +152,18 @@ document.querySelectorAll('[data-lab-pc]').forEach(b=>b.onclick=()=>{
  labFeedback('lab-license-feedback',s.labDone[1]?'Готово! Обидва ПК мають редактор, жодних умов не порушено.':'Редактор установлено. Підготуй другий ПК.',true,4);
 });
 showFiles();showLicense();
+if(scenario().every(Boolean))simTrophy(true);
+$('sim-replay').addEventListener('click',()=>{
+ // Reset the training view only. Scored results and practice/test work are kept.
+ step=0;attempting=!s.sim.slice(0,3).every(Boolean);
+ s.labDone=[false,false];s.labFiles=[false,false];s.labInstall=['',''];
+ s.simRunRetries=0;s.simRunHints=0;file='';pkg='';
+ $('lab-license-terms').textContent='Обери пакет, щоб прочитати умови.';
+ $('lab-files-feedback').textContent='Спочатку обери файл.';
+ $('lab-license-feedback').textContent='Переглянь умови пакетів перед установленням.';
+ $('lab-files-feedback').dataset.kind='info';$('lab-license-feedback').dataset.kind='info';
+ simTrophy(false);rentalRender();showFiles();showLicense();simNavigation.go(0);save();score();
+});
 document.addEventListener('grade9:rental',summary);
 
 const inv=[["Windows 11","Керує пристроями й запускає програми","операційн|системн","пристро|комп’ютер|комп'ютер|компютер|запуск|ресурс"],["Google Chrome","Відкриває вебсторінки","браузер|приклад","брауз|веб|сайт|інтернет"],["Paint","Створює та редагує малюнки","графіч|приклад","зображ|малю|графіч"],["Безпека у Windows","Виявляє загрози для пристрою","служб|захист|антивірус|системн","захист|вірус|загроз|безпек|шкідлив"],["Microsoft Excel","Виконує обчислення за формулами та будує діаграми","таблич|приклад","таблиц|обчисл|діаграм|формул"],["7-Zip","Пакує та розпаковує файли","архів|служб|системн","архів|паков|стис|запак"],["Microsoft Word","Допомагає оформлювати текстові документи","текстов|приклад","текст|документ"],["VLC Media Player","Відтворює звук і відео","програвач|приклад|медіа","відео|звук|аудіо|медіа"]];

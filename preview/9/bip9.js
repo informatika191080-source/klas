@@ -25,6 +25,7 @@
  const key=()=>stage+':'+selected();
  function context(){
   if(!mission)return {title:'9 клас · ЦифроПоміч',text:'Відкрий «Інформаційні системи та програмне забезпечення»: там є теорія, тренування, тест і практична робота.'};
+  if(stage==='sim'&&get('sim-trophy')&&!get('sim-trophy').hidden)return {title:'Симулятор завершено',text:'Усі завдання виконано. Можеш перейти до тесту або пройти симулятор ще раз.'};
   return {title:names[stages.indexOf(stage)],text:stage==='sim'?rentalHints[activeSim()][0]:hints[stage][0]};
  }
  const branches='<div class="live-bip-actions live-bip-extra"><button type="button" data-bip-action="error">Поясни помилку</button></div>';
@@ -37,15 +38,17 @@
  }
  function speak(message){reply=message;root.querySelector('.live-bip-message').textContent=reply;}
  function hint(){
-  if(!mission)return context().text;
+  if(!mission||(stage==='sim'&&get('sim-trophy')&&!get('sim-trophy').hidden))return context().text;
   const i=Math.min((levels.get(key())||0)+1,2);levels.set(key(),i);
   const tip=stage==='sim'?rentalHints[activeSim()][i-1]:hints[stage][i-1];
+  if(stage==='sim')document.dispatchEvent(new Event('grade9:sim-hint'));
   return 'Підказка '+i+' із 2. '+tip;
  }
  function error(){const f=feedback.get(stage);return f?.status==='error'?f.message:'Немає нової помилки для пояснення. '+context().text;}
  function target(){
   if(!mission)return get('grade9-cta')||document.querySelector('main a');
   if(stage==='sim'){
+   if(get('sim-trophy')&&!get('sim-trophy').hidden)return get('sim-trophy-quiz');
    const panel=document.querySelector('[data-sim-exercise]:not([hidden])');
    return panel?.querySelector('[data-rental-current="true"], [data-lab-file], [data-lab-package]')||get('sim-pager')?.querySelector('button.btn:not(:disabled)')||get('rental-next');
   }

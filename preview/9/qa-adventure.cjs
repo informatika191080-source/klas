@@ -41,7 +41,7 @@ const transitions=await p.locator('.adventure-footer a[href^="#"], #theory-next'
    '#theory':'--city-theory','#sim':'--city-simulator','#quiz':'--city-test','#practice':'--city-practice','#progress':'--city-result'
  }[node.hash]).trim()
 })));
-assert.equal(transitions.length,8);
+assert.equal(transitions.length,9);
 for(const {target,icon,reference} of transitions){
  assert(reference.startsWith('url(')&&icon!=='none', 'No themed icon: '+target);
  assert.equal(icon.replaceAll('"',''),reference.replaceAll('"',''), 'Wrong themed icon: '+target);
@@ -57,6 +57,11 @@ assert(await p.getByRole('button',{name:'Наступна картка'}).isDisa
 await click('#theory-next');await wait('#sim-exercise-title','Пункт прокату');
 assert((await p.locator('#sim-pager').boundingBox()).y>(await p.locator('[data-sim-exercise="0"]').boundingBox()).y);
 
+if(width<940)await toggle.click();
+await click('[data-header-help]');
+await click('#bip-dialog [data-bip-action="hint"]');
+await click('#bip-dialog [data-bip-close]');
+if(width<940)await p.keyboard.press('Escape');
 await click('#rental-send');await wait('#rental-feedback','Спочатку зчитай');assert(!(await visible('#sim-byte-feedback')));
 await click('#rental-scan');await click('#rental-save');await click('#rental-send');
 await wait('#rental-receipt-text','R-017');await wait('#sim-activities-count','1 із 3');
@@ -77,7 +82,13 @@ assert(Math.abs(bar[0].x-bar[1].x)<2);
 assert(Math.abs(bar[0].x+bar[0].w-bar[3].x-bar[3].w)<2);
 assert(Math.abs(bar[0].x+bar[0].w/2-bar[4].x-bar[4].w/2)<2);
 await wait('#g9-part-sim','70%');
-await wait('#sim-byte-text','обидва комп’ютери');await click('#sim-byte-next');await p.locator('#quiz h2').waitFor();assert(await visible('#quiz-begin'));
+await wait('#sim-byte-text','обидва комп’ютери');
+await wait('#sim-byte-next','підсумок симулятора');
+await click('#sim-byte-next');await wait('#sim-trophy-title','Симулятор завершено!');
+assert.equal(await p.locator('#sim a[href="#quiz"]:visible').count(),1);
+assert.equal(await txt('#sim-retry-count'),'3');
+assert.equal(await txt('#sim-hint-count'),'1');
+await click('#sim-trophy-quiz');await p.locator('#quiz h2').waitFor();assert(await visible('#quiz-begin'));
 await click('#quiz-begin');
 const correct=await p.evaluate(()=>window.CyfroLesson01.quiz.map(q=>q.answer));
 for(const i of correct){await click('[data-quiz-answer="'+i+'"]');if(await visible('[data-quiz-next]'))await click('[data-quiz-next]');}
@@ -115,6 +126,11 @@ await click('[data-check="1"]');
 await click('[data-route=progress]');
 console.log(width,await txt('#result-heading'),await txt('#g9-pending'));assert(!(await txt('#result-heading')).includes('поточний'));
 await p.goto(base+'/preview/9/progress.html');await wait('#g9Completed','1 із 1');
+await p.goto(base+'/preview/9/game.html#sim');await wait('#sim-trophy-title','Симулятор завершено!');
+await click('#sim-replay');await wait('#sim-activities-count','0 із 3');
+await wait('#g9-part-sim','70%');
+assert(!(await visible('#sim-trophy')));
+await p.reload();await wait('#sim-activities-count','0 із 3');await wait('#g9-part-sim','70%');
 assert.deepEqual(pageErrors,[]);
 await p.close();
 }
