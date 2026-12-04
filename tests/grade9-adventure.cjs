@@ -29,6 +29,9 @@ else {
  assert.equal(items.length,5);assert(Math.max(...items)-Math.min(...items)<=2,'Усі пункти в одному ряду');
 }
 assert.equal(await p.locator('#theory-reference .lw-card > figure + article > #theory-pager').count(),1);
+const footer=await p.locator('#theory > .lw-foot').boundingBox();
+const advance=await p.locator('#theory-next').boundingBox();
+assert(footer&&advance&&Math.abs(footer.x+footer.width-advance.x-advance.width)<=2,'Симулятор під теорією вирівняно праворуч');
 const nav=p.locator('#city-main-menu');
 if(width<940)await toggle.click();
 assert.deepEqual(await nav.locator('.navbtn > span:last-child').allTextContents(),['Пригоди','Мій поступ','Допомога','Як грати','Інші класи']);
