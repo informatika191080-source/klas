@@ -40,8 +40,16 @@ function nextCityButton(i){const order=cityOrder(),next=order[order.indexOf(i)+1
 // Every map card uses the established illustrated cover/body layout.
 const cardTopic=route=>({'slide-studio':'Комп’ютерні презентації','safe-work':'Цифрова грамотність','program-objects':'Цифрова грамотність','information':'Цифрова грамотність','data-processes':'Дані та інформаційні процеси',networks:'Комп’ютерні мережі','internet-search':'Інтернет і пошук','media-check':'Медіаграмотність','internet-downloads':'Завантаження й авторство','internet-communication':'Спілкування й безпека','learning-resources':'Інтернет для навчання'}[topicFor(route)?.id]||'Мережі та інтернет');
 function mainCoverSrc(route){if(!ids.includes(route))return '';return '../assets/lessons/'+route+'.webp';}
-function cityFramedCover(route){return route==='city/2'?'../assets/lessons/city-lan-printer.webp':route==='city/7'?'../assets/lessons/city-shared-folder.webp':'';}
-function cityCoverArt(route){const cover=mainCoverSrc(route)||cityFramedCover(route);if(cover)return '<img class="city-mission-art" src="'+cover+'" alt="" loading="lazy" decoding="async">';const city=["shared","lan","communication","media","search","website","permissions","safety"], map={"networks":"network","objects":"objects","web-search":"internet","download-rescue":"download","communication-hub":"communication","slide-studio":"slides","media-detective":"media","learning-resources":"website"};const art=route.startsWith('city/')?city[Number(route.split('/')[1])-1]:map[route];const known=['digital-class','properties','messages','data-processes'];return art?'<img class="city-mission-art city-transparent-scene" src="../assets/scenes/'+art+'.png" alt="" decoding="async">':known.includes(route)?'<img class="city-mission-art" src="../assets/lessons/'+route+'.webp" alt="" decoding="async">':window.CyfroWorld.scene('city');}
+const citySceneFiles=['shared','lan-printer-full','communication','media','search','website','shared-folder-full','safety'];
+function cityCoverSrc(route){
+ const match=/^city\/([1-8])$/.exec(route);
+ return match?'../assets/scenes/'+citySceneFiles[Number(match[1])-1]+'.png':'';
+}
+function cityCoverArt(route){
+ const lesson=mainCoverSrc(route),city=cityCoverSrc(route);
+ if(lesson||city)return '<img class="city-mission-art'+(city?' city-transparent-scene':'')+'" src="'+(lesson||city)+'" alt="" loading="lazy" decoding="async">';
+ return window.CyfroWorld.scene('city');
+}
 const adventureActions={new:'Розпочати пригоду',active:'Продовжити пригоду',complete:'Повернутися до пригоди'};
 function adventureAction(status){return adventureActions[status]||adventureActions.new;}
 function missionCard({route,title,description,world,face,topic,next}){
@@ -49,7 +57,7 @@ function missionCard({route,title,description,world,face,topic,next}){
  const action=adventureAction(status),done=status==='complete';
  const cardId='adventure-'+route.replace('/','-'),progressId=cardId+'-progress';
  return `<article class="mission-card curriculum-card ${done?'is-complete':''} ${next?'is-next':''}" data-adventure-card="${route}" data-status="${status}" data-world="${world}" aria-labelledby="${cardId}">
-  <div class="mission-cover">${art}<span class="card-status-pill">${done?'✓ Пригоду завершено':status==='active'?'◐ Пригода триває':'✦ Нова пригода'}</span><span class="world-mission-token" aria-hidden="true">${done?'★':'✧'}</span>${(mainCoverSrc(route)||cityFramedCover(route)||art.includes("city-transparent-scene"))?"":`<span class="face">${portrait(face)}</span>`}</div>
+  <div class="mission-cover">${art}<span class="card-status-pill">${done?'✓ Пригоду завершено':status==='active'?'◐ Пригода триває':'✦ Нова пригода'}</span><span class="world-mission-token" aria-hidden="true">${done?'★':'✧'}</span>${(mainCoverSrc(route)||cityCoverSrc(route))?"":`<span class="face">${portrait(face)}</span>`}</div>
   <div class="mission-card-body">
    <span class="card-topic">${topicFor(route)?.number?safe(lessonLabel(route))+" · ":""}${safe(topic)}</span>
    <h3 class="mission-name" id="${cardId}">${safe(title)}</h3>
@@ -235,7 +243,7 @@ function reset(){window.CyfroWorkbook?.reset();window.CyfroTheory?.reset();try{w
 function catalog(){return ids.map(id=>({id,number:topicFor(id).number,title:lessonTitle(id),storageKey:keys[id]}));}
 function reportRows(){return ids.map(id=>{const x=lessonStatus(id);return [lessonTitle(id),x.finished?3:x.stage,3,x.errors,x.hints];});}
 function reportLines(){return ['','НАВЧАЛЬНІ ПРАКТИЧНІ МІСІЇ',...ids.map(id=>{const x=lessonStatus(id);return lessonTitle(id)+' — '+(x.finished?3:x.stage)+'/3 частини; повторні перевірки: '+x.errors+'; підказки: '+x.hints;})];}
-window.CyfroAcademy={curriculum,mainCoverSrc,cityFramedCover,cityGroups,cityOrder,topicFor,orderEntries,nextCityButton,cityCard,citySections,catalog,lessonStatus,totalDone,totalCount,recommend,recommendCity,adventureAction,remember,home,view,mount,init,results,syncRoute,cityContext,cityLocate,exportProgress,validateImport,importProgress,reset,reportLines,reportRows};
+window.CyfroAcademy={curriculum,mainCoverSrc,cityCoverSrc,cityGroups,cityOrder,topicFor,orderEntries,nextCityButton,cityCard,citySections,catalog,lessonStatus,totalDone,totalCount,recommend,recommendCity,adventureAction,remember,home,view,mount,init,results,syncRoute,cityContext,cityLocate,exportProgress,validateImport,importProgress,reset,reportLines,reportRows};
 
 })();
 

@@ -283,14 +283,6 @@ body[data-city-preview][data-grade="5"] #root .city-mission-banner .city-hero-to
   object-position:center;
   border-radius:12px;
 }
-body[data-city-preview][data-grade="5"] #root .city-mission-banner-picture:has(.city-extra-art-framed){
-  padding:0;
-  background:#1262b6;
-  overflow:hidden;
-}
-body[data-city-preview][data-grade="5"] #root .city-mission-banner .city-extra-art-framed{
-  border-radius:inherit;
-}
 @media(max-width:860px){
   body[data-city-preview][data-grade="5"] #root .city-mission-tabs{
     grid-template-columns:repeat(3,minmax(0,1fr))!important;
