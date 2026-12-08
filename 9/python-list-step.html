@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf5ff">
+  <title>Крок у Python · ЦифроПоміч, 9 клас</title>
+  <link rel="stylesheet" href="shell-base.bundle.css?v=fd9ac81de86829d9">
+  <link rel="stylesheet" href="../city-assets.css?v=e11d7cdde4abba33">
+  <link rel="stylesheet" href="shell-adventure.bundle.css?v=1d174925d8979ed5">
+  <link rel="stylesheet" href="python-list-step.css?v=11c8d2dab75ee963">
+  <script src="../portal-ui.js?v=24189df662fe016d" defer></script>
+  <script src="../shared/adventure.js?v=510a0a969eaac2a8" defer></script>
+  <script src="grade9-shell.js?v=ab42b2d82308d37d" defer></script>
+  <script src="python-list-step.js?v=13aece948edea9d1" defer></script>
+</head>
+<body class="play-mode" data-city-preview="true" data-grade="9">
+  <a class="skip-link" href="#main-content">Перейти до вправи</a>
+  <div id="root" class="container">
+    <header class="header student-header no-print shared-adventure-header" id="adventure-header" data-page="adventure" data-portal="../"></header>
+    <main class="guide-page panel" id="main-content" tabindex="-1">
+      <header class="lw-hero city-topic-hero student-page-hero python-step-hero">
+        <div>
+          <small>Симулятор · 9 клас · без балів</small>
+          <h1>Як змінюється список у Python</h1>
+          <p>У списку два числа: 3 і 5. Перед натисканням «Крок» спробуй передбачити, що змінить наступний рядок. Потім звір здогад зі станом списку.</p>
+        </div>
+      </header>
+      <section class="pupil-panel python-step" aria-labelledby="python-step-title">
+        <div class="python-step-head">
+          <h2 id="python-step-title">Список під лупою</h2>
+          <label for="python-value">Яке число додати?
+            <select id="python-value"><option value="7">7</option><option value="12">12</option></select>
+          </label>
+        </div>
+        <div class="python-step-grid">
+          <section class="python-step-pane" aria-labelledby="python-code-title">
+            <h3 id="python-code-title">Код Python</h3>
+            <ol id="python-code" class="python-code">
+              <li><code>numbers = [3, 5]</code><span></span></li>
+              <li><code>numbers.append(7)</code><span></span></li>
+              <li><code>numbers[0] = 4</code><span></span></li>
+              <li><code>print(len(numbers))</code><span></span></li>
+            </ol>
+          </section>
+          <section class="python-step-pane" aria-labelledby="python-state-title">
+            <h3 id="python-state-title">Стан після виконання</h3>
+            <dl class="python-values">
+              <div><dt>Список <code>numbers</code></dt><dd id="python-list">Ще не створено</dd></div>
+              <div><dt>Довжина списку</dt><dd id="python-length">Ще невідома</dd></div>
+              <div><dt>Що вивела програма</dt><dd id="python-output">Ще нічого</dd></div>
+            </dl>
+          </section>
+        </div>
+        <div class="python-step-controls">
+          <button type="button" class="btn" id="python-next">Крок</button>
+          <button type="button" class="btn secondary" id="python-run">Запустити все</button>
+          <button type="button" class="btn ghost" id="python-reset">Спочатку</button>
+          <button type="button" class="navbtn" id="python-help" aria-controls="bip-dialog" aria-expanded="false"><span class="nav-icon adventure-icon-bip" aria-hidden="true"></span>Підказка БІПа</button>
+        </div>
+        <div class="python-feedback" role="status" aria-atomic="true">
+          <strong id="python-counter">Виконано 0 із 4 рядків</strong>
+          <p id="python-explanation">Почни з першого рядка. Що має з’явитися після нього?</p>
+        </div>
+        <p class="python-step-followup">Після запуску зміни число з 7 на 12. Перевір, що зміниться: значення в списку чи його довжина?</p>
+      </section>
+      <a href="./" class="navbtn">До пригод 9 класу</a>
+      <noscript>Щоб скористатися вправою, увімкни JavaScript у браузері.</noscript>
+    </main>
+  </div>
+  <dialog id="bip-dialog" class="python-bip" aria-labelledby="python-bip-title">
+    <h2 id="python-bip-title">Підказка БІПа</h2>
+    <p id="python-hint"></p>
+    <form method="dialog"><button class="btn">Повернутися до коду</button></form>
+  </dialog>
+</body>
+</html>
