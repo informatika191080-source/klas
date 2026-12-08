@@ -16,9 +16,22 @@
 .install-apps{display:grid;gap:.4rem;justify-items:start}
 .install-apps [aria-pressed="true"]{outline:2px solid #126890}
 .install-poster{display:grid;gap:.5rem;margin:.4rem 0;padding:1rem;border-radius:.75rem;background:#d8ecff;color:#193a60;text-align:center}
-.install-feature-table{width:100%;table-layout:fixed;font-size:clamp(.77rem,2.4vw,1rem);text-align:left;border-collapse:collapse}
-.install-feature-table th:first-child{width:47%}
-.install-feature-table th,.install-feature-table td{padding:.4rem .25rem;overflow-wrap:anywhere;border-bottom:1px solid #a9c7de;color:#183d61}
 @media(max-width:630px){
  .install-board .install-column:nth-child(2){position:sticky;top:4.5rem}
 }
+
+/* Keep the algorithm in view and align each control with its own label. */
+.install-pdf-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:.1rem 0 .85rem;padding:0;gap:.35rem;list-style:none}
+.install-pdf-steps li{display:grid;grid-template-columns:1.55rem minmax(0,1fr);align-items:center;gap:.38rem;min-height:2.8rem;padding:.35rem;border:1px solid #a9c7de;border-radius:.55rem;background:#fff;color:#28465f;line-height:1.2;font-size:.88rem}
+.install-pdf-steps li span{display:grid;place-items:center;width:1.55rem;height:1.55rem;border-radius:50%;background:#edf5ff;font-variant-numeric:tabular-nums}
+.install-pdf-steps li[aria-current="step"]{border:2px solid #26638a;background:#e0f3ff}
+.install-pdf-steps li[data-complete]{background:#e8f8ed;color:#184831}
+.install-pdf-window{border:1px solid #a9c7de;border-radius:.65rem;background:#fff;padding:.65rem}
+.install-pdf-window p:last-child{margin-bottom:0}
+[data-sim-exercise="1"] .install-workspace .install-toggle{display:grid;grid-template-columns:1.25rem minmax(0,1fr);align-items:center;justify-items:start;gap:.65rem;min-height:44px;margin:.15rem 0;padding:.35rem .5rem;line-height:1.35;color:#193a60}
+[data-sim-exercise="1"] .install-workspace .install-toggle input{position:static;display:block;box-sizing:border-box;appearance:auto;opacity:1;width:1.15rem;height:1.15rem;margin:0;flex:none;accent-color:#225e91}
+[data-sim-exercise="1"] .install-workspace .install-toggle:focus-within{outline:2px solid #126890;border-radius:.4rem}
+[data-sim-exercise="1"] [data-install-tools] button{min-height:44px}
+@media(max-width:630px){.install-pdf-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+html[data-grade9-lesson="03"] #sim{scroll-margin-top:5rem}

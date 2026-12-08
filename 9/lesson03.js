@@ -20,13 +20,11 @@ words.map((word,j)=>'<rect x="44" y="'+(17+j*55)+'" width="332" height="35" rx="
 return '<template data-theory-card><h2>'+title+'</h2><figure>'+art+'</figure><div><p>'+rule+'</p><p class="note"><b>Приклад.</b> '+example+'</p></div></template>';
 }).join(''));
 const components=['Клієнт TFTP','Прості служби TCP/IP','Засіб створення документів XPS (Microsoft)'];
-const pdfFeatures=['Друк до PDF (Microsoft Print to PDF)','Засіб створення документів XPS (Microsoft)','Прості служби TCP/IP'];
-const pdfStart=[false,true,false],pdfTarget=[true,true,false];
-const freshPdf=()=>({view:'document',applied:[...pdfStart],draft:[...pdfStart],printer:'',file:false});
+const freshPdf=()=>({step:0,checked:false,enable:false,printer:'',confirm:false});
 const titles=['План інсталяції Recuva','Створи PDF засобами Windows','Деінсталяція без втрати документа'];
 const prompts=[
  'Підготуй Recuva на навчальному ПК з Windows 10 x64. У заявці: пакет від видавця, без додаткових програм; наприкінці відкрий і закрий Recuva, не запускаючи сканування. Перетягни потрібні картки з банку в план у правильному порядку. Зайві залиш у банку. Можна також обрати картку і скористатися кнопками переміщення.',
- 'Потрібно надіслати однокласникам пам’ятку у форматі PDF, але потрібного принтера немає. Перевір список у вікні «Друк», увімкни потрібний засіб Windows, не змінюючи інші компоненти, і збережи пам’ятку як PDF. Відкрий готовий файл, щоб перевірити результат. Усі дії виконуються в навчальній моделі.',
+ 'Мета: збережи «Пам’ятку класу» як PDF у навчальних «Документах» і перевір, що файл відкривається.',
  'На ПК більше не потрібен «Нарис 2.4». Збережи «Шкільна афіша.png» і не чіпай програму «Нарис Перегляд». На робочому столі є ярлик і сам документ. Спершу з’ясуй, що стається з програмою після видалення ярлика, потім видали саме програму. Наприкінці відкрий афішу, щоб перевірити, що вона лишилася.'
 ];
 const planCards={
@@ -48,22 +46,23 @@ const explain=[
  'Після видалення ярлика «Нарис 2.4» ще був у списку програм. Після штатної деінсталяції його там немає, а афіша відкривається.'
 ];
 const state=s.scenario?.install03||{};
-const cloneFlags=(v,base)=>base.map((x,i)=>typeof v?.[i]==='boolean'?v[i]:x);
 const fresh=()=>({bank:[...firstBank],plan:[],selected:'',pdf:freshPdf(),fileView:'desktop',shortcut:true,seen:false,removed:false,target:'',done:[false,false,false]});
 let data=fresh();
-if(state.version===2||state.version===3){
+if([2,3,4].includes(state.version)){
  const keys=[...(Array.isArray(state.bank)?state.bank:[]),...(Array.isArray(state.plan)?state.plan:[])];
  if(keys.length===firstBank.length&&new Set(keys).size===keys.length&&keys.every(k=>firstBank.includes(k))){
   data.bank=state.bank.slice();data.plan=state.plan.slice();
  }
  data.done=data.done.map((_,i)=>state.done?.[i]===true);
  data.selected=keys.includes(state.selected)?state.selected:'';
- if(state.version===3&&state.pdf){
+ if(state.version===4&&state.pdf){
   const p=state.pdf;
-  data.pdf.view=['document','features','print','save'].includes(p.view)?p.view:'document';
-  data.pdf.applied=cloneFlags(p.applied,pdfStart);data.pdf.draft=cloneFlags(p.draft,data.pdf.applied);
-  data.pdf.printer=['paper','xps','pdf'].includes(p.printer)?p.printer:'';
-  data.pdf.file=p.file===true;
+  data.pdf.step=Number.isInteger(p.step)&&p.step>=0&&p.step<4?p.step:0;
+  data.pdf.checked=p.checked===true;data.pdf.enable=p.enable===true;
+  data.pdf.printer=['paper','pdf'].includes(p.printer)?p.printer:'';
+  data.pdf.confirm=p.confirm===true;
+ }else if(state.version===3&&data.done[1]&&state.pdf?.file===true){
+  data.pdf={step:3,checked:true,enable:true,printer:'pdf',confirm:true};
  }
  data.fileView=['desktop','start','list','confirm','document'].includes(state.fileView)?state.fileView:'desktop';
  data.shortcut=state.shortcut!==false;data.seen=state.seen===true;data.removed=state.removed===true;
@@ -76,7 +75,7 @@ if(state.version===2||state.version===3){
 const done=()=>data.done;
 // A saved complete run has a summary even if the learner left before pressing Byte's Next.
 let current=0,trophy=done().every(Boolean);
-const record=()=>{s.scenario={install03:{version:3,...data,index:current,trophy}};save();};
+const record=()=>{s.scenario={install03:{version:4,...data,index:current,trophy}};save();};
 document.querySelectorAll('[data-sim-exercise]').forEach(x=>x.remove());
 $('sim-byte-feedback').insertAdjacentHTML('beforebegin',titles.map((t,i)=>'<section class="lw-panel" data-sim-exercise="'+i+'" hidden><p>'+prompts[i]+'</p><div class="g9-lab install-workspace"><div class="os-screen" data-install-screen tabindex="-1"></div><div class="actions" data-install-tools></div><p class="note" data-install-feedback role="status"></p></div></section>').join(''));
 const panels=[...document.querySelectorAll('[data-sim-exercise]')];
@@ -102,72 +101,75 @@ function renderPlan(root,box){
   box.innerHTML=move('Додати до плану','move:plan',data.bank.includes(data.selected))+move('До банку','move:bank',at>=0)+move('Вище','up',at>0)+move('Нижче','down',at>=0&&at<data.plan.length-1)+nav('Перевірити план','check-plan');
  }
 }
+const pdfSteps=['Перевірити друк','Увімкнути засіб','Зберегти PDF','Відкрити файл'];
+const pdfButton=(label,key)=>nav(label,key).replace('class="navbtn"','class="btn"');
+const pdfLabels=['Microsoft Print to PDF · зберігає у файл PDF','Принтер кабінету · друкує на папері'];
 function renderFeatures(root,box){
  const p=data.pdf;
- if(done()[1]){
-  if(!p.file){
-   screen(root,'Друге завдання вже зараховано',[['Нова вправа','Щоб випробувати друк до PDF, натисни «Повторити це завдання».']]);
-  }else renderPdfPreview(root);
+ if(done()[1]&&p.step!==3){
+  screen(root,'Друге завдання вже зараховано',[['Нова вправа','Щоб виконати новий алгоритм, натисни «Повторити це завдання».']]);
   return;
  }
- const v=p.view, titles={document:'Блокнот · Пам’ятка класу.txt',features:'Увімкнення або вимкнення засобів Windows',print:'Друк · Пам’ятка класу.txt',save:'Збереження результату друку'};
- screen(root,titles[v],v==='save'?[['Папка','Документи'],['Ім’я файла','Пам’ятка класу.pdf']]:[]);
- if(v==='document'){
-  const preview=E('figure','',root);preview.className='install-poster';
-  E('strong','Пам’ятка класу',preview);E('figcaption','Перед виходом збережи свою роботу й закрий програми.',preview);
-  if(p.file)E('p','У папці «Документи» є «Пам’ятка класу.pdf».',root);
+ root.replaceChildren();
+ const road=E('ol','',root);road.className='install-pdf-steps';road.setAttribute('aria-label','Алгоритм друку до PDF');
+ pdfSteps.forEach((label,i)=>{
+  const li=E('li','',road);E('span',String(i+1),li);E('strong',label,li);
+  if(i<p.step||done()[1])li.dataset.complete='true';
+  if(i===p.step&&!done()[1])li.setAttribute('aria-current','step');
+ });
+ const card=E('div','',root);card.className='install-pdf-window';
+ E('h4',done()[1]?'Результат · Пам’ятка класу.pdf':'Крок '+(p.step+1)+' із 4. '+pdfSteps[p.step],card);
+ if(done()[1]){
+  const preview=E('figure','',card);preview.className='install-poster';E('strong','Пам’ятка класу',preview);E('figcaption','Перед виходом збережи свою роботу й закрий програми.',preview);
+  E('p','Документи / Пам’ятка класу.pdf · 1 сторінка',card);return;
  }
- if(v==='features'||v==='print'){
-  const field=E('fieldset','',root);E('legend',v==='features'?'Компоненти Windows':'Вибери принтер',field);
-  const rows=v==='features'?pdfFeatures.map((name,i)=>[String(i),name]):[
-   ['paper','Принтер кабінету · папір'],
-   ...(p.applied[1]?[['xps','Microsoft XPS Document Writer · файл XPS']]:[]),
-   ...(p.applied[0]?[['pdf','Microsoft Print to PDF · файл PDF']]:[])
-  ];
-  for(const [key,labelText] of rows){
-   const label=E('label','',field);label.className='install-toggle';const input=E('input','',label);
-   if(v==='features'){input.type='checkbox';input.dataset.installFeature=key;input.checked=p.draft[Number(key)];}
-   else{input.type='radio';input.name='install-pdf-printer';input.dataset.installPrinter=key;input.checked=p.printer===key;}
-   label.append(' '+labelText);
+ if(p.step===0){
+  if(!p.checked){
+   E('p','Відкрито «Пам’ятка класу.txt». Спочатку перевір, чи можна надрукувати її у файл PDF.',card);
+   box.innerHTML=pdfButton('Перевірити список принтерів','pdf:check');return;
   }
-  if(v==='print'&&!p.applied[0])E('p','У списку немає принтера, який створює PDF.',root);
+  const list=E('ul','',card);E('li','Принтер кабінету · друк на папері',list);
+  E('p','Друку до PDF у списку немає. Щоб він з’явився, відкрий засоби Windows.',card);
+  box.innerHTML=pdfButton('Відкрити засоби Windows','pdf:features');return;
  }
- box.innerHTML={
- document:nav('Друк…','pdf:print')+nav('Засоби Windows','pdf:features')+(p.file?nav('Відкрити «Пам’ятка класу.pdf»','pdf:verify'):''),
- features:nav('ОК · застосувати','pdf:apply')+nav('Скасувати','pdf:cancel'),
- print:nav('Друкувати','pdf:send')+nav('До документа','pdf:document'),
- save:nav('Зберегти PDF','pdf:save')+nav('Скасувати','pdf:print')
- }[v];
-}
-function renderPdfPreview(root){
- screen(root,'Перегляд PDF · Пам’ятка класу.pdf',[['Розташування','Документи'],['Тип файла','PDF · 1 сторінка']]);
- const preview=E('figure','',root);preview.className='install-poster';
- E('strong','Пам’ятка класу',preview);E('figcaption','Перед виходом збережи свою роботу й закрий програми.',preview);
+ if(p.step===1){
+  E('p','Увімкни вбудований засіб друку до PDF. Галочка підготує зміну, а «Застосувати» її підтвердить.',card);
+  const label=E('label','',card);label.className='install-toggle';const input=E('input','',label);
+  input.type='checkbox';input.dataset.installFeature='pdf';input.checked=p.enable;label.append(' Microsoft Print to PDF');
+  box.innerHTML=pdfButton('Застосувати','pdf:apply');return;
+ }
+ if(p.step===2){
+  if(!p.confirm){
+   E('p','Microsoft Print to PDF тепер доступний. Для цієї пам’ятки потрібен файл, а не паперовий примірник. Обери, куди спрямувати друк.',card);
+   const choices=E('fieldset','',card);E('legend','Принтер',choices);
+   ['paper','pdf'].forEach((kind,i)=>{
+    const label=E('label','',choices);label.className='install-toggle';const input=E('input','',label);
+    input.type='radio';input.name='install-pdf-printer';input.checked=p.printer===kind;input.dataset.installPrinter=kind;
+    label.append(' '+pdfLabels[1-i]);
+   });
+   box.innerHTML=pdfButton('Друкувати','pdf:send');return;
+  }
+  E('p','Друк спрямовано у файл. Збережи його в папці «Документи» під іменем «Пам’ятка класу.pdf».',card);
+  box.innerHTML=pdfButton('Зберегти PDF','pdf:save');return;
+ }
+ E('p','Файл збережено. Відкрий його й переконайся, що на сторінці є текст пам’ятки. Лише тоді вправу буде зараховано.',card);
+ box.innerHTML=pdfButton('Відкрити «Пам’ятка класу.pdf»','pdf:verify');
 }
 function pdfAction(key){
  const p=data.pdf;
- if(key==='pdf:features'){p.view='features';p.draft=p.applied.slice();feedback();return;}
- if(key==='pdf:cancel'){p.view='document';p.draft=p.applied.slice();feedback('Зміни не застосовано.');return;}
- if(key==='pdf:apply'){
-  p.applied=p.draft.slice();p.view='document';
-  if(!p.applied[1]||p.applied[2]){feedback('Змінено зайві компоненти. Залиши XPS увімкненим, а прості служби TCP/IP вимкненими, як було спочатку.','error');return;}
-  feedback(p.applied[0]?'Засіб друку до PDF увімкнено. Знову відкрий «Друк».':'Друк до PDF досі вимкнений. Зміни застосовано, але PDF ще не створити.');return;
+ if(p.step===0&&key==='pdf:check'&&!p.checked){p.checked=true;feedback();return;}
+ if(p.step===0&&key==='pdf:features'&&p.checked){p.step=1;feedback();return;}
+ if(p.step===1&&key==='pdf:apply'){
+  if(!p.enable){feedback('Постав галочку біля Microsoft Print to PDF і натисни «Застосувати» ще раз.','error');return;}
+  p.step=2;feedback();return;
  }
- if(key==='pdf:print'){
-  p.view='print';if(p.printer==='pdf'&&!p.applied[0]||p.printer==='xps'&&!p.applied[1])p.printer='';feedback();return;
+ if(p.step===2&&key==='pdf:send'&&!p.confirm){
+  if(!p.printer){feedback('Вибери принтер, перш ніж натиснути «Друкувати».');return;}
+  if(p.printer!=='pdf'){feedback('Паперовий принтер не створить файл. Обери варіант, який зберігає в PDF.','error');return;}
+  p.confirm=true;feedback();return;
  }
- if(key==='pdf:document'){p.view='document';feedback();return;}
- if(key==='pdf:send'){
-  if(!p.printer){feedback('Спочатку обери принтер.');return;}
-  if(p.printer!=='pdf'){feedback(p.printer==='paper'?'Цей принтер друкує на папері. Файла PDF не створено.':'Цей засіб створює XPS, а потрібен PDF.','error');return;}
-  if(!same(p.applied,pdfTarget)){feedback('Поверни інші компоненти до початкового стану, перш ніж зберігати PDF.','error');return;}
-  p.view='save';feedback();return;
- }
- if(key==='pdf:save'){p.file=true;p.view='document';feedback('PDF збережено в «Документах». Відкрий його, щоб перевірити вміст.');return;}
- if(key==='pdf:verify'&&p.file){
-  if(!same(p.applied,pdfTarget)){feedback('Перед перевіркою залиш увімкненим друк до PDF і поверни решту компонентів до початкового стану.','error');return;}
-  feedback('','success');
- }
+ if(p.step===2&&key==='pdf:save'&&p.confirm){p.step=3;feedback();return;}
+ if(p.step===3&&key==='pdf:verify'){feedback('','success');}
 }
 const apps=[['view','Нарис Перегляд'],['archive','Архіватор «Пакунок»'],['nar','Нарис 2.4']];
 function renderRemove(root,box){
@@ -196,6 +198,8 @@ function paint(msg='',focus=false){
  $('sim-trophy').hidden=!trophy;
  $('install-replay-actions').hidden=trophy||!(done().some(Boolean)||s.sim.some(Boolean)||s.simBest!==null);
  $('install-task-replay').hidden=trophy||!done()[current];
+ $('install-replay').hidden=!trophy&&current===1&&!done()[current];
+ if(current===1&&!done()[current])$('install-replay-actions').hidden=true;
  for(const id of ['sim-pager','sim-activities-count','sim-stage-footer','sim-exercise-title'])$(id).hidden=trophy;
  $('sim-exercise-title').textContent='Завдання '+(current+1)+' із 3 · '+titles[current];
  $('sim-activities-count').textContent='У цьому проходженні виконано '+done().filter(Boolean).length+' із 3 завдань.';
@@ -276,7 +280,7 @@ board.addEventListener('pointerup',e=>{
 board.addEventListener('pointercancel',()=>{touchDrag=null;delete board.dataset.dragTarget;});
 panels[1].onchange=e=>{
  const {installFeature:i,installPrinter:k}=e.target.dataset;
- if(i!==undefined){data.pdf.draft[Number(i)]=e.target.checked;record();}
+ if(i==='pdf'){data.pdf.enable=e.target.checked;record();}
  if(k&&e.target.checked){data.pdf.printer=k;record();}
 };
 panels.forEach((p,i)=>p.onclick=e=>{
@@ -322,9 +326,13 @@ window.CyfroInstallHelp=()=>{
  if(done()[current])return ['Завдання виконано. Перейди далі.','Натисни жовту кнопку Байта.',next];
  if(current===0)return ['Спочатку перевір, чи картка взагалі потрібна за заявкою.','Відділи підготовку пакета, налаштування майстра і перевірку запуску. Які дії залежать від попередніх?',target];
  if(current===1){
-  if(data.pdf.file)return ['Створений PDF лежить у «Документах».','Відкрий його, щоб переконатися, що вміст пам’ятки збережено.',target];
-  if(data.pdf.applied[0])return ['У діалозі друку можна обрати не лише папір, а й файл.','Знайди принтер із потрібним форматом. XPS і PDF — різні формати.',target];
-  return ['Відкрий «Друк» і подивись, який формат пропонують наявні принтери.','Якщо потрібного немає, переглянь вбудовані засоби Windows. Змінюй лише той, що стосується PDF.',target];
+  const hints=[
+   ['Спочатку перевір наявні принтери.','Якщо в списку лише паперовий принтер, переходь до засобів Windows.'],
+   ['Тут потрібно ввімкнути друк до PDF.','Постав галочку біля Microsoft Print to PDF та застосуй зміну.'],
+   ['Потрібен файл, а не аркуш.','Вибери Microsoft Print to PDF і збережи результат у папку «Документи».'],
+   ['У навчальних «Документах» уже є PDF.','Відкрий його, щоб перевірити вміст пам’ятки.']
+  ];
+  return [...hints[data.pdf.step],target];
  }
  return ['Ярлик, установлена програма та документ — три різні об’єкти.','Звір назву в списку програм, а після видалення перевір сам документ на робочому столі.',target];
 };
