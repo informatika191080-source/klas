@@ -114,16 +114,42 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   await p.reload();await check('#sim-trophy-title','Симулятор завершено');await click('#sim-trophy-quiz');await click('#quiz-begin');
   for(const i of await p.evaluate(()=>window.CyfroLesson03.quiz.map(x=>x.answer))){await click('[data-quiz-answer="'+i+'"]');await click('[data-quiz-next]');}
   await check('#quiz h3','12 із 12');await click('#quiz a[href="#practice"]');
-  const job=i=>el('[data-practice-card="'+i+'"]');const fill=async(i,d)=>{for(const [k,v] of Object.entries(d))await job(i).locator('[data-field='+k+']').fill(v);};
-  await click('[data-practice-go="1"]');await fill(1,{name:'Recuva'});await p.reload();assert(await job(1).isVisible());
-  assert.equal(await job(1).locator('[data-field=name]').inputValue(),'Recuva');
-  await job(1).locator('[data-read=wizard]').click();await check('[data-practice-card="1"] [data-read-screen]','Офіційна сторінка');
-  await fill(1,{source:'Офіційна сторінка видавця',purpose:'Відновлення файлів',proof:'Є запис у списку програм',difference:'Пакет містить файли для встановлення робочої програми.'});
-  await job(1).locator('[data-check]').click();await check('[data-practice-card="1"] [data-job-score]','100%');
-  const dl=p.waitForEvent('download');await job(1).locator('[data-download]').click();assert.equal((await dl).suggestedFilename(),'cyfropomich-03-practice-2.txt');
-  await click('[data-practice-go="0"]');await job(0).locator('[data-read=programs]').click();await check('[data-practice-card="0"] [data-read-screen]','36 МБ');
-  await fill(0,{count:'3',size:'72',enabled:'Клієнт TFTP, прості служби TCP/IP',disabled:'Засіб XPS',restore:'Повернувся початковий стан трьох засобів.'});await job(0).locator('[data-check]').click();
-  await check('[data-practice-card="0"] [data-job-score]','100%');await click('#practice a[href="#progress"]');await check('#result-heading','11 із 12');await check('#adventure-result','Разом: 88%');
+  const work=(k)=>click('[data-work-action="'+k+'"]:visible');
+  const set=(k,value)=>el('[data-work-change="'+k+'"]:visible').setChecked(value);
+  const message=t=>check('[data-practice-message]:visible',t);
+  assert.equal(await el('#practice textarea').count(),0);
+  await click('[data-practice-go="1"]');await work('inspect');
+  await click('[data-bip-open]');await click('#bip-dialog [data-bip-action=hint]');await check('#bip-dialog','файл-пакет');
+  await click('#bip-dialog [data-bip-action=locate]');
+  assert(await el('[data-work-action="tab:files"]:visible').evaluate(e=>e===document.activeElement));
+  const titleContrast=await el('[data-practice-card]:visible .practice03-window-title').evaluate(e=>getComputedStyle(e).color);
+  assert.equal(titleContrast,'rgb(255, 255, 255)');
+  await work('tab:start');await work('launch');
+  await work('tab:files');await set('file:note',true);await work('confirm');await work('remove');await message('До Кошика потрапила пам’ятка');
+  await work('tab:bin');await work('restore:note');await work('tab:files');
+  await set('file:pack',true);await work('confirm');await work('cancel');
+  assert(await el('[data-work-change="file:pack"]:visible').isChecked());await work('confirm');
+  await p.reload();await check('[data-practice-card="1"]:visible','Перемістити в Кошик «recuva-setup-x64.exe»?');
+  await work('remove');await work('tab:start');await work('close');
+  await work('submit');await message('Запусти Recuva');await check('[data-job-score]:visible','0/3');
+  await work('launch');await work('close');await work('submit');await check('[data-job-score]:visible','100%');
+  await check('[data-practice-report]:visible','Recuva відкрилася');
+  const dl=p.waitForEvent('download');await work('download');assert.equal((await dl).suggestedFilename(),'cyfropomich-03-practice-2.txt');
+  await click('[data-practice-go="0"]');await work('registry');await message('Відсортуй за розміром');
+  await work('sort');
+  const first=await el('[data-practice-card="0"] [data-work-change^="row:"]').first().getAttribute('data-work-change');
+  assert.equal(first,'row:draw');
+  for(const id of ['wav','draw','zip'])await set('row:'+id,true);
+  await work('registry');await message('72 МБ');await work('tab:features');await work('snapshot');
+  await set('feat:0',true);await p.reload();assert(await el('[data-work-change="feat:0"]:visible').isChecked());
+  await work('apply');await message('не збігається із заявкою');
+  await set('feat:1',true);await set('feat:2',false);await work('apply');
+  await work('submit');await message('Віднови всі позначки');await check('[data-job-score]:visible','0/3');
+  await set('feat:0',false);await set('feat:1',false);await set('feat:2',true);await work('apply');
+  await work('submit');await check('[data-job-score]:visible','100%');await check('[data-practice-report]:visible','усі початкові стани відновлено');
+  await fit();await p.reload();await check('[data-practice-report]:visible','усі початкові стани відновлено');
+  await work('reset');await check('[data-job-score]:visible','100%');await check('[data-practice-message]:visible','бал не скинуто');
+  await click('#practice a[href="#progress"]');await check('#result-heading','11 із 12');await check('#adventure-result','Разом: 88%');
   assert.deepEqual(await p.evaluate(()=>['01','02'].map(id=>localStorage.getItem(window['CyfroLesson'+id].key))),old);
   await p.goto(base+'/9/game.html?lesson=03#sim');await click('#sim-replay');assert(!(await el('#sim-trophy').isVisible()));await check('#grade9-live-score','11');
   await check('#sim-exercise-title','Завдання 1 із 3');assert.deepEqual(await plan(),[]);
@@ -142,6 +168,15 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   await p.reload();await check('[data-install-screen]:visible','План зараховано раніше');
   await click('#install-task-replay');await check('[data-install-screen]:visible','План перед роботою');
   assert.deepEqual(await p.evaluate(()=>{const v=JSON.parse(localStorage.getItem(window.CyfroLesson03.key));return [v.sim,v.simBest,v.quiz,v.jobs];}),legacy);
+  // Preserve and expose a learner's previous text draft and score after the upgrade.
+  await p.goto(base+'/9/game.html?lesson=03#practice');
+  await p.evaluate(()=>{
+   const k=window.CyfroLesson03.key,v=JSON.parse(localStorage.getItem(k));
+   v.practicePage=0;v.jobs[0]={draft:{count:'Мій старий запис'},best:70,attempts:2,hint:false,feedback:[]};localStorage.setItem(k,JSON.stringify(v));
+  });
+  await p.reload();
+  await click('[data-practice-card="0"] summary:text-is("Мої записи з попередньої версії")');
+  await check('[data-practice-card="0"]','Мій старий запис');await check('[data-job-score]:visible','70%');
   assert.deepEqual(errors,[]);await p.close();console.log(width,'lesson 03 passed, isolated from 01 and 02');
  }}finally{await b.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

@@ -16,6 +16,7 @@
  };
  const hints=modern?(lesson==='03'?window.CyfroLesson03:window.CyfroLesson02).hints:baseHints;
  const simHelp=()=>modern?(lesson==='03'?window.CyfroInstallHelp():window.CyfroOSHelp()):rentalHints[activeSim()];
+ const practiceHelp=()=>lesson==='03'?window.CyfroPractice03Help?.():null;
  const stageNow=()=>stages.includes(location.hash.slice(1))?location.hash.slice(1):'theory';
  let open=false,stage=stageNow(),reply='',origin,lit,wait;
  const feedback=new Map(),levels=new Map(),fails=new Map();
@@ -25,12 +26,12 @@
   ['Відкрий умови пакета й перевір, на скільки ПК він дозволяє встановити редактор.','Пакет А має дозвіл на один ПК. Пакет Б дозволяє встановлення на обидва.']
  );
  const activeSim=()=>{const e=Number(get('sim')?.dataset.exercise||0);if(modern)return e;if(e>0)return e+3;const el=document.querySelector('[data-rental-card][aria-current="step"]');return el?Number(el.dataset.rentalCard):3;};
- const selected=()=>stage==='sim'?activeSim():0;
+ const selected=()=>stage==='sim'?activeSim():stage==='practice'&&lesson==='03'?Number(document.querySelector('[data-practice-card]:not([hidden])')?.dataset.practiceCard||0):0;
  const key=()=>stage+':'+selected();
  function context(){
   if(!mission)return {title:'9 клас · ЦифроПоміч',text:'На сторінці «Пригоди» обери урок. У кожному є теорія, симулятор, тест, практика й результат.'};
   if(stage==='sim'&&get('sim-trophy')&&!get('sim-trophy').hidden)return {title:'Симулятор завершено',text:'Усі завдання виконано. Можеш перейти до тесту або пройти симулятор ще раз.'};
-  return {title:names[stages.indexOf(stage)],text:stage==='sim'?simHelp()[0]:hints[stage][0]};
+  return {title:names[stages.indexOf(stage)],text:stage==='sim'?simHelp()[0]:stage==='practice'?(practiceHelp()?.[0]||hints[stage][0]):hints[stage][0]};
  }
  const branches='<div class="live-bip-actions live-bip-extra"><button type="button" data-bip-action="error">Поясни помилку</button></div>';
  function show(isOpen,focus=false){
@@ -44,7 +45,7 @@
  function hint(){
   if(!mission||(stage==='sim'&&get('sim-trophy')&&!get('sim-trophy').hidden))return context().text;
   const i=Math.min((levels.get(key())||0)+1,2);levels.set(key(),i);
-  const tip=stage==='sim'?simHelp()[i-1]:hints[stage][i-1];
+  const tip=stage==='sim'?simHelp()[i-1]:stage==='practice'?(practiceHelp()?.[i-1]||hints[stage][i-1]):hints[stage][i-1];
   if(stage==='sim')document.dispatchEvent(new Event('grade9:sim-hint'));
   return 'Підказка '+i+' із 2. '+tip;
  }
@@ -59,6 +60,7 @@
   }
   if(stage==='quiz')return get('quiz-begin')||document.querySelector('#quiz [data-quiz-next],#quiz [data-quiz-answer]:not(:disabled),#quiz summary');
   if(stage==='practice'){
+   if(practiceHelp()?.[2])return practiceHelp()[2];
    const active=document.querySelector('[data-practice-card]:not([hidden])');
    const i=Number(active?.dataset.practiceCard||0);
    const fields=[...document.querySelectorAll('[data-practice-card="'+i+'"] [data-field]:not(:disabled)')];
@@ -92,7 +94,7 @@
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){e.stopImmediatePropagation();close();}},true);
  const offer=()=>get('bip-offer');
  function offerHelp(text){if(!offer()||open)return;get('bip-offer-text').textContent=text;offer().hidden=false;}
- function idle(){clearTimeout(wait);if(stage==='sim'||stage==='practice')wait=setTimeout(()=>offerHelp('Не знаєш, із чого почати? БІП покаже наступний крок і потрібне поле.'),50000);}
+ function idle(){clearTimeout(wait);if(stage==='sim'||stage==='practice')wait=setTimeout(()=>offerHelp('Не знаєш, із чого почати? БІП покаже наступний крок.'),50000);}
  get('bip-offer-open')?.addEventListener('click',e=>{origin=e.currentTarget;reply='';show(true,true);});
  document.addEventListener('grade9:stage',e=>{
   stage=e.detail;if(offer())offer().hidden=true;idle();

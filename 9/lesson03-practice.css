@@ -1,0 +1,29 @@
+[data-grade9-lesson="03"] .practice03-task{min-width:0}
+.practice03-task .practice03-brief{background:#eef7ff;color:#173c5b;border-left:4px solid #4c8ab9;border-radius:.42rem;padding:.55rem .75rem}
+.practice03-task .practice03-checklist{list-style:none;margin:.65rem 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+.practice03-checklist li{border:1px solid #a2c1d9;border-radius:.58rem;padding:.4rem .55rem;background:#f3f8fd;color:#294960;font-size:.91rem;line-height:1.35}
+.practice03-checklist li span{display:block;font-weight:700;font-size:.8rem}
+.practice03-checklist [data-done=true]{border-color:#82af96;color:#194a32;background:#ebf9ef}
+.practice03-tools,.practice03-actions{margin:.6rem 0;display:flex;gap:.48rem;flex-wrap:wrap}
+.practice03-task button{min-height:44px;white-space:normal;max-width:100%;text-align:start}
+.practice03-tools [aria-pressed=true]{background:#dcf0ff;color:#17456b;outline:2px solid #38769e;outline-offset:-2px}
+.practice03-window{min-width:0;border:1px solid #8bb0ce;border-radius:.73rem;background:#fff;color:#193a60;overflow:hidden}
+#root .grade9-stage .practice03-window .practice03-window-title{margin:0;padding:.55rem .7rem;background:#234d76;color:white;line-height:1.35}
+.practice03-inner{padding:.65rem .75rem;min-width:0}
+.practice03-inner p{margin:.45rem 0}
+.practice03-inner .practice03-set{min-width:0;border:1px solid #adc9dc;border-radius:.55rem;margin:.5rem 0;padding:.35rem .5rem}
+.practice03-task .practice03-row{display:grid;grid-template-columns:1.2rem minmax(0,1fr);align-items:center;justify-items:start;gap:.55rem;min-height:44px;padding:.35rem .4rem;margin:.12rem 0;color:#193a60;overflow-wrap:anywhere;line-height:1.3}
+.practice03-task .practice03-row input{position:static;display:block;appearance:auto;opacity:1;width:1.15rem;height:1.15rem;margin:0;accent-color:#225e91}
+.practice03-task .practice03-row:focus-within{outline:2px solid #126890;border-radius:.4rem}
+.practice03-state,.practice03-list li{padding:.3rem .4rem;border-bottom:1px solid #d7e6ef}
+.practice03-list{padding-left:.8rem;list-style:none}
+.practice03-proof,.practice03-report{color:#1d4c34;background:#ecf8f0;border:1px solid #9cc4a9;border-radius:.54rem;padding:.45rem .65rem;overflow-wrap:anywhere}
+.practice03-report h4{margin:.3rem 0}
+.practice03-criteria{margin:.7rem 0}
+.practice03-bin{margin-bottom:.4rem}
+@media(max-width:640px){
+ .practice03-task .practice03-checklist{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .practice03-task .practice03-checklist li{font-size:.83rem;padding:.35rem}
+ .practice03-window .practice03-inner{padding:.45rem}
+ .practice03-task .practice03-row{padding:.3rem .2rem}
+}
