@@ -27,7 +27,7 @@ const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/kl
   }
   const practice=p.locator('[data-practice-go="1"]');await practice.click();await p.reload();
   await p.locator('[data-practice-card="1"]:visible').waitFor();
-  const bip=p.locator('[data-bip-open]');await bip.click();await p.locator('#bip-dialog [data-bip-action=locate]').click();
+  const bip=p.locator(':is([data-bip-open],[data-header-help]):visible').first();await bip.click();await p.locator('#bip-dialog [data-bip-action=locate]').click();
   assert(await p.evaluate(()=>Boolean(document.activeElement.closest('#practice'))));
   assert.deepEqual(faults,[]);
   console.log(width,'four Grade 9 pages; all asset hashes, direct lesson routes, practice F5 and BIP verified');await p.close();

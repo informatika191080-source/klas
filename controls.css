@@ -194,3 +194,9 @@ body[data-city-preview] #root :is(.guide-controls,.lw-foot) :is(.btn,.navbtn){
   line-height:1.35;
 }
 body[data-city-preview] #root #guide-example-title[tabindex="-1"]:focus {outline:none}
+
+/* An active lesson section still uses its light theme; make the foreground explicit. */
+body[data-city-preview] #root .lw-tabs button[aria-current="page"]{
+  background:linear-gradient(145deg,#fff,var(--light,#d4eaff));
+  color:#102656;
+}

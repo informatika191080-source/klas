@@ -61,7 +61,7 @@ await click('#theory-next');await wait('#sim-exercise-title','Пункт про�
 assert((await p.locator('#sim-pager').boundingBox()).y>(await p.locator('[data-sim-exercise="0"]').boundingBox()).y);
 
 if(width<940)await toggle.click();
-await click('[data-header-help]');
+await click('[data-header-help]:visible >> nth=0');
 await click('#bip-dialog [data-bip-action="hint"]');
 await click('#bip-dialog [data-bip-close]');
 if(width<940)await p.keyboard.press('Escape');
@@ -137,7 +137,7 @@ await p.getByRole('button',{name:'Попередня практична робо
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
 await click('[data-route=progress]');
 console.log(width,await txt('#result-heading'),await txt('#g9-pending'));assert(!(await txt('#result-heading')).includes('поточний'));
-await p.goto(base+'/9/progress.html');await wait('#g9Completed','1 із 3');
+await p.goto(base+'/9/progress.html');await wait('#g9Completed','1 із 4');
 await p.goto(base+'/9/game.html#sim');await wait('#sim-trophy-title','Симулятор завершено!');
 await click('#sim-replay');await wait('#sim-activities-count','0 із 3');
 await wait('#g9-part-sim','50%');

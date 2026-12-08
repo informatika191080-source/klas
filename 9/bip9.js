@@ -6,7 +6,7 @@
  const stages=['theory','sim','quiz','practice','progress'];
  const names=['Теорія','Симулятор','Тест','Практика','Результат'];
  const lesson=document.documentElement.dataset.grade9Lesson;
- const modern=lesson==='02'||lesson==='03';
+ const modern=['02','03','04'].includes(lesson);
  const baseHints={
   theory:['Порівняй складові на прикладі бібліотеки: чи це людина, фізичний пристрій, програма або запис?','У прикладі зі штрихкодом знайди, де дані отримали, записали, опрацювали й передали.'],
   sim:["Зчитай бірку велосипеда на стійці. Код з’явиться в рядку «Результат сканування».","Шукай кнопку «Зчитати бірку» під малюнком велосипеда. Журнал ще не має змінитися."],
@@ -14,10 +14,10 @@
   practice:['У першій роботі обери установу. Потім запиши, які дані вона зберігає, хто ними користується та навіщо.','Щоб скласти схему, введи хто й які дані передає в обох напрямках. У другій роботі відкрий список програм і джерела ліцензій.'],
   progress:['Перевір три розділи, які дають бал. Якщо якогось ще немає, повернись до нього.', 'Чернетка власної схеми не змінює автоматичний бал.']
  };
- const hints=modern?(lesson==='03'?window.CyfroLesson03:window.CyfroLesson02).hints:baseHints;
- const simHelp=()=>modern?(lesson==='03'?window.CyfroInstallHelp():window.CyfroOSHelp()):(window.CyfroSim01Help?.()||rentalHints[activeSim()]);
- const hasPracticeHelp=()=>Boolean(lesson==='03'?window.CyfroPractice03Help:lesson==='02'?window.CyfroPractice02Help:window.CyfroPractice01Help);
- const practiceHelp=()=>lesson==='03'?window.CyfroPractice03Help?.():lesson==='02'?window.CyfroPractice02Help?.():window.CyfroPractice01Help?.();
+ const hints=lesson==='04'?window.CyfroLesson04.hints:modern?(lesson==='03'?window.CyfroLesson03:window.CyfroLesson02).hints:baseHints;
+ const simHelp=()=>lesson==='04'?window.CyfroAccessHelp():modern?(lesson==='03'?window.CyfroInstallHelp():window.CyfroOSHelp()):(window.CyfroSim01Help?.()||rentalHints[activeSim()]);
+ const hasPracticeHelp=()=>Boolean(lesson==='04'?window.CyfroPractice04Help:lesson==='03'?window.CyfroPractice03Help:lesson==='02'?window.CyfroPractice02Help:window.CyfroPractice01Help);
+ const practiceHelp=()=>lesson==='04'?window.CyfroPractice04Help?.():lesson==='03'?window.CyfroPractice03Help?.():lesson==='02'?window.CyfroPractice02Help?.():window.CyfroPractice01Help?.();
  const stageNow=()=>stages.includes(location.hash.slice(1))?location.hash.slice(1):'theory';
  let open=false,stage=stageNow(),reply='',origin,lit,wait;
  const feedback=new Map(),levels=new Map(),fails=new Map();
@@ -39,7 +39,7 @@
   open=isOpen;
   root.innerHTML=view.bipMarkup({context:context(),open,reply,branches:mission?branches:'',locate:true,mode:mission?'mission':'navigation'});
   root.querySelector('[data-bip-open]').setAttribute('aria-label','БІП: допомога');
-  document.querySelector('[data-header-help]')?.setAttribute('aria-expanded',String(open));
+  document.querySelectorAll('[data-header-help]').forEach(b=>b.setAttribute('aria-expanded',String(open)));
   if(focus&&open)root.querySelector('[data-bip-close]')?.focus({preventScroll:true});
  }
  function speak(message){reply=message;root.querySelector('.live-bip-message').textContent=reply;}
@@ -91,7 +91,7 @@
   else if(action==='consequences')speak(hint());
   else if(action==='context')speak(context().text);
  });
- document.querySelector('[data-header-help]')?.addEventListener('click',e=>{if(open)close();else{origin=e.currentTarget;reply='';show(true,true);}});
+ document.querySelectorAll('[data-header-help]').forEach(b=>b.addEventListener('click',e=>{if(open)close();else{origin=e.currentTarget;reply='';show(true,true);}}));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){e.stopImmediatePropagation();close();}},true);
  const offer=()=>get('bip-offer');
  function offerHelp(text){if(!offer()||open)return;get('bip-offer-text').textContent=text;offer().hidden=false;}

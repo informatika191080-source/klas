@@ -14,7 +14,11 @@
   {id:'03',number:3,url:'game.html?lesson=03',world:'install',title:window.CyfroLesson03.title,
    cover:'install-cover.svg',alt:'Пакет встановлення та список програм на екрані',
    description:'Установи навчальну копію Recuva, досліди засоби Windows і розрізни видалення ярлика та програми.',
-   config:window.CyfroLesson03,skills:s=>[s.sim[1],s.jobs.some(j=>j.best!==null),s.sim[0]||s.sim[2],s.sim[2]]}
+   config:window.CyfroLesson03,skills:s=>[s.sim[1],s.jobs.some(j=>j.best!==null),s.sim[0]||s.sim[2],s.sim[2]]},
+  {id:'04',number:4,url:'game.html?lesson=04',world:'accessibility',title:window.CyfroLesson04.title,
+   cover:'access-cover.svg',alt:'Програвач із субтитрами, лупа та клавіатура',
+   description:'Налаштуй читабельний інтерфейс, перевір клавіатурну навігацію і зроби доступними два шкільні оголошення.',
+   config:window.CyfroLesson04,skills:s=>[s.sim[1],s.jobs.some(j=>j.best!==null),s.sim[0]||s.sim[2],false]}
  ];
  window.CyfroGrade9Lessons=lessons;
 })();

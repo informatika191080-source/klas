@@ -115,7 +115,12 @@ body[data-city-preview][data-grade="5"] #root .mission-switcher > summary{
 }
 body[data-city-preview][data-grade="5"] #root .mission-switcher > summary::-webkit-details-marker{display:none}
 body[data-city-preview][data-grade="5"] #root .mission-switcher > summary::after{
-  content:"▾";
+  content:"";
+  display:block;
+  inline-size:1rem;
+  block-size:1rem;
+  background:currentColor;
+  mask:var(--portal-icon-chevron) center/contain no-repeat;
   margin-inline-start:auto;
 }
 body[data-city-preview][data-grade="5"] #root .mission-switcher[open] > summary::after{transform:rotate(180deg)}
@@ -357,4 +362,10 @@ body[data-city-preview][data-grade="5"] #root article.mission-card .adventure-ca
 body[data-city-preview][data-grade="5"] #root article.mission-card .adventure-card-button:focus-visible{
   outline:3px solid #0c5da7;
   outline-offset:3px;
+}
+
+@media(min-width:940px) and (max-width:1539px){
+  /* The same help button already exists in the class header. */
+  body[data-city-preview][data-grade="5"] #live-bip-root .live-bip-launch{display:none!important}
+  body[data-city-preview][data-grade="5"] #live-bip-root .live-bip-panel{bottom:0;max-height:calc(100dvh - 105px)}
 }

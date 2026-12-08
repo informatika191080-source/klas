@@ -34,7 +34,7 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   assert.equal(await p.getByRole('button',{name:'Пройти ще раз',exact:true}).count(),0);
   await drag('get','plan');assert.deepEqual(await plan(),['get']);
   await p.reload();assert.deepEqual(await plan(),['get']);
-  await click('[data-bip-open]');await click('#bip-dialog [data-bip-action=hint]');await check('#bip-dialog','Підказка 1 із 2');await click('#bip-dialog [data-bip-action=locate]');
+  await click(':is([data-bip-open],[data-header-help]):visible >> nth=0');await click('#bip-dialog [data-bip-action=hint]');await check('#bip-dialog','Підказка 1 із 2');await click('#bip-dialog [data-bip-action=locate]');
   assert(await el('[data-install-screen]:visible').evaluate(e=>e===document.activeElement));
   for(const id of ['source','start','options','install','run']){await action('pick:'+id);await action('move:plan');}
   await action('check-plan');await check('[data-install-feedback]:visible','порядок не працює');
@@ -119,7 +119,7 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   const message=t=>check('[data-practice-message]:visible',t);
   assert.equal(await el('#practice textarea').count(),0);
   await click('[data-practice-go="1"]');await work('inspect');
-  await click('[data-bip-open]');await click('#bip-dialog [data-bip-action=hint]');await check('#bip-dialog','файл-пакет');
+  await click(':is([data-bip-open],[data-header-help]):visible >> nth=0');await click('#bip-dialog [data-bip-action=hint]');await check('#bip-dialog','файл-пакет');
   await click('#bip-dialog [data-bip-action=locate]');
   assert(await el('[data-work-action="tab:files"]:visible').evaluate(e=>e===document.activeElement));
   const titleContrast=await el('[data-practice-card]:visible .practice03-window-title').evaluate(e=>getComputedStyle(e).color);
@@ -157,7 +157,7 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   await el('#install-replay:visible').waitFor();assert.deepEqual(await plan(),['source']);
   await action('pick:get');await action('move:plan');await click('#install-replay');
   assert.deepEqual(await plan(),[]);await check('#grade9-live-score','11');
-  await p.goto(base+'/9/progress.html');await check('#g9Completed','1 із 3');assert.equal(await el('#g9LessonResults .pupil-lesson').count(),3);await fit();
+  await p.goto(base+'/9/progress.html');await check('#g9Completed','1 із 4');assert.equal(await el('#g9LessonResults .pupil-lesson').count(),4);await fit();
   // A past plan-only completion is retained without pretending the installation was run.
   await p.goto(base+'/9/game.html?lesson=03#sim');
   const legacy=await p.evaluate(()=>{

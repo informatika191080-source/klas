@@ -205,3 +205,34 @@ html[data-grade9-lesson="03"] #sim{scroll-margin-top:5rem}
  .practice03-window .practice03-inner{padding:.45rem}
  .practice03-task .practice03-row{padding:.3rem .2rem}
 }
+
+/* 9/lesson04.css */
+[data-mission="accessibility"] .access-work{min-width:0}
+[data-mission="accessibility"] .access-work .note{margin:0 0 1rem}
+[data-mission="accessibility"] .access-window{display:grid;gap:.85rem;min-width:0;border:1px solid #99b5cf;border-radius:1rem;background:#f3f9ff;color:#102e4d;padding:clamp(.7rem,2vw,1.2rem);overflow-wrap:anywhere}
+[data-mission="accessibility"] .access-title{display:block;font-size:1rem;border-bottom:1px solid #9fb8ce;padding-bottom:.65rem;color:#183a62}
+[data-mission="accessibility"] .access-fields,[data-mission="accessibility"] .access-tools,[data-mission="accessibility"] .access-keyboard{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem}
+[data-mission="accessibility"] .access-tools>*{margin:0;white-space:normal;text-align:center;min-height:44px}
+[data-mission="accessibility"] .access-tools{margin-block:.75rem}
+[data-mission="accessibility"] .access-work label{font-weight:700;max-width:100%}
+[data-mission="accessibility"] .access-work select,[data-mission="accessibility"] .access-work textarea{display:block;margin-top:.25rem;max-width:100%;min-width:0;border:1px solid #7792ac;border-radius:.5rem;padding:.52rem;background:white;color:#122a43;font:inherit}
+[data-mission="accessibility"] .access-work textarea{width:100%;resize:vertical;box-sizing:border-box}
+[data-mission="accessibility"] .access-work select{min-height:44px}
+[data-mission="accessibility"] .access-toggle{display:inline-flex;align-items:center;gap:.5rem;min-height:44px}
+[data-mission="accessibility"] .access-toggle input{width:1.2rem;height:1.2rem;accent-color:#245ca6}
+[data-mission="accessibility"] .access-sheet{padding:.75rem;background:white;border:1px solid #a3b9cc;border-radius:.65rem}
+[data-mission="accessibility"] .access-sheet[data-zoom="150"]{font-size:1.5rem}
+[data-mission="accessibility"] .access-sheet[data-zoom="200"]{font-size:2rem}
+[data-mission="accessibility"] .access-sheet :is(button,h4,p){font-size:inherit;white-space:normal;line-height:1.3;overflow-wrap:anywhere}
+[data-mission="accessibility"] .access-sheet[data-contrast="true"]{background:#101b2d;color:#ffefac}
+[data-mission="accessibility"] .access-sheet[data-contrast="true"] :is(h4,p){color:inherit}
+[data-mission="accessibility"] .access-video{border-radius:.75rem;background:#153a65;color:#fff;display:grid;justify-items:center;align-content:center;min-height:154px;gap:.45rem;padding:.7rem;text-align:center}
+[data-mission="accessibility"] .access-video[data-caption-position="top"] .access-caption{order:-1}
+[data-mission="accessibility"] .access-caption{min-height:1.65rem;background:#101b2d;color:#fff;border-radius:.3rem;padding:.4rem .6rem;margin:0;line-height:1.4}
+[data-mission="accessibility"] .access-window audio{width:min(100%,480px)}
+[data-mission="accessibility"] .access-keyboard[data-visible-focus="true"] button:focus{outline:3px solid #003277;outline-offset:3px}
+[data-mission="accessibility"] .access-cues{display:grid;gap:.65rem}
+[data-mission="accessibility"] .access-cue-row{display:flex;align-items:end;gap:.65rem;flex-wrap:wrap;border-bottom:1px solid #b4c8da;padding-bottom:.6rem}
+[data-mission="accessibility"] .access-message:not(:empty),[data-mission="accessibility"] .access-preview{border:1px solid #9bb7cf;background:#eaf5ff;color:#132d48;border-radius:.65rem;padding:.62rem}
+[data-mission="accessibility"] .access-work [aria-pressed="true"],[data-mission="accessibility"] .access-practice [aria-pressed="true"]{background:#164a85;color:white}
+[data-mission="accessibility"] .access-diagram{max-width:100%}

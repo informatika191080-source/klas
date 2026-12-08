@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Програвач із субтитрами, лупа та клавіатура">
+ <defs><linearGradient id="b" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#e1f5ff"/><stop offset="1" stop-color="#d8f9eb"/></linearGradient></defs>
+ <rect width="640" height="360" rx="30" fill="url(#b)"/>
+ <circle cx="520" cy="87" r="62" fill="#a5e4e6"/><circle cx="127" cy="280" r="53" fill="#c0dcf6"/>
+ <g stroke="#244f76" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="108" y="61" width="384" height="230" rx="24" fill="#fff"/>
+  <path d="M108 103h384" fill="none"/>
+  <path d="M130 82h5m13 0h5m13 0h5" />
+  <rect x="163" y="122" width="272" height="146" rx="13" fill="#5696da"/>
+  <path d="m277 145 47 26-47 26z" fill="#fff"/>
+  <rect x="196" y="218" width="207" height="32" rx="8" fill="#153555"/>
+  <path d="M213 234h62m16 0h89" stroke="#fff" stroke-width="5"/>
+  <circle cx="482" cy="134" r="49" fill="#ebfaff"/><circle cx="482" cy="134" r="34" fill="#b5eaf0"/>
+  <path d="m519 165 35 35M469 134h26m-13-13v26" fill="none"/>
+  <rect x="353" y="264" width="207" height="59" rx="14" fill="#fff"/>
+  <path d="M375 281h12m13 0h12m13 0h12m13 0h12m13 0h12m13 0h12m13 0h12m-141 21h96m13 0h14" fill="none" stroke-width="7"/>
+ </g>
+</svg>

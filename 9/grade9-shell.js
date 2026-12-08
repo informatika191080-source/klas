@@ -34,7 +34,8 @@
    const el=cards.get(l.id);if(!el)continue;
    el.dataset.status=l.g.final?'complete':l.started?'active':'new';
    el.classList.toggle('is-complete',l.g.final);
-   el.querySelector('.card-status-pill').textContent=l.g.final?'✓ Пригоду завершено':l.started?'◐ Пригода триває':'✦ Нова пригода';
+   el.querySelector('.card-status-pill').innerHTML=window.CyfroVisual.statusMarkup(el.dataset.status);
+   el.querySelector('.world-mission-token').innerHTML=window.CyfroVisual.icon(l.g.final?'check':'spark');
    el.querySelector('meter').value=l.n;el.querySelector('.card-progress span').textContent=l.n+' із 3 оцінюваних розділів';
    const a=el.querySelector('.adventure-card-button');a.href=links(l);a.textContent=caption(l);
   }

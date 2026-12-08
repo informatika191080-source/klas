@@ -133,8 +133,11 @@
   const link=(nav,r,cls,icon)=>{const a=E('a',cls,nav);a.href=r[1];if(r[2])a.setAttribute('aria-current','page');const i=E('span',icon, a,r[3]||'');i.setAttribute('aria-hidden','true');E('span','',a,r[0]);return a;};
   const logo=E('a','logo grade-logo-link',host);
   logo.href=cfg.portal;logo.setAttribute('aria-label','ЦифроПоміч — головна порталу');
-  E('div','logo-icon',logo,'🤖');const label=E('span','',logo,'ЦифроПоміч');E('small','',label,'ІНФОРМАТИКА · '+cfg.grade+' КЛАС');
-  const toggle=E('button','city-menu-toggle',host);E('span','',toggle,'☰').setAttribute('aria-hidden','true');E('span','',toggle,'Меню');toggle.type='button';toggle.id='g9MenuToggle';toggle.setAttribute('aria-controls','city-main-menu');toggle.setAttribute('aria-expanded','false');
+  E('div','logo-icon',logo).setAttribute('aria-hidden','true');const label=E('span','',logo,'ЦифроПоміч');E('small','',label,'ІНФОРМАТИКА · '+cfg.grade+' КЛАС');
+  const toggle=E('button','city-menu-toggle',host);E('span','',toggle).innerHTML=window.CyfroVisual.icon('menu');E('span','',toggle,'Меню');toggle.type='button';toggle.id='g9MenuToggle';toggle.setAttribute('aria-controls','city-main-menu');toggle.setAttribute('aria-expanded','false');
+  const quick=E('button','city-menu-toggle g9-bip-dock',host);
+  quick.type='button';quick.dataset.headerHelp='';quick.setAttribute('aria-label','БІП · швидка допомога');quick.setAttribute('aria-controls','bip-dialog');quick.setAttribute('aria-expanded','false');
+  E('span','nav-icon adventure-icon-bip',quick).setAttribute('aria-hidden','true');E('span','',quick,'БІП');
   const local=E('nav','toplinks adventure-class-nav',host);local.id='city-main-menu';local.setAttribute('aria-label','Головне меню');
   const add=(label,url,page,icon)=>link(local,[label,url,(cfg.page===page||(page==='catalog'&&cfg.page==='adventure'))],'navbtn'+((cfg.page===page||(page==='catalog'&&cfg.page==='adventure'))?' active':''),'nav-icon adventure-icon-'+icon);
   add('Пригоди','./','catalog','missions');add('Мій поступ','progress.html','progress','progress');

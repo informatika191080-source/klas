@@ -154,7 +154,12 @@ body[data-city-preview][data-grade="9"] #root .mission-switcher > summary{
 }
 body[data-city-preview][data-grade="9"] #root .mission-switcher > summary::-webkit-details-marker{display:none}
 body[data-city-preview][data-grade="9"] #root .mission-switcher > summary::after{
-  content:"▾";
+  content:"";
+  display:block;
+  inline-size:1rem;
+  block-size:1rem;
+  background:currentColor;
+  mask:var(--portal-icon-chevron) center/contain no-repeat;
   margin-inline-start:auto;
 }
 body[data-city-preview][data-grade="9"] #root .mission-switcher[open] > summary::after{transform:rotate(180deg)}
@@ -385,4 +390,44 @@ body[data-city-preview][data-grade="9"] #root article.mission-card .adventure-ca
 body[data-city-preview][data-grade="9"] #root article.mission-card .adventure-card-button:focus-visible{
   outline:3px solid #0c5da7;
   outline-offset:3px;
+}
+/* Keep the complete diagram below its badges rather than crop it into the cover. */
+body[data-city-preview][data-grade="9"] #root .mission-cover>.adventure-cover-img{
+  position:absolute;
+  inset:3.25rem .65rem .55rem;
+  width:calc(100% - 1.3rem);
+  height:calc(100% - 3.8rem);
+  display:block;
+  object-fit:contain;
+  object-position:center;
+  z-index:1;
+}
+/* Below wide desktop, the help trigger has a dedicated place in the header. */
+body[data-city-preview][data-grade="9"] #root > .student-header .g9-bip-dock{display:none}
+@media(max-width:939px){
+  body[data-city-preview][data-grade="9"] #root > .student-header .g9-bip-dock{
+    display:inline-flex;
+    gap:.3rem;
+    flex:0 0 auto;
+    padding-inline:.55rem;
+  }
+  body[data-city-preview][data-grade="9"] #root > .student-header .g9-bip-dock .nav-icon{
+    width:1.3rem;
+    height:1.3rem;
+  }
+}
+@media(max-width:480px){
+  body[data-city-preview][data-grade="9"] #root > .student-header .g9-bip-dock{
+    inline-size:44px;
+    justify-content:center;
+    padding:0;
+  }
+  body[data-city-preview][data-grade="9"] #root > .student-header .g9-bip-dock span:last-child{display:none}
+}
+@media(max-width:1539px){
+  body[data-city-preview][data-grade="9"] #live-bip-root[data-grade9] .live-bip-launch{display:none!important}
+  body[data-city-preview][data-grade="9"] #live-bip-root[data-grade9] .live-bip-panel{bottom:0;max-height:calc(100dvh - 105px)}
+}
+body[data-city-preview][data-grade="9"] #root [data-adventure-card="os"] .mission-cover{
+  background:linear-gradient(145deg,#dbeeff,#e1d9ff)!important;
 }

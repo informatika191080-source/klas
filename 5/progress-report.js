@@ -62,7 +62,7 @@ const groupCopy=[
  ['💻','Працюю з цифровими інструментами','Користуюся програмами, файлами та браузером.'],
  ['🛡','Дію безпечно','Захищаю особисті дані та перевіряю джерела.']
 ];
-const symbol=(icon)=>'<span class="pupil-symbol" aria-hidden="true">'+icon+'</span>';
+const symbol=(icon)=>'<span class="pupil-symbol" aria-hidden="true">'+(window.CyfroVisual?.sectionIcon(icon)||'')+'</span>';
 function meters(text,done,total){
  const percent=total?Math.round(100*done/total):0;
  return '<div class="pupil-track" role="progressbar" aria-label="'+esc(text)+'" aria-valuenow="'+percent+'" aria-valuemin="0" aria-valuemax="100"><span style="width:'+percent+'%"></span></div>';
