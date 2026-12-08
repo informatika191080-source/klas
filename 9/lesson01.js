@@ -15,9 +15,46 @@ const good=[
 ];
 const pending=['Спочатку зчитай бірку: без номера система не знає, який запис оновити.','Спочатку запиши повернення в журнал: квитанція підтверджує лише зареєстровану дію.'];
 let simPagerReady=false;
-let step=s.rentalStep;let attempting=!s.sim.slice(0,3).every(Boolean);
+let step=Math.min(s.rentalStep,3);
+const savedRun=s.scenario?.systems01;
+let runScore=[40,50,60,70,80,90,100].includes(savedRun?.runScore)?savedRun.runScore:null;
+const bikeIds=['B-009','B-017','B-021'];
+let bike=bikeIds.includes(savedRun?.bike)?savedRun.bike:'', journal=bikeIds.includes(savedRun?.journal)?savedRun.journal:'';
+let file=['doc','zip'].includes(savedRun?.file)?savedRun.file:'',pkg=['single','school'].includes(savedRun?.pkg)?savedRun.pkg:'';
+let simIndex=[0,1,2].includes(savedRun?.index)?savedRun.index:null;
+const saveRun=()=>{s.scenario={...s.scenario,systems01:{runScore,bike,journal,file,pkg,index:simIndex}};save();};
+const rentalChoice=(control,label,id)=>{
+ const wrap=node('label',label);
+ wrap.htmlFor=id;wrap.className='practice-field';
+ const sel=node('select',null,wrap);sel.id=id;
+ for(const [value,name] of [['','Обери бірку'],...bikeIds.map(k=>[k,k])]){const opt=node('option',name,sel);opt.value=value;}
+ $(control).before(wrap);return sel;
+};
+const bikeSelect=rentalChoice('rental-scan','Бірка велосипеда на стійці','rental-bike-select');
+const journalSelect=rentalChoice('rental-save','Запис у журналі для оновлення','rental-journal-select');
+bikeSelect.onchange=()=>{bike=bikeSelect.value;saveRun();};
+journalSelect.onchange=()=>{journal=journalSelect.value;saveRun();};
+function credit(i){
+ s.sim[i]=true;
+ if(step===3&&s.labDone.every(Boolean)&&runScore===null){
+  runScore=Math.max(40,100-10*s.simRunRetries);
+  s.simBest=Math.max(s.simBest??0,runScore);
+ }
+ saveRun();
+}
+function mistake(i,msg,assessed=true){
+ if(assessed){
+  if(!s.sim[i])s.simErrors=Math.min(1000,s.simErrors+1);
+  s.simRunRetries=Math.min(10000,s.simRunRetries+1);
+ }
+ saveRun();score();dispatch('feedback',{stage:'sim',item:i,status:'error',message:msg});
+}
+const rentalError=(i,msg,assessed=true)=>{
+ $('rental-feedback').textContent=msg;$('rental-feedback').dataset.kind='error';mistake(i,msg,assessed);
+};
 function rentalRender(){
  s.rentalStep=step;const done=step===3;
+ bikeSelect.value=bike;bikeSelect.disabled=step>=1;journalSelect.value=journal;journalSelect.disabled=step>=2;
  $('rental-scan-output').textContent=step>=1?'B-017 · код отримано':'Ще не зчитано';
  $('rental-state').textContent=step>=2?'Доступний':'У прокаті';
  $('rental-time').textContent=step>=2?'14:12':'—';
@@ -34,16 +71,17 @@ function rentalRender(){
 controls.forEach((id,i)=>$(id).addEventListener('click',()=>{
  if(i!==step){
   const msg=i<step?'Цю дію вже виконано; повторний натиск не створює зайвого запису.':pending[step===0?0:1];
-  $('rental-feedback').textContent=msg;$('rental-feedback').dataset.kind='error';
-  if(step<3&&i>step){if(attempting){app.simulator(step,false);score();}dispatch('feedback',{stage:'sim',item:step,status:'error',message:msg});}return;
+  return rentalError(Math.min(step,2),msg,step<3&&i>step);
  }
+ if(i===0&&bike!=='B-017')return rentalError(0,bike?'Це бірка іншого велосипеда. Звір номер у заявці; журнал не змінено.':'Спершу обери бірку велосипеда, який повертають.',!!bike);
+ if(i===1&&journal!=='B-017')return rentalError(1,journal?'Цей рядок не відповідає зчитаній бірці. Журнал не змінено.':'Вибери рядок, що відповідає зчитаній бірці.',!!journal);
  step++;s.rentalStep=step;
- if(attempting)app.simulator(i,true);
+ credit(i);
  rentalRender();summary();save();score();
  dispatch('feedback',{stage:'sim',item:i,status:'success',message:good[i]});
  if(step===3)showByte(0,true);
 }));
-$('rental-reset').addEventListener('click',()=>{step=0;attempting=!s.sim.slice(0,3).every(Boolean);rentalRender();summary();showByte(0);save();$('rental-scan').focus();});
+$('rental-reset').addEventListener('click',()=>{step=0;bike='';journal='';rentalRender();summary();showByte(0);saveRun();$('rental-scan').focus();});
 rentalRender();
 A.theory($('theory-reference'),{index:s.theoryPage,onPage(i){s.theoryPage=i;save();}});
 const exercises=[...document.querySelectorAll('[data-sim-exercise]')];
@@ -53,6 +91,8 @@ $('sim-trophy').innerHTML=window.CyfroSimFinish.markup({
  description:'Ти прийняв велосипед, відкрив файли потрібними програмами й підготував два ПК за умовами ліцензії.',
  skills:[['Дані','Оновлено журнал прокату'],['Програми','Відкрито документ і архів'],['Ліцензії','Установлено редактор на два ПК']]
 });
+const runNote=node('p',null,null,'note');runNote.id='systems-run-score';
+$('sim-trophy').querySelector('nav').before(runNote);
 const scenario=()=>[step===3,...s.labDone];
 let showingSimTrophy=false;
 function simTrophy(show,focus=false){
@@ -63,19 +103,17 @@ function simTrophy(show,focus=false){
   exercises.forEach(x=>x.hidden=true);$('sim-byte-feedback').hidden=true;
   $('sim-retry-count').textContent=s.simRunRetries;
   $('sim-hint-count').textContent=s.simRunHints;
+  runNote.textContent=(runScore===null?'':'Це проходження: '+runScore+'%. ')+(s.simBest===null?'':'Найкращий результат: '+s.simBest+'%. ')+'Щоб поліпшити оцінку, повтори всі три завдання.';
   if(focus){$('sim-trophy-title').focus({preventScroll:true});$('sim-trophy').scrollIntoView({block:'start'});}
  }
 }
-document.addEventListener('grade9:feedback',({detail})=>{
- if(detail.stage==='sim'&&detail.status==='error'){s.simRunRetries=Math.min(10000,s.simRunRetries+1);save();}
-});
 document.addEventListener('grade9:sim-hint',()=>{
  s.simRunHints=Math.min(10000,s.simRunHints+1);$('sim-hint-count').textContent=s.simRunHints;save();
 });
 function summary(){
  const count=scenario().filter(Boolean).length;
  $('rental-next').hidden=count===3;
- $('sim-activities-count').textContent='Виконано '+count+' із 3 завдань.'+(s.legacySim&&count<3?' Попередній бал збережено. Нові завдання можна пройти для тренування.':'');
+ $('sim-activities-count').textContent='Виконано '+count+' із 3 завдань.'+(s.legacySim&&count<3?' Попередній бал збережено. Кращий результат повного проходження замінить його.':'');
 }
 const byteCard=window.CyfroSuccessCard.create({role:'bayt'});
 byteCard.querySelector('p').id='sim-byte-text';
@@ -99,8 +137,8 @@ function showByte(i,bringIntoView=false){
   byteCard.scrollIntoView({block:'nearest',behavior:'instant'});
  }
 }
-const simNavigation=A.pager($('sim-pager'),{count:exercises.length,index:Math.max(0,scenario().indexOf(false)),previousLabel:'Попереднє завдання',nextLabel:'Наступне завдання',change(i){
- exercises.forEach((x,j)=>x.hidden=i!==j);$('sim').dataset.exercise=String(i);showByte(i);
+const simNavigation=A.pager($('sim-pager'),{count:exercises.length,index:simIndex??Math.max(0,scenario().indexOf(false)),previousLabel:'Попереднє завдання',nextLabel:'Наступне завдання',change(i){
+ exercises.forEach((x,j)=>x.hidden=i!==j);$('sim').dataset.exercise=String(i);simIndex=i;saveRun();showByte(i);
  const title=$('sim-exercise-title');
  title.textContent='Завдання '+(i+1)+' із 3 · '+labels[i];summary();dispatch('rental',step);
  if(simPagerReady){title.tabIndex=-1;title.focus({preventScroll:true});$('sim').scrollIntoView();}
@@ -112,16 +150,15 @@ $('sim-byte-next').addEventListener('click',()=>{
  const next=i+1<exercises.length?i+1:scenario().indexOf(false);
  if(next!==-1)simNavigation.go(next);
 });
-let file='',pkg='';
 const fileButtons=[...document.querySelectorAll('[data-lab-file]')],packageButtons=[...document.querySelectorAll('[data-lab-package]')];
 function labFeedback(id,msg,ok,item,assessed=true){
  $(id).textContent=msg;$(id).dataset.kind=ok?'success':'error';
- if(!ok&&assessed&&!s.sim[item])app.simulator(item,false);
- dispatch('feedback',{stage:'sim',item,status:ok?'success':'error',message:msg});save();score();
+ if(!ok)return mistake(item,msg,assessed);
+ dispatch('feedback',{stage:'sim',item,status:'success',message:msg});save();score();
 }
 function completeLab(item){
  const first=!s.labDone[item-3];
- s.labDone[item-3]=true;if(!s.sim[item])app.simulator(item,true);summary();
+ s.labDone[item-3]=true;credit(item);summary();
  showByte(item-2,first);
 }
 function showFiles(){
@@ -129,7 +166,7 @@ function showFiles(){
  $('lab-zip-window').textContent=s.labFiles[1]?'Відкрито у 7-Zip · Матеріали.zip: афіша.png, план.txt':'Архів: ще не відкрито.';
  fileButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.labFile===file)));
 }
-fileButtons.forEach(b=>b.onclick=()=>{file=b.dataset.labFile;showFiles();$('lab-files-feedback').textContent='Вибрано '+b.textContent.slice(3)+'. Запусти відповідну програму.';$('lab-files-feedback').dataset.kind='info';});
+fileButtons.forEach(b=>b.onclick=()=>{file=b.dataset.labFile;saveRun();showFiles();$('lab-files-feedback').textContent='Вибрано '+b.textContent.slice(3)+'. Запусти відповідну програму.';$('lab-files-feedback').dataset.kind='info';});
 document.querySelectorAll('[data-lab-app]').forEach(b=>b.onclick=()=>{
  if(!file)return labFeedback('lab-files-feedback','Спочатку обери файл, з яким працюватимеш.',false,3,false);
  const index=file==='doc'?0:1,appId=b.dataset.labApp;
@@ -144,7 +181,7 @@ function showLicense(){
  if(pkg)$('lab-license-terms').textContent=terms[pkg];
  s.labInstall.forEach((p,i)=>{$('lab-pc'+i).textContent=p?'Редактор установлено · пакет '+(p==='school'?'Б':'А')+'.':'Редактор не встановлено.';});
 }
-packageButtons.forEach(b=>b.onclick=()=>{pkg=b.dataset.labPackage;showLicense();$('lab-license-feedback').textContent='Умови відкрито. Тепер обери комп’ютер.';$('lab-license-feedback').dataset.kind='info';});
+packageButtons.forEach(b=>b.onclick=()=>{pkg=b.dataset.labPackage;saveRun();showLicense();$('lab-license-feedback').textContent='Умови відкрито. Тепер обери комп’ютер.';$('lab-license-feedback').dataset.kind='info';});
 document.querySelectorAll('[data-lab-pc]').forEach(b=>b.onclick=()=>{
  const i=Number(b.dataset.labPc);
  if(s.labInstall[i])return labFeedback('lab-license-feedback','На цьому ПК редактор уже встановлено.',true,4);
@@ -153,81 +190,36 @@ document.querySelectorAll('[data-lab-pc]').forEach(b=>b.onclick=()=>{
  s.labInstall[i]=pkg;showLicense();if(s.labInstall.every(Boolean))completeLab(4);
  labFeedback('lab-license-feedback',s.labDone[1]?'Готово! Обидва ПК мають редактор, жодних умов не порушено.':'Редактор установлено. Підготуй другий ПК.',true,4);
 });
+window.CyfroSim01Help=()=>{
+ const i=Number($('sim').dataset.exercise||0);
+ if(scenario()[i])return ['Це завдання виконано.','Натисни жовту кнопку Байта.', $('sim-byte-next')];
+ if(i===0){
+  if(step===0)return ['Зістав бірку велосипеда із заявкою.','Обери B-017 і зчитай бірку.',bikeSelect];
+  if(step===1)return ['Онови лише рядок, що відповідає коду сканера.','Обери B-017 у журналі й запиши повернення.',journalSelect];
+  return ['Повернення збережено. Тепер потрібне підтвердження.','Видай квитанцію відвідувачу.',$('rental-send')];
+ }
+ if(i===1){
+  if(!file)return ['Потрібно відкрити обидва файли.','Обери ще не відкритий файл, а тоді програму для нього.',document.querySelector('[data-lab-file="'+(s.labFiles[0]?'zip':'doc')+'"]')];
+  return ['Програму обирай за форматом файла.','Для DOCX підходить текстовий редактор, для ZIP — архіватор.',document.querySelector('[data-lab-app="'+(file==='doc'?'word':'zip')+'"]')];
+ }
+ return ['Потрібен дозволений редактор на обох ПК.','Перевір, скільки встановлень дозволяє кожен пакет і чи вже використана його ліцензія.',document.querySelector('[data-lab-package="school"]')];
+};
 showFiles();showLicense();
 if(scenario().every(Boolean))simTrophy(true);
 $('sim-replay').addEventListener('click',()=>{
- // Reset the training view only. Scored results and practice/test work are kept.
- step=0;attempting=!s.sim.slice(0,3).every(Boolean);
+ // Start a scored run. Keep the best mark and all practice and test work.
+ step=0;bike='';journal='';runScore=null;
  s.labDone=[false,false];s.labFiles=[false,false];s.labInstall=['',''];
  s.simRunRetries=0;s.simRunHints=0;file='';pkg='';
  $('lab-license-terms').textContent='Обери пакет, щоб прочитати умови.';
  $('lab-files-feedback').textContent='Спочатку обери файл.';
  $('lab-license-feedback').textContent='Переглянь умови пакетів перед установленням.';
  $('lab-files-feedback').dataset.kind='info';$('lab-license-feedback').dataset.kind='info';
- simTrophy(false);rentalRender();showFiles();showLicense();simNavigation.go(0);save();score();
+ simTrophy(false);rentalRender();showFiles();showLicense();simNavigation.go(0);saveRun();score();
 });
 document.addEventListener('grade9:rental',summary);
 
-const inv=[["Windows 11","Керує пристроями й запускає програми","операційн|системн","пристро|комп’ютер|комп'ютер|компютер|запуск|ресурс"],["Google Chrome","Відкриває вебсторінки","браузер|приклад","брауз|веб|сайт|інтернет"],["Paint","Створює та редагує малюнки","графіч|приклад","зображ|малю|графіч"],["Безпека у Windows","Виявляє загрози для пристрою","служб|захист|антивірус|системн","захист|вірус|загроз|безпек|шкідлив"],["Microsoft Excel","Виконує обчислення за формулами та будує діаграми","таблич|приклад","таблиц|обчисл|діаграм|формул"],["7-Zip","Пакує та розпаковує файли","архів|служб|системн","архів|паков|стис|запак"],["Microsoft Word","Допомагає оформлювати текстові документи","текстов|приклад","текст|документ"],["VLC Media Player","Відтворює звук і відео","програвач|приклад|медіа","відео|звук|аудіо|медіа"]];
-const lic=[["Windows 11 (попередньо встановлена)","Переглянь умови попередньо встановленої копії. Шукай зв’язок дозволу з пристроєм.","https://www.microsoft.com/en-us/useterms","oem|оем|попередньо встанов","пристро|обладнан|ноутбук|попередньо"],["7-Zip","Перевір назву основної ліцензії та чи дозволено змінювати код за її умовами.","https://www.7-zip.org/license.txt","lgpl|вільн|відкрит","lgpl|змін|код|пошир"],["LibreOffice","На сторінці ліцензій знайди умови для основного коду. Запиши назву або поясни дозвіл.","https://www.libreoffice.org/about-us/licenses/","mpl|mozilla|вільн|відкрит","mpl|mozilla|код|змін|пошир"],["Google Chrome","Звір умови самого Chrome, а не відкритого проєкту Chromium.","https://www.google.com/chrome/terms/","пропрієтар|закрит|власниць|freeware|безоплат|безкоштов","chromium|власниць|пропрієтар|код|змін|умов"]];
-
-const read=(d,k)=>typeof d[k]==='string'?d[k].trim():'';
-const has=(d,...keys)=>keys.every(k=>/[А-Яа-яІіЇїЄєҐґA-Za-z0-9]{2}/.test(read(d,k)));
-function validEntry(d,k,pattern){return new RegExp(pattern,'iu').test(read(d,k));}
-function criterion(ok,label,fix){return {ok,label,fix};}
-function checks(i){
- const d=s.jobs[i].draft;
- if(i===0)return [
-  criterion(has(d,'org','data','people','purpose'),'Опис установи має всі частини.','Додай дані, користувачів і мету вибраної установи.'),
-  criterion(has(d,'device','app','records','users'),'У таблиці є приклади чотирьох складових.','Додай приклади до всіх чотирьох рядків таблиці.'),
-  criterion(has(d,'in-who','in-what','out-who','out-what'),'Схема має два підписані напрямки.','Додай, хто й що передає до системи, а також хто й що від неї отримує.')
- ];
- return [
-  ...inv.map(([n,_,t,p],k)=>criterion(validEntry(d,'i'+k+'t',t)&&validEntry(d,'i'+k+'p',p),n+': тип і призначення розпізнано.',n+': звір тип і призначення.')),
-  ...lic.map(([n,_,u,t,p],k)=>criterion(validEntry(d,'l'+k+'t',t)&&validEntry(d,'l'+k+'p',p),n+': тип і доказ розпізнано.',n+': звір тип ліцензії й запиши конкретну ознаку з умов.'))
- ];
-}
-function flow(){
- const d=s.jobs[0].draft, el=$('practice-flow');el.replaceChildren();
- node('p',(read(d,'in-who')||'Користувач')+' → '+(read(d,'in-what')||'дані')+' → Інформаційна система',el);
- node('p','Інформаційна система → '+(read(d,'out-what')||'дані')+' → '+(read(d,'out-who')||'Користувач'),el);
-}
-function fill(i){
- const root=document.querySelector('[data-practice-card="'+i+'"]'),j=s.jobs[i],locked=j.attempts>=3||j.best===100;
- root.querySelectorAll('[data-field]').forEach(x=>{x.value=read(j.draft,x.dataset.field);x.disabled=locked;});
- root.querySelector('[data-check]').disabled=locked;root.querySelector('[data-clear]').disabled=locked;root.querySelector('[data-hint]').disabled=locked||j.hint;
- root.querySelector('[data-hint-text]').hidden=!j.hint;
- root.querySelector('[data-job-score]').textContent=(j.best===null?'Ще не перевірено':'Найкращий результат: '+j.best+'%')+' · Спроб: '+j.attempts+'/3';
- const fb=root.querySelector('[data-job-feedback]');fb.replaceChildren();fb.hidden=!j.feedback.length;
- if(j.feedback.length){const ul=node('ul',null,fb);j.feedback.forEach(x=>node('li',x,ul));}
- if(i===0)flow();
-}
-function download(n){
- const d=s.jobs[n===1?0:1].draft;
- const get=k=>read(d,k);
- const build=(tag,children)=>'<'+tag+'>'+children+'</'+tag+'>';
- const esc=x=>String(x).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
- const table=(header,rows)=>build('table',build('thead',build('tr',header.map(x=>build('th',esc(x))).join('')))+build('tbody',rows.map(x=>build('tr',x.map(y=>build('td',esc(y))).join(''))).join('')));
- const title='Вправа 1.'+n;let body='';
- if(n===1)body=build('h2',esc(get('org')))+['data','people','purpose'].map((key,i)=>build('p',build('b',['Дані: ','Користувачі: ','Мета: '][i])+esc(get(key)))).join('')+table(['Складова','Приклад'],[['Обладнання',get('device')],['Програми',get('app')],['Дані',get('records')],['Користувачі',get('users')]])+build('h2','Схема обміну даними')+build('p',esc(get('in-who')+' → '+get('in-what')+' → Інформаційна система'))+build('p',esc('Інформаційна система → '+get('out-what')+' → '+get('out-who')));
- if(n===2)body=table(['Програма','Тип ПЗ','Призначення'],inv.map(([name],i)=>[name,get('i'+i+'t'),get('i'+i+'p')]));
- if(n===3)body=table(['Програма','Тип ліцензії','Обґрунтування'],lic.map(([name],i)=>[name,get('l'+i+'t'),get('l'+i+'p')]));
- const html='<!doctype html><html lang="uk"><meta charset="utf-8"><title>'+title+'</title><style>body{font:16px system-ui;margin:2rem;color:#162649}td,th{border:1px solid #879ab8;padding:.5rem;text-align:left}table{border-collapse:collapse;max-width:100%}</style><h1>'+title+'</h1>'+body+'</html>';
- const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
- const a=node('a',null,document.body);a.href=url;a.download=title+'.html';a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-document.querySelectorAll('[data-practice-card]').forEach((root,i)=>{
- const j=s.jobs[i];fill(i);
- root.addEventListener('input',e=>{const x=e.target;if(!x.dataset.field)return;j.draft[x.dataset.field]=x.value.slice(0,360);if(i===0)flow();save();});
- root.querySelector('[data-clear]').onclick=()=>{j.draft={};save();fill(i);};
- root.querySelector('[data-hint]').onclick=()=>{j.hint=true;save();fill(i);};
- root.querySelectorAll('[data-download]').forEach(b=>b.onclick=()=>download(Number(b.dataset.download)));
- root.querySelector('[data-check]').onclick=()=>{
-  if(!Object.values(j.draft).some(v=>String(v).trim())){const fb=root.querySelector('[data-job-feedback]');fb.hidden=false;fb.textContent='Спершу заповни хоча б частину чернетки. Спробу не витрачено.';return;}
-  const result=checks(i);if(!app.job(i,result))return;save();fill(i);score();
-  dispatch('feedback',{stage:'practice',item:i,status:result.every(x=>x.ok)?'success':'error',message:result.find(x=>!x.ok)?.fix||'Матеріал пройшов перевірку.'});
- };
-});
+window.CyfroLesson01Practice({A,s,app,save,score,dispatch});
 try{
  const prior=JSON.parse(localStorage.getItem(c.oldKey)||'null');const a=$('previous-work');
  if(prior&&(prior.quiz||prior.practice||prior.drafts?.some(x=>x?.trim()))){a.hidden=false;node('b','Попередня пробна версія',a);node('p','Старі тестові результати не перераховано за новими завданнями. Попередні дані залишилися в цьому браузері.',a);
@@ -235,19 +227,5 @@ try{
   if(prior.drafts?.some(x=>x?.trim())){const d=node('details',null,a);node('summary','Моя попередня чернетка',d);prior.drafts.filter(x=>typeof x==='string'&&x.trim()).forEach(x=>node('p',x,d));}
  }
 }catch{}
-const practicalCards=[...document.querySelectorAll('[data-practice-card]')];
-const practicalChoices=[...document.querySelectorAll("[data-practice-go]")];
-let practicePagerReady=false;
-const practiceNav=A.pager($('practice-pager'),{count:practicalCards.length,index:s.practicePage,previousLabel:'Попередня практична робота',nextLabel:'Наступна практична робота',change(i){
- practicalCards.forEach((card,j)=>card.hidden=i!==j);
- s.practicePage=i;save();
- practicalChoices.forEach(button=>button.setAttribute("aria-pressed",String(Number(button.dataset.practiceGo)===i)));
- if(practicePagerReady){
-  const title=practicalCards[i].querySelector('h3');title.tabIndex=-1;title.focus({preventScroll:true});
-  $('practice').scrollIntoView();
- }
- practicePagerReady=true;
-}});
-practicalChoices.forEach(button=>button.addEventListener("click",()=>{if(button.getAttribute("aria-pressed")!=="true")practiceNav.go(Number(button.dataset.practiceGo));}));
 boot();
 })();

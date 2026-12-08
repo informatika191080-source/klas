@@ -15,8 +15,9 @@
   progress:['Перевір три розділи, які дають бал. Якщо якогось ще немає, повернись до нього.', 'Чернетка власної схеми не змінює автоматичний бал.']
  };
  const hints=modern?(lesson==='03'?window.CyfroLesson03:window.CyfroLesson02).hints:baseHints;
- const simHelp=()=>modern?(lesson==='03'?window.CyfroInstallHelp():window.CyfroOSHelp()):rentalHints[activeSim()];
- const practiceHelp=()=>lesson==='03'?window.CyfroPractice03Help?.():null;
+ const simHelp=()=>modern?(lesson==='03'?window.CyfroInstallHelp():window.CyfroOSHelp()):(window.CyfroSim01Help?.()||rentalHints[activeSim()]);
+ const hasPracticeHelp=()=>Boolean(lesson==='03'?window.CyfroPractice03Help:lesson==='02'?window.CyfroPractice02Help:window.CyfroPractice01Help);
+ const practiceHelp=()=>lesson==='03'?window.CyfroPractice03Help?.():lesson==='02'?window.CyfroPractice02Help?.():window.CyfroPractice01Help?.();
  const stageNow=()=>stages.includes(location.hash.slice(1))?location.hash.slice(1):'theory';
  let open=false,stage=stageNow(),reply='',origin,lit,wait;
  const feedback=new Map(),levels=new Map(),fails=new Map();
@@ -26,7 +27,7 @@
   ['Відкрий умови пакета й перевір, на скільки ПК він дозволяє встановити редактор.','Пакет А має дозвіл на один ПК. Пакет Б дозволяє встановлення на обидва.']
  );
  const activeSim=()=>{const e=Number(get('sim')?.dataset.exercise||0);if(modern)return e;if(e>0)return e+3;const el=document.querySelector('[data-rental-card][aria-current="step"]');return el?Number(el.dataset.rentalCard):3;};
- const selected=()=>stage==='sim'?activeSim():stage==='practice'&&lesson==='03'?Number(document.querySelector('[data-practice-card]:not([hidden])')?.dataset.practiceCard||0):0;
+ const selected=()=>stage==='sim'?activeSim():stage==='practice'&&hasPracticeHelp()?Number(document.querySelector('[data-practice-card]:not([hidden])')?.dataset.practiceCard||0):0;
  const key=()=>stage+':'+selected();
  function context(){
   if(!mission)return {title:'9 клас · ЦифроПоміч',text:'На сторінці «Пригоди» обери урок. У кожному є теорія, симулятор, тест, практика й результат.'};
@@ -49,12 +50,12 @@
   if(stage==='sim')document.dispatchEvent(new Event('grade9:sim-hint'));
   return 'Підказка '+i+' із 2. '+tip;
  }
- function error(){const f=(stage==='practice'&&modern?feedback.get('practice:'+get('practice')?.querySelector('[data-practice-card]:not([hidden])')?.dataset.practiceCard):feedback.get(stage));return f?.status==='error'?f.message:'Немає нової помилки для пояснення. '+context().text;}
+ function error(){const f=(stage==='practice'&&(modern||hasPracticeHelp())?feedback.get('practice:'+get('practice')?.querySelector('[data-practice-card]:not([hidden])')?.dataset.practiceCard):feedback.get(stage));return f?.status==='error'?f.message:'Немає нової помилки для пояснення. '+context().text;}
  function target(){
   if(!mission)return get('grade9-cta')||document.querySelector('main a');
   if(stage==='sim'){
    if(get('sim-trophy')&&!get('sim-trophy').hidden)return get('sim-trophy-quiz');
-   if(modern)return simHelp()[2];
+   if(simHelp()?.[2])return simHelp()[2];
    const panel=document.querySelector('[data-sim-exercise]:not([hidden])');
    return panel?.querySelector('[data-rental-current="true"], [data-lab-file], [data-lab-package]')||get('sim-pager')?.querySelector('button.btn:not(:disabled)')||get('rental-next');
   }
@@ -104,7 +105,7 @@
  document.addEventListener('input',e=>{if(e.target.matches('textarea, input'))idle();});
  document.addEventListener('grade9:feedback',({detail:d})=>{
   feedback.set(d.stage,d);
-  feedback.set(d.stage+':'+(d.stage==='sim'||d.stage==='theory'||(modern&&d.stage==='practice')?d.item:0),d);
+  feedback.set(d.stage+':'+(d.stage==='sim'||d.stage==='theory'||((modern||hasPracticeHelp())&&d.stage==='practice')?d.item:0),d);
   if(d.status==='success'){fails.set(key(),0);if(offer())offer().hidden=true;clearTimeout(wait);return;}
   if(d.status==='error'){
    const count=(fails.get(key())||0)+1;fails.set(key(),count);
