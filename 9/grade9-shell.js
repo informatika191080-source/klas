@@ -60,7 +60,15 @@
    mark.classList.toggle('is-final',l.g.final);
    make('p',l.n+' із 3 оцінюваних розділів',p);
    const d=make('details',null,p,'lw-report-item');d.dataset.lesson=l.id;d.open=opened.has(l.id);
-   make('summary','Складники оцінки',d);A.result(make('div',null,d),l.g,l.a.s,l.config);
+   const label=make('summary','Складники оцінки',d);
+   make('span',' '+l.title,label,'pupil-sr-only');
+   const s=l.a.s,g=l.g,completed=s.sim.filter(Boolean).length,jobs=s.jobs.filter(j=>j.best!==null).length;
+   const body=make('div',null,d);
+   body.innerHTML=window.CyfroVisual.scoreBreakdown({g,pending:g.pending,parts:{
+    sim:{done:g.complete.sim,started:!!(completed||s.simErrors||s.simRunHints),detail:completed+' із '+l.config.length+' етапів виконано'},
+    quiz:{done:g.complete.quiz,started:s.begun||g.answered>0,detail:g.answered+' із '+l.config.quiz.length+' відповідей · '+g.correct+' правильних'},
+    practice:{done:g.complete.practice,started:jobs>0||s.jobs.some(j=>j.hint||Object.values(j.draft).some(v=>String(v).trim())),detail:jobs+' із 2 робіт перевірено'}
+   }});
   });
  }
  window.addEventListener('storage',show);

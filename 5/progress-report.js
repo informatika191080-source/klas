@@ -70,9 +70,17 @@ function meters(text,done,total){
 function pupilGrades(lessons){
  const saved=window.CyfroWorkbook?.snapshot()||{};
  return lessons.map(x=>{
-  const g=(x.started||saved[x.id])?window.CyfroWorkbook?.grade(x.id):null;
-  return {lesson:x,grade:g&&(g.p!==null||g.s!==null||g.t!==null)?g:null};
+  const report=(x.started||saved[x.id])?window.CyfroWorkbook?.gradeDetails?.(x.id):null;
+  const g=report?.g??((x.started||saved[x.id])?window.CyfroWorkbook?.grade(x.id):null);
+  const started=x.started||saved[x.id]?.opened===true||(report&&Object.values(report.parts).some(p=>p.started));
+  return {lesson:x,started,grade:g&&(g.p!==null||g.s!==null||g.t!==null)?g:null,report};
  });
+}
+function pupilMark(x,g,report){
+ const visual=window.CyfroVisual;
+ const city=x.group==='city',key=esc(x.id),target=city?'data-ticket="'+x.cityIndex+'"':'data-lesson="'+key+'"';
+ const mark=g?(g.final?'Підсумок: ':'Поки що: ')+g.mark+' із 12':'Ще без оцінки';
+ return `<li class="pupil-mark-card"><div><button type="button" class="navbtn" ${target}>${symbol('📘')}${esc(x.title)}</button><span class="pupil-mark ${g?.final?'is-final':''}">${mark}</span></div>${report&&visual?.scoreBreakdown?`<details id="pupil-score-${key.replace('/','-')}"><summary>Складники оцінки <span class="pupil-sr-only">${esc(x.title)}</span></summary>${visual.scoreBreakdown(report)}</details>`:''}</li>`;
 }
 function studentHero(page,action){
  const [id,kicker,title,intro]=page==='guide'
@@ -85,7 +93,8 @@ function studentHero(page,action){
 }
 function view(){
  const m=snapshot(),lessons=m.entries.filter(x=>x.group==='lessons'),marks=pupilGrades(lessons),finished=marks.filter(x=>x.grade?.final).length,run=lessons.filter(x=>x.completed).length;
- const available=marks.filter(x=>x.grade||x.lesson.started),next=available.find(x=>!x.grade?.final)?.lesson;
+ const cityMarks=pupilGrades(m.entries.filter(x=>x.group==='city')).filter(x=>x.grade||x.started);
+ const available=marks.filter(x=>x.grade||x.started),next=available.find(x=>!x.grade?.final)?.lesson;
  const action=`<button type="button" class="navbtn" ${next?'data-lesson="'+esc(next.id)+'"':'data-go="academy"'}>${next?'Продовжити пригоду':'До пригод'}</button>`;
  return studentHero('report',action)+`<section class="panel pupil-panel pupil-summary no-print" aria-label="Загальний поступ">
    <div class="pupil-stats">
@@ -95,8 +104,9 @@ function view(){
    </div>
   </section>
   <section class="panel pupil-panel no-print" aria-labelledby="pupil-grades"><h2 id="pupil-grades">${symbol('★')} Оцінки за пригоди</h2>
-   <p>Бали від 1 до 12. Щоб отримати підсумковий бал за пригоду, пройди симулятор, виконай практику й тест.</p>
-   ${available.length?`<ul class="pupil-marks">${available.map(({lesson:x,grade:g})=>`<li><button type="button" class="navbtn" data-lesson="${esc(x.id)}">${symbol('📘')}${esc(x.title)}</button><span class="pupil-mark ${g?.final?'is-final':''}">${g?(g.final?'Підсумок: ':'Поки що: ')+g.mark+' із 12':'Ще без оцінки'}</span></li>`).join('')}</ul>`:'<p class="pupil-empty">Тут з’являться оцінки, коли почнеш виконувати завдання.</p>'}
+   <p>Симулятор дає до 20% результату, тест — до 30%, а дві практичні роботи — до 50%. Розгорни складники пригоди, щоб побачити, що вже зараховано й що лишилося зробити.</p>
+   ${available.length?`<ul class="pupil-marks">${available.map(({lesson:x,grade:g,report})=>pupilMark(x,g,report)).join('')}</ul>`:'<p class="pupil-empty">Тут з’являться оцінки, коли почнеш виконувати завдання.</p>'}
+   ${cityMarks.length?`<details id="pupil-city-grades"><summary>Оцінки за міські місії</summary><p>Диплом і 12-бальний результат місії рахуються окремо.</p><ul class="pupil-marks">${cityMarks.map(({lesson:x,grade:g,report})=>pupilMark(x,g,report)).join('')}</ul></details>`:''}
    <p class="pupil-note">Це бали у грі. Оцінку в школі виставляє вчитель.</p>
   </section>
   <section class="panel pupil-panel no-print" aria-labelledby="pupil-skills"><h2 id="pupil-skills">${symbol('✦')} Мої вміння за НУШ</h2>

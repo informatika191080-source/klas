@@ -164,3 +164,18 @@ html body .game-layout>main.academy-mission{background:#fff;border:3px solid #c4
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{html body{background:white;color:black}.header,.live-bip,.world-hero-art,.grade-hero-art{display:none!important}.container .panel{box-shadow:none}}
+
+/* Pupil report, Grade 5 and Grade 9: explanatory only; stored scoring is unchanged. */
+.pupil-mark-card{display:block!important;width:100%}
+.pupil-mark-card>div{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+.pupil-mark-card details{margin-top:.55rem}
+.pupil-breakdown{min-width:0}
+.pupil-breakdown dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.6rem;margin:.65rem 0}
+.pupil-breakdown-part{background:#f3f8ff;color:#17324e;border:1px solid #bacde6;border-radius:.75rem;padding:.6rem;overflow-wrap:anywhere}
+.pupil-breakdown-part dt{display:flex;align-items:center;gap:.4rem;font-weight:800}
+.pupil-breakdown-part dd{display:grid;gap:.22rem;margin:.4rem 0 0;font-size:.92rem}
+.pupil-breakdown-part .pupil-part-state{color:#664404}
+.pupil-breakdown-part .pupil-part-state[data-done=true]{color:#115a41}
+.pupil-breakdown p{margin:.35rem 0}
+.pupil-breakdown-total{border-top:1px solid #bacde6;padding-top:.45rem}
+.pupil-sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

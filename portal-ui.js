@@ -38,6 +38,24 @@ function bipMarkup({context:c,open:bipPanelOpen=false,reply:bipReply="",branches
  return `<section aria-label="БІП — допомога"><div class="live-bip-panel" id="bip-dialog" role="dialog" aria-label="Допомога БІПа" ${bipPanelOpen?'':'hidden'}><div class="live-bip-bar"><div class="live-bip-face" aria-hidden="true"><span class="live-bip-head"><b class="live-bip-eye"></b><b class="live-bip-eye"></b><i></i></span></div><div><strong>БІП · команда поруч</strong><small>${safe(c.title)}</small></div><button type="button" class="live-bip-close" data-bip-close aria-label="Закрити помічника">×</button></div><div class="live-bip-chat"><div class="live-bip-message" aria-live="polite">${safe(bipReply||c.text)}</div><div class="live-bip-actions">${actions}${locate?'<button type="button" data-bip-action="locate">' + icon('locate') + ' Покажи, де діяти</button>':''}</div>${mode==='mission'?'<details class="bip-more"><summary>Пояснення та досліди</summary><div class="live-bip-actions"><button type="button" data-bip-action="steps">Як виконувати місію?</button><button type="button" data-bip-action="consequences">Що буде, якщо…?</button></div></details>':''}${branchHTML}<p class="live-bip-caption">Підказки допомагають розібратися. Позначена оцінювана підказка в практичній роботі зменшує її результат на 10 відсоткових пунктів.</p></div></div><button type="button" class="live-bip-launch" data-bip-open aria-controls="bip-dialog" aria-expanded="${bipPanelOpen}"><span class="live-bip-face" aria-hidden="true"><span class="live-bip-head"><b class="live-bip-eye"></b><b class="live-bip-eye"></b><i></i></span></span><span class="live-bip-title">БІП <span class="live-bip-status">Допомога</span></span></button></section>`;
 }
 
+// Presentation only: the two lesson engines remain the source of scores.
+function scoreBreakdown({g,parts,pending}){
+ const fmt=new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2});
+ const des=[['sim','s','Симулятор',20,'play'],['quiz','t','Тест',30,'note'],['practice','p','Практика',50,'work']];
+ let total=0;
+ const rows=des.map(([id,key,label,max,pic])=>{
+  const value=Number.isFinite(g[key])?g[key]:null,pts=value===null?0:value*max/100;
+  total+=pts;
+  const {done,started,detail}=parts[id];
+  return '<div class="pupil-breakdown-part" data-part="'+id+'"><dt>'+icon(pic)+' '+label+' · '+max+'%</dt>'+
+   '<dd><strong class="pupil-part-state" data-done="'+done+'">'+(done?'Зараховано':started?'У процесі':'Не розпочато')+'</strong>'+
+   '<span>'+safe(detail)+'</span>'+
+   '<span>'+(value===null?'Ще не додав балів':'До загального результату: '+fmt.format(pts)+' із '+max)+'</span></dd></div>';
+ }).join('');
+ return '<div class="pupil-breakdown"><dl aria-label="Звідки взявся бал">'+rows+'</dl>'+
+  '<p class="pupil-breakdown-total">'+(des.some(([,key])=>Number.isFinite(g[key]))?'Разом: <strong>'+fmt.format(total)+'%</strong> → '+(g.final?'підсумковий':'поточний')+' бал <strong>'+g.mark+' із 12</strong>.':'Поточний бал з’явиться після першого зарахованого результату.')+'</p>'+
+  '<p>'+(pending.length?'<strong>Ще потрібно:</strong> '+safe(pending.join(', '))+'.':'<strong>Готово:</strong> усі три частини зараховано.')+'</p></div>';
+}
 let serial=0;
-window.CyfroVisual={character:(kind,mood)=>mascotArt(kind,mood).replaceAll("baytMetal","portalMetal"+(++serial)),bipMarkup,icon,statusMarkup,sectionIcon:glyph=>icon(({"📘":"book","🎮":"play","🛠":"work","📝":"note","🏆":"trophy","⭐":"spark","★":"spark","✦":"spark","🔎":"search","🎨":"art","💻":"screen","🛡":"shield","🛡️":"shield","🏅":"trophy","🏙":"city","📨":"mail","📄":"note","⇩":"download","🗺":"map"})[glyph]||'spark')};
+window.CyfroVisual={character:(kind,mood)=>mascotArt(kind,mood).replaceAll("baytMetal","portalMetal"+(++serial)),bipMarkup,icon,statusMarkup,scoreBreakdown,sectionIcon:glyph=>icon(({"📘":"book","🎮":"play","🛠":"work","📝":"note","🏆":"trophy","⭐":"spark","★":"spark","✦":"spark","🔎":"search","🎨":"art","💻":"screen","🛡":"shield","🛡️":"shield","🏅":"trophy","🏙":"city","📨":"mail","📄":"note","⇩":"download","🗺":"map"})[glyph]||'spark')};
 })();

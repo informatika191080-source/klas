@@ -34,6 +34,7 @@
   if(range(raw?.simRunRetries,0,10000))s.simRunRetries=raw.simRunRetries;
   else s.simRunRetries=s.simErrors;
   if(range(raw?.simRunHints,0,10000))s.simRunHints=raw.simRunHints;
+  if(raw?.quizReview===true&&s.begun&&s.answers.length)s.quizReview=true;
   if(range(raw?.practicePage,0,s.jobs.length-1))s.practicePage=raw.practicePage;
   if(range(raw?.theoryPage,0,100))s.theoryPage=raw.theoryPage;
   if(c.scenario && raw?.scenario && typeof raw.scenario==='object')s.scenario=raw.scenario;
@@ -155,7 +156,8 @@ function quiz(app,c,host,score,save){
  function quizView(focus=false){
  host.replaceChildren();
  const p=node('section',null,host,'lw-panel');
- const n=s.answers.length;
+ const reviewing=s.quizReview===true&&s.answers.length>0;
+ const n=s.answers.length-Number(reviewing);
  const action=(label,cls='btn')=>{const b=node('button',label,p,cls);b.type='button';return b;};
  if(!s.begun){
   node('h3','Тест · '+c.quiz.length+' запитань',p);
@@ -171,14 +173,21 @@ function quiz(app,c,host,score,save){
  const q=c.quiz[n];node('small','Запитання '+(n+1)+' із '+c.quiz.length,p);
  const h=node('h3',q.prompt,p);h.tabIndex=-1;
  const choices=node('div',null,p,'lw-answers');
- q.choices.forEach((v,i)=>{const b=node('button',v,choices,'navbtn');b.type='button';b.dataset.quizAnswer=String(i);b.dataset.choiceLetter=['А','Б','В','Г'][i];b.onclick=()=>{if(s.answers.length!==n)return;s.answers.push(i);save();
-  choices.querySelectorAll('button').forEach(x=>x.disabled=true);
-  const ok=i===q.answer;const message=ok?'Правильно!':'Ще не так. Правильна відповідь: '+q.choices[q.answer]+'.';
-  const feedback=node('p',message+' '+q.explain,p,'note');feedback.setAttribute('role','status');
-  const next=action(n===c.quiz.length-1?'Переглянути підсумок тесту →':'Далі →');next.dataset.quizNext='';next.onclick=()=>quizView(true);
-  next.focus();score();
- };});
- if(focus)h.focus();
+ q.choices.forEach((v,i)=>{
+  const chosen=reviewing&&s.answers[n]===i;
+  const b=node('button',chosen?v+' · Твоя відповідь':v,choices,'navbtn');
+  b.type='button';b.dataset.quizAnswer=String(i);b.dataset.choiceLetter=['А','Б','В','Г'][i];b.disabled=reviewing;
+  b.onclick=()=>{if(s.answers.length!==n)return;s.answers.push(i);s.quizReview=true;save();score();quizView(true);};
+ });
+ if(reviewing){
+  const ok=s.answers[n]===q.answer;
+  const message=ok?'Правильно!':'Ще не так. Правильна відповідь: '+q.choices[q.answer]+'.';
+  const feedback=node('p',message+' '+q.explain,p,'note');feedback.setAttribute('role','status');feedback.id='quiz-feedback';
+  const next=action(n===c.quiz.length-1?'Переглянути підсумок тесту →':'Далі →');
+  next.dataset.quizNext='';next.setAttribute('aria-describedby',feedback.id);
+  next.onclick=()=>{delete s.quizReview;save();quizView(true);};
+  if(focus)next.focus();
+ }else if(focus)h.focus();
 }
 
  quizView();
