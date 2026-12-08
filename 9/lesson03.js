@@ -21,11 +21,11 @@ return '<template data-theory-card><h2>'+title+'</h2><figure>'+art+'</figure><di
 }).join(''));
 const components=['Клієнт TFTP','Прості служби TCP/IP','Засіб створення документів XPS (Microsoft)'];
 const freshPdf=()=>({step:0,checked:false,enable:false,printer:'',confirm:false});
-const titles=['План інсталяції Recuva','Створи PDF засобами Windows','Деінсталяція без втрати документа'];
+const titles=['План інсталяції Recuva','Створи PDF засобами Windows','Видали програму, збережи файл'];
 const prompts=[
  'Підготуй Recuva на навчальному ПК з Windows 10 x64. У заявці: пакет від видавця, без додаткових програм; наприкінці відкрий і закрий Recuva, не запускаючи сканування. Перетягни потрібні картки з банку в план у правильному порядку. Зайві залиш у банку. Можна також обрати картку і скористатися кнопками переміщення.',
  'Мета: збережи «Пам’ятку класу» як PDF у навчальних «Документах» і перевір, що файл відкривається.',
- 'На ПК більше не потрібен «Нарис 2.4». Збережи «Шкільна афіша.png» і не чіпай програму «Нарис Перегляд». На робочому столі є ярлик і сам документ. Спершу з’ясуй, що стається з програмою після видалення ярлика, потім видали саме програму. Наприкінці відкрий афішу, щоб перевірити, що вона лишилася.'
+ 'Мета: видали з навчального ПК тільки програму «Нарис 2.4». Програму «Нарис Перегляд» і файл «Шкільна афіша.png» залиш. Афішу відкриєш наприкінці, щоб перевірити, що файл збережено.'
 ];
 const planCards={
  source:'Звірити видавця та вимоги пакета Windows x64',
@@ -43,19 +43,19 @@ const firstBank=['options','scan','get','arm','install','ad','run','source','sta
 const explain=[
  'Ти відділив безпечний план від зайвих дій: перевірив джерело й сумісність до запуску пакета, відмовився від додаткової програми та перевірив запуск Recuva без сканування.',
  'Ти знайшов причину, увімкнув потрібний засіб Windows і відкрив готовий PDF. Файл створено без паперового друку й без змін інших компонентів.',
- 'Після видалення ярлика «Нарис 2.4» ще був у списку програм. Після штатної деінсталяції його там немає, а афіша відкривається.'
+ 'Програму «Нарис 2.4» видалено зі списку. Файл «Шкільна афіша.png» залишився на робочому столі та відкривається.'
 ];
 const state=s.scenario?.install03||{};
-const fresh=()=>({bank:[...firstBank],plan:[],selected:'',pdf:freshPdf(),fileView:'desktop',shortcut:true,seen:false,removed:false,target:'',done:[false,false,false]});
+const fresh=()=>({bank:[...firstBank],plan:[],selected:'',pdf:freshPdf(),fileView:'desktop',removed:false,target:'',done:[false,false,false]});
 let data=fresh();
-if([2,3,4].includes(state.version)){
+if([2,3,4,5].includes(state.version)){
  const keys=[...(Array.isArray(state.bank)?state.bank:[]),...(Array.isArray(state.plan)?state.plan:[])];
  if(keys.length===firstBank.length&&new Set(keys).size===keys.length&&keys.every(k=>firstBank.includes(k))){
   data.bank=state.bank.slice();data.plan=state.plan.slice();
  }
  data.done=data.done.map((_,i)=>state.done?.[i]===true);
  data.selected=keys.includes(state.selected)?state.selected:'';
- if(state.version===4&&state.pdf){
+ if(state.version>=4&&state.pdf){
   const p=state.pdf;
   data.pdf.step=Number.isInteger(p.step)&&p.step>=0&&p.step<4?p.step:0;
   data.pdf.checked=p.checked===true;data.pdf.enable=p.enable===true;
@@ -64,24 +64,25 @@ if([2,3,4].includes(state.version)){
  }else if(state.version===3&&data.done[1]&&state.pdf?.file===true){
   data.pdf={step:3,checked:true,enable:true,printer:'pdf',confirm:true};
  }
- data.fileView=['desktop','start','list','confirm','document'].includes(state.fileView)?state.fileView:'desktop';
- data.shortcut=state.shortcut!==false;data.seen=state.seen===true;data.removed=state.removed===true;
+ data.fileView=['desktop','list','confirm','document'].includes(state.fileView)?state.fileView:'desktop';
+ data.removed=data.done[2]||state.removed===true;
+ if(!data.removed&&data.fileView==='document')data.fileView='desktop';
  data.target=['nar','view','archive'].includes(state.target)?state.target:'';
 }else{
  data.done=[6,4,4].map((n,i)=>state.steps?.[i]===n);
  if(data.done[0]){data.plan=[...order];data.bank=firstBank.filter(k=>!order.includes(k));}
- if(data.done[2]){data.shortcut=false;data.seen=true;data.removed=true;data.fileView='document';}
+ if(data.done[2]){data.removed=true;data.fileView='document';}
 }
 const done=()=>data.done;
 // A saved complete run has a summary even if the learner left before pressing Byte's Next.
 let current=0,trophy=done().every(Boolean);
-const record=()=>{s.scenario={install03:{version:4,...data,index:current,trophy}};save();};
+const record=()=>{s.scenario={install03:{version:5,...data,index:current,trophy}};save();};
 document.querySelectorAll('[data-sim-exercise]').forEach(x=>x.remove());
 $('sim-byte-feedback').insertAdjacentHTML('beforebegin',titles.map((t,i)=>'<section class="lw-panel" data-sim-exercise="'+i+'" hidden><p>'+prompts[i]+'</p><div class="g9-lab install-workspace"><div class="os-screen" data-install-screen tabindex="-1"></div><div class="actions" data-install-tools></div><p class="note" data-install-feedback role="status"></p></div></section>').join(''));
 const panels=[...document.querySelectorAll('[data-sim-exercise]')];
 $('sim-exercise-title').insertAdjacentHTML('afterend','<div class="actions" id="install-replay-actions" hidden><button type="button" class="navbtn" id="install-task-replay" hidden>Повторити це завдання</button><button type="button" class="navbtn" id="install-replay">Пройти ще раз</button></div>');
 $('rental-next').hidden=true;
-$('sim-trophy').innerHTML=window.CyfroSimFinish.markup({grade9:true,title:'Симулятор завершено!',description:'План інсталяції, засоби Windows і результат деінсталяції перевірено.',skills:[['Інсталяція','План перевірено'],['Засоби Windows','Друк до PDF'],['Деінсталяція','Програму видалено, документ збережено']]});
+$('sim-trophy').innerHTML=window.CyfroSimFinish.markup({grade9:true,title:'Симулятор завершено!',description:'План інсталяції, засоби Windows і результат деінсталяції перевірено.',skills:[['Інсталяція','План перевірено'],['Засоби Windows','Друк до PDF'],['Деінсталяція','Програму видалено, файл відкривається']]});
 const byte=window.CyfroSuccessCard.create({role:'bayt'}),next=byte.querySelector('button');
 $('sim-byte-feedback').append(byte);byte.querySelector('p').setAttribute('role','status');
 function screen(root,title,rows){
@@ -104,6 +105,14 @@ function renderPlan(root,box){
 const pdfSteps=['Перевірити друк','Увімкнути засіб','Зберегти PDF','Відкрити файл'];
 const pdfButton=(label,key)=>nav(label,key).replace('class="navbtn"','class="btn"');
 const pdfLabels=['Microsoft Print to PDF · зберігає у файл PDF','Принтер кабінету · друкує на папері'];
+function renderSteps(root,labels,step,complete,title){
+ const road=E('ol','',root);road.className='install-pdf-steps';road.dataset.count=String(labels.length);road.setAttribute('aria-label',title);
+ labels.forEach((label,i)=>{
+  const li=E('li','',road);E('span',String(i+1),li);E('strong',label,li);
+  if(i<step||complete)li.dataset.complete='true';
+  if(i===step&&!complete)li.setAttribute('aria-current','step');
+ });
+}
 function renderFeatures(root,box){
  const p=data.pdf;
  if(done()[1]&&p.step!==3){
@@ -111,12 +120,7 @@ function renderFeatures(root,box){
   return;
  }
  root.replaceChildren();
- const road=E('ol','',root);road.className='install-pdf-steps';road.setAttribute('aria-label','Алгоритм друку до PDF');
- pdfSteps.forEach((label,i)=>{
-  const li=E('li','',road);E('span',String(i+1),li);E('strong',label,li);
-  if(i<p.step||done()[1])li.dataset.complete='true';
-  if(i===p.step&&!done()[1])li.setAttribute('aria-current','step');
- });
+ renderSteps(root,pdfSteps,p.step,done()[1],'Алгоритм друку до PDF');
  const card=E('div','',root);card.className='install-pdf-window';
  E('h4',done()[1]?'Результат · Пам’ятка класу.pdf':'Крок '+(p.step+1)+' із 4. '+pdfSteps[p.step],card);
  if(done()[1]){
@@ -171,26 +175,58 @@ function pdfAction(key){
  if(p.step===2&&key==='pdf:save'&&p.confirm){p.step=3;feedback();return;}
  if(p.step===3&&key==='pdf:verify'){feedback('','success');}
 }
-const apps=[['view','Нарис Перегляд'],['archive','Архіватор «Пакунок»'],['nar','Нарис 2.4']];
+const installedApps=[['view','Нарис Перегляд'],['archive','Архіватор «Пакунок»'],['nar','Нарис 2.4']];
+const removalSteps=['Знайти програму','Видалити програму','Перевірити файл'];
+const removeStep=()=>data.removed?2:data.fileView==='desktop'?0:1;
 function renderRemove(root,box){
- const v=data.fileView;
- screen(root,({desktop:'Робочий стіл Windows 10',start:'Пуск · Параметри',list:'Програми та засоби',confirm:'Підтвердження видалення',document:'Перегляд · Шкільна афіша.png'})[v],
- v==='desktop'?[['Ярлик «Нарис»',data.shortcut?'На робочому столі':'У кошику'],['Шкільна афіша.png','На робочому столі']]:v==='confirm'?[['Вибрана програма',apps.find(x=>x[0]===data.target)?.[1]||'—']]:[]);
- if(v==='document'){
-  const preview=E('figure','',root);preview.className='install-poster';E('strong','Шкільна виставка',preview);E('figcaption','П’ятниця · 14:00 · актова зала',preview);
+ const step=removeStep(),v=data.fileView;
+ root.replaceChildren();
+ renderSteps(root,removalSteps,step,done()[2],'Алгоритм деінсталяції програми');
+ const card=E('div','',root);card.className='install-pdf-window';
+ if(done()[2]){
+  E('h4','Перегляд збереженого файла · Шкільна афіша.png',card);
+  const preview=E('figure','',card);preview.className='install-poster';E('strong','Шкільна виставка',preview);E('figcaption','П’ятниця · 14:00 · актова зала',preview);
+  E('p','Програму «Нарис 2.4» видалено. Файл «Шкільна афіша.png» залишився і відкривається.',card);return;
  }
- if(v==='list'){
-  const list=E('div','',root);list.className='install-apps';list.setAttribute('aria-label','Установлені програми');
-  list.innerHTML=apps.filter(([k])=>k!=='nar'||!data.removed).map(([k,name])=>nav(name,'pick-app:'+k).replace('<button ','<button aria-pressed="'+(k===data.target)+'" ')).join('');
+ E('h4','Крок '+(step+1)+' із 3. '+removalSteps[step],card);
+ if(step===0){
+  const list=E('ul','',card);E('li','«Нарис» · ярлик на робочому столі',list);E('li','«Шкільна афіша.png» · файл зображення',list);
+  E('p','Якщо прибрати ярлик, програма залишиться. Щоб знайти саму програму, відкрий список установлених застосунків.',card);
+  box.innerHTML=pdfButton('Відкрити список програм','file:list');return;
  }
- if(done()[2])return;
- box.innerHTML={
- desktop:(data.shortcut?nav('Видалити ярлик «Нарис»','shortcut'):'')+nav('Відкрити «Шкільна афіша.png»','doc')+nav('Пуск','file:start'),
- start:nav('Програми та засоби','file:list')+nav('Закрити меню','file:desktop'),
- list:(data.target?nav('Видалити вибрану програму','remove'):'')+nav('До робочого столу','file:desktop'),
- confirm:nav('Видалити','confirm')+nav('Скасувати','file:list'),
- document:nav('Закрити документ','file:desktop')
- }[v];
+ if(step===1&&v==='confirm'){
+  const app=installedApps.find(([k])=>k===data.target);
+  E('p','Вибрана програма: '+(app?.[1]||'не вибрано')+'.',card);
+  E('p','Звір повну назву із заявкою. Підтвердження стосується програми, а не файла афіші.',card);
+  box.innerHTML=pdfButton('Підтвердити видалення програми','confirm')+nav('Скасувати','file:list');return;
+ }
+ if(step===1){
+  E('p','Обери програму, яку треба видалити. «Нарис Перегляд» має залишитися.',card);
+  const choices=E('fieldset','',card);E('legend','Установлені програми',choices);
+  installedApps.forEach(([k,name])=>{
+   const label=E('label','',choices);label.className='install-toggle';const input=E('input','',label);
+   input.type='radio';input.name='install-remove-app';input.dataset.installApp=k;input.checked=data.target===k;label.append(' '+name);
+  });
+  box.innerHTML=pdfButton('Видалити вибрану програму','remove');return;
+ }
+ E('p','«Нарис 2.4» зник зі списку програм. «Нарис Перегляд» і архіватор залишилися.',card);
+ const list=E('ul','',card);installedApps.filter(([id])=>id!=='nar').forEach(([,name])=>E('li',name,list));
+ E('p','На робочому столі залишився файл «Шкільна афіша.png». Відкрий його, щоб перевірити, що зображення збережено.',card);
+ box.innerHTML=pdfButton('Відкрити файл «Шкільна афіша.png»','doc');
+}
+function removeAction(key){
+ if(key==='file:list'&&!data.removed){data.fileView='list';feedback();return;}
+ if(key==='remove'&&!data.removed){
+  if(!data.target){feedback('Спочатку вибери програму в списку.');return;}
+  data.fileView='confirm';feedback();return;
+ }
+ if(key==='confirm'&&data.fileView==='confirm'){
+  if(data.target!=='nar'){
+   data.fileView='list';data.target='';feedback('Цю програму залишаємо. Звір назву: видалити потрібно «Нарис 2.4».','error');return;
+  }
+  data.removed=true;data.target='';data.fileView='list';feedback();return;
+ }
+ if(key==='doc'&&data.removed){data.fileView='document';feedback('','success');}
 }
 function paint(msg='',focus=false){
  $('sim').dataset.exercise=String(current);
@@ -231,7 +267,7 @@ $('install-task-replay').onclick=()=>{
  const keys=[
   ['bank','plan','selected'],
   ['pdf'],
-  ['fileView','shortcut','seen','removed','target']
+  ['fileView','removed','target']
  ][current];
  for(const key of keys)data[key]=reset[key];
  data.done[current]=false;
@@ -283,6 +319,9 @@ panels[1].onchange=e=>{
  if(i==='pdf'){data.pdf.enable=e.target.checked;record();}
  if(k&&e.target.checked){data.pdf.printer=k;record();}
 };
+panels[2].onchange=e=>{
+ const k=e.target.dataset.installApp;if(k&&e.target.checked){data.target=k;record();}
+};
 panels.forEach((p,i)=>p.onclick=e=>{
  const key=e.target.closest('[data-install-action]')?.dataset.installAction;if(!key||current!==i||done()[i])return;
  if(i===0){
@@ -302,24 +341,7 @@ panels.forEach((p,i)=>p.onclick=e=>{
   feedback('','success');return;
  }
  if(i===1){pdfAction(key);return;}
- if(key.startsWith('file:')){
-  data.fileView=key.slice(5); data.target='';
-  if(data.fileView==='list'&&!data.shortcut&&!data.removed){data.seen=true;feedback('Ярлика вже немає, але «Нарис 2.4» досі встановлено.');return;}
-  feedback();return;
- }
- if(key==='shortcut'){data.shortcut=false;feedback('Ярлик переміщено до кошика. Перевір окремо, що сталося з програмою.');return;}
- if(key==='doc'){
-  data.fileView='document';
-  if(data.removed){feedback('','success');return;}
-  feedback('Афіша відкрилася. Після деінсталяції перевір її ще раз.');return;
- }
- if(key.startsWith('pick-app:')){data.target=key.slice(9);feedback('Вибрано: '+apps.find(x=>x[0]===data.target)[1]+'.');return;}
- if(key==='remove'){data.fileView='confirm';feedback();return;}
- if(key==='confirm'){
-  if(data.target!=='nar'){data.fileView='list';data.target='';feedback('Ця програма не в заявці. Видалення скасовано. Звір повну назву.','error');return;}
-  if(!data.seen){data.fileView='list';data.target='';feedback('Спочатку перевір, чи лишається програма у списку після видалення ярлика.');return;}
-  data.removed=true;data.target='';data.fileView='list';feedback('«Нарис 2.4» видалено. Тепер перевір, чи відкривається афіша.');return;
- }
+ removeAction(key);
 });
 window.CyfroInstallHelp=()=>{
  const p=panels[current],target=p.querySelector('[data-install-screen]');
@@ -334,7 +356,8 @@ window.CyfroInstallHelp=()=>{
   ];
   return [...hints[data.pdf.step],target];
  }
- return ['Ярлик, установлена програма та документ — три різні об’єкти.','Звір назву в списку програм, а після видалення перевір сам документ на робочому столі.',target];
+ if(data.removed)return ['Програми «Нарис 2.4» більше немає в списку.','Відкрий файл «Шкільна афіша.png», щоб перевірити, що його збережено.',target];
+ return ['Файл і ярлик не треба видаляти.','У списку застосунків звір повну назву «Нарис 2.4». «Нарис Перегляд» не видаляй.',target];
 };
 
 const work=[

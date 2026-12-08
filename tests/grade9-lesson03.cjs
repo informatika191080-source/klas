@@ -47,7 +47,7 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   assert(!/TCP\/IP|XPS/.test(await el('[data-install-screen]:visible').innerText()));
   await action('pdf:apply');await check('[data-install-feedback]:visible','Постав галочку');await currentStep('Увімкнути засіб');
   const aligned=async(type)=>{
-   const geometry=await el('[data-sim-exercise="1"] label.install-toggle input[type='+type+']').evaluateAll(els=>els.map(e=>{
+   const geometry=await el('[data-sim-exercise]:visible label.install-toggle input[type='+type+']').evaluateAll(els=>els.map(e=>{
     const input=e.getBoundingClientRect(),label=e.parentElement.getBoundingClientRect();return [input.x,input.width,Math.abs(input.y+input.height/2-label.y-label.height/2)];
    }));
    assert(geometry.length>0&&geometry.every(([x,w,d])=>Math.abs(x-geometry[0][0])<=1&&w>=17&&d<2));
@@ -55,11 +55,12 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   await aligned('checkbox');await el('[data-install-feature="pdf"]').check();await p.reload();assert(await el('[data-install-feature="pdf"]').isChecked());
   // The learner may visit and replay task 3 without losing the checked box in task 2.
   await p.getByRole('button',{name:'Наступне завдання',exact:true}).click();
-  await action('shortcut');await action('file:start');await action('file:list');await action('pick-app:nar');await action('remove');await action('confirm');await action('file:desktop');await action('doc');
+  assert.equal(await el('[data-install-action="doc"]:visible').count(),0);
+  await action('file:list');await aligned('radio');await el('[data-install-app="nar"]').check();await action('remove');await action('confirm');await action('doc');
   await check('#sim-activities-count','виконано 2 із 3');await check('#sim-byte-feedback button','Створи PDF');
   const partial=await p.evaluate(()=>JSON.parse(localStorage.getItem(window.CyfroLesson03.key)).sim);
   assert.deepEqual(partial,[true,false,true]);
-  await p.reload();await click('#install-task-replay');await el('[data-install-action="shortcut"]:visible').waitFor();
+  await p.reload();await click('#install-task-replay');await el('[data-install-action="file:list"]:visible').waitFor();
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem(window.CyfroLesson03.key)).sim),partial);
   await p.getByRole('button',{name:'Попереднє завдання',exact:true}).click();assert(await el('[data-install-feature="pdf"]').isChecked());
   await action('pdf:apply');await currentStep('Зберегти PDF');await aligned('radio');await oneAction();
@@ -67,18 +68,25 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   await el('[data-install-printer="pdf"]').check();await action('pdf:send');await check('[data-install-screen]:visible','Пам’ятка класу.pdf');await oneAction();
   await action('pdf:save');await p.reload();await currentStep('Відкрити файл');assert(!(await el('#sim-byte-feedback').isVisible()));
   await action('pdf:verify');await check('[data-install-screen]:visible','Пам’ятка класу.pdf · 1 сторінка');await check('#sim-byte-feedback','відкрив готовий PDF');await click('#sim-byte-feedback button');
-  await action('doc');await check('[data-install-feedback]:visible','Після деінсталяції');await action('file:desktop');
-  await action('shortcut');await action('file:start');await action('file:list');await check('[data-install-feedback]:visible','досі встановлено');
-  await action('pick-app:nar');await action('remove');await action('confirm');await check('[data-install-feedback]:visible','видалено');
-  assert.equal(await el('[data-install-action="pick-app:nar"]').count(),0);assert(await el('[data-install-action="pick-app:view"]').isVisible());
-  await action('file:desktop');await action('doc');await check('[data-install-screen]:visible','Шкільна виставка');
+  await check('.install-pdf-steps [aria-current=step]:visible','Знайти програму');
+  assert.equal(await el('[data-install-action="doc"]:visible').count(),0);
+  await action('file:list');await check('.install-pdf-steps [aria-current=step]:visible','Видалити програму');
+  await action('remove');await check('[data-install-feedback]:visible','Спочатку вибери');
+  await el('[data-install-app="view"]').check();await action('remove');await check('[data-install-screen]:visible','Вибрана програма: Нарис Перегляд');await action('confirm');
+  await check('[data-install-feedback]:visible','Цю програму залишаємо');
+  await el('[data-install-app="nar"]').check();await action('remove');await action('file:list');assert(await el('[data-install-app="nar"]').isChecked());
+  await action('remove');await p.reload();await check('[data-install-screen]:visible','Вибрана програма: Нарис 2.4');await action('confirm');
+  await check('.install-pdf-steps [aria-current=step]:visible','Перевірити файл');
+  await check('[data-install-screen]:visible','«Нарис Перегляд» і архіватор залишилися');
+  assert(!(await el('#sim-byte-feedback').isVisible()));await action('doc');
+  await check('[data-install-screen]:visible','Шкільна виставка');await check('#sim-byte-feedback','Файл «Шкільна афіша.png» залишився');
   // Leaving after the last correct action must not hide replay behind Byte's Next.
   await el('button[data-route=quiz]').click();await el('button[data-route=sim]').click();
   await el('#install-replay:visible').waitFor();
   assert.equal(await p.getByRole('button',{name:'Пройти ще раз',exact:true}).count(),1);
   await p.reload();await check('#sim-trophy-title','Симулятор завершено');
   assert.equal(await p.getByRole('button',{name:'Пройти ще раз',exact:true}).count(),1);
-  await check('#sim-retry-count','3');await check('#sim-hint-count','1');await fit();
+  await check('#sim-retry-count','4');await check('#sim-hint-count','1');await fit();
   assert.equal(await el('#sim a[href="#quiz"]:visible').count(),1);
   await p.reload();await check('#sim-trophy-title','Симулятор завершено');await click('#sim-trophy-quiz');await click('#quiz-begin');
   for(const i of await p.evaluate(()=>window.CyfroLesson03.quiz.map(x=>x.answer))){await click('[data-quiz-answer="'+i+'"]');await click('[data-quiz-next]');}
