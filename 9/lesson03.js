@@ -79,7 +79,7 @@ const record=()=>{s.scenario={install03:{version:2,...data,index:current,trophy}
 document.querySelectorAll('[data-sim-exercise]').forEach(x=>x.remove());
 $('sim-byte-feedback').insertAdjacentHTML('beforebegin',titles.map((t,i)=>'<section class="lw-panel" data-sim-exercise="'+i+'" hidden><p>'+prompts[i]+'</p><div class="g9-lab install-workspace"><div class="os-screen" data-install-screen tabindex="-1"></div><div class="actions" data-install-tools></div><p class="note" data-install-feedback role="status"></p></div></section>').join(''));
 const panels=[...document.querySelectorAll('[data-sim-exercise]')];
-$('sim-exercise-title').insertAdjacentHTML('beforebegin','<div class="actions" id="install-replay-actions" hidden><button type="button" class="navbtn" id="install-replay">Пройти ще раз</button></div>');
+$('sim-exercise-title').insertAdjacentHTML('afterend','<div class="actions" id="install-replay-actions" hidden><button type="button" class="navbtn" id="install-task-replay" hidden>Повторити це завдання</button><button type="button" class="navbtn" id="install-replay">Пройти ще раз</button></div>');
 $('rental-next').hidden=true;
 $('sim-trophy').innerHTML=window.CyfroSimFinish.markup({grade9:true,title:'Симулятор завершено!',description:'Ти підготував план інсталяції, відновив налаштування Windows і перевірив результат деінсталяції.',skills:[['Інсталяція','План перевірено'],['Засоби Windows','Відновлено стан'],['Деінсталяція','Програму видалено, документ збережено']]});
 const byte=window.CyfroSuccessCard.create({role:'bayt'}),next=byte.querySelector('button');
@@ -153,10 +153,11 @@ function paint(msg='',focus=false){
  $('sim').dataset.exercise=String(current);
  panels.forEach((p,i)=>p.hidden=trophy||i!==current);
  $('sim-trophy').hidden=!trophy;
- $('install-replay-actions').hidden=trophy||!(done().every(Boolean)||s.simBest!==null);
+ $('install-replay-actions').hidden=trophy||!(done().some(Boolean)||s.sim.some(Boolean)||s.simBest!==null);
+ $('install-task-replay').hidden=trophy||!done()[current];
  for(const id of ['sim-pager','sim-activities-count','sim-stage-footer','sim-exercise-title'])$(id).hidden=trophy;
  $('sim-exercise-title').textContent='Завдання '+(current+1)+' із 3 · '+titles[current];
- $('sim-activities-count').textContent='Виконано '+done().filter(Boolean).length+' із 3 завдань.';
+ $('sim-activities-count').textContent='У цьому проходженні виконано '+done().filter(Boolean).length+' із 3 завдань.';
  $('sim-retry-count').textContent=s.simRunRetries;$('sim-hint-count').textContent=s.simRunHints;
  const p=panels[current],box=p.querySelector('[data-install-tools]');
  box.replaceChildren();[renderPlan,renderFeatures,renderRemove][current](p.querySelector('[data-install-screen]'),box);
@@ -179,6 +180,19 @@ function replay(){
  $('sim-exercise-title').tabIndex=-1;$('sim-exercise-title').focus({preventScroll:true});
 }
 $('sim-replay').onclick=$('install-replay').onclick=replay;
+$('install-task-replay').onclick=()=>{
+ if(trophy||!done()[current])return;
+ const reset=fresh();
+ const keys=[
+  ['bank','plan','selected'],
+  ['view','featurePhase','snapshot','applied','draft'],
+  ['fileView','shortcut','seen','removed','target']
+ ][current];
+ for(const key of keys)data[key]=reset[key];
+ data.done[current]=false;
+ // Only the simulation state is reset. Previously credited tasks and score remain.
+ pager.go(current);
+};
 document.addEventListener('grade9:sim-hint',()=>{s.simRunHints=Math.min(10000,s.simRunHints+1);record();});
 function feedback(text,kind){
  const p=panels[current];

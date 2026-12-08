@@ -48,11 +48,27 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   await flags([true,false,false,false,true]);await action('cancel');await check('[data-install-feedback]:visible','відкинуто');await action('view:features');assert(await el('[data-install-feature="3"]').isChecked());
   await flags([true,true,false,true,false]);await p.reload();assert(await el('[data-install-feature="0"]').isChecked());await action('apply');
   await check('[data-install-feedback]:visible','Тимчасові зміни застосовано');
-  await action('view:features');await flags([false,false,true,false,false]);await action('apply');await check('[data-install-feedback]:visible','не збігається');
+  // Reproduce the pupil's screenshot: do task 3 before finishing task 2.
+  await p.getByRole('button',{name:'Наступне завдання',exact:true}).click();
+  const removeNar=async()=>{
+   await action('shortcut');await action('file:start');await action('file:list');
+   await action('pick-app:view');await action('remove');await action('confirm');await check('[data-install-feedback]:visible','не в заявці');
+   await action('pick-app:nar');await action('remove');await action('confirm');await action('file:desktop');await action('doc');
+  };
+  await removeNar();await check('#sim-activities-count','виконано 2 із 3');
+  await check('#sim-byte-feedback button','Засоби Windows');
+  const partial=await p.evaluate(()=>JSON.parse(localStorage.getItem(window.CyfroLesson03.key)).sim);
+  assert.deepEqual(partial,[true,false,true]);
+  await p.reload();await el('#install-task-replay:visible').waitFor();
+  await click('#install-task-replay');await check('#sim-exercise-title','Завдання 3 із 3');
+  await el('[data-install-action="shortcut"]:visible').waitFor();assert(!(await el('#sim-byte-feedback').isVisible()));
+  assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem(window.CyfroLesson03.key)).sim),partial);
+  await p.getByRole('button',{name:'Попереднє завдання',exact:true}).click();
+  await action('view:features');assert(await el('[data-install-feature="0"]').isChecked());assert(await el('[data-install-feature="1"]').isChecked());
+  await flags([false,false,true,false,false]);await action('apply');await check('[data-install-feedback]:visible','не збігається');
   await action('view:features');await flags([false,false,true,true,false]);await action('apply');await check('#sim-byte-feedback','двічі застосував');await check('[data-install-screen]:visible','Вихідний стан відновлено');await click('#sim-byte-feedback button');
   await action('doc');await check('[data-install-feedback]:visible','Після деінсталяції');await action('file:desktop');
   await action('shortcut');await action('file:start');await action('file:list');await check('[data-install-feedback]:visible','досі встановлено');
-  await action('pick-app:view');await action('remove');await action('confirm');await check('[data-install-feedback]:visible','не в заявці');
   await action('pick-app:nar');await action('remove');await action('confirm');await check('[data-install-feedback]:visible','видалено');
   assert.equal(await el('[data-install-action="pick-app:nar"]').count(),0);assert(await el('[data-install-action="pick-app:view"]').isVisible());
   await action('file:desktop');await action('doc');await check('[data-install-screen]:visible','Шкільна виставка');
