@@ -8,10 +8,13 @@
 .os-fields .practice-field{min-width:0;margin:0}
 .os-fields .practice-field input,.os-fields .practice-field textarea{width:100%;box-sizing:border-box}
 [data-os-action][aria-pressed=true],[data-read][aria-pressed=true]{outline:2px solid currentColor;outline-offset:2px}
-[data-mission="os"] [hidden]{display:none!important}
-[data-mission="os"] .g9-lab .actions{display:flex;flex-wrap:wrap;gap:.55rem}
-[data-mission="os"] .g9-lab .actions button{text-align:left}
-[data-mission="os"] .g9-lab .note{margin:.7rem 0}
-html[data-grade9-lesson="02"] [data-mission="systems"]{visibility:hidden}
+:is([data-mission="os"],[data-mission="install"]) [hidden]{display:none!important}
+:is([data-mission="os"],[data-mission="install"]) .g9-lab .actions{display:flex;flex-wrap:wrap;gap:.55rem}
+:is([data-mission="os"],[data-mission="install"]) .g9-lab .actions button{text-align:left}
+:is([data-mission="os"],[data-mission="install"]) .g9-lab .note{margin:.7rem 0}
+html:is([data-grade9-lesson="02"],[data-grade9-lesson="03"]) [data-mission="systems"]{visibility:hidden}
 .grade9-report .pupil-lesson{margin:.75rem 0;padding:.75rem;border:1px solid #b9cee2;border-radius:12px}
 .grade9-report .pupil-lesson h3{margin:0 0 .45rem}
+
+[data-mission="install"] .install-toggle{display:flex;min-height:44px;align-items:center;gap:.5em;cursor:pointer}
+[data-mission="install"] [data-install-tools] fieldset{flex:1 0 100%;min-width:0;margin:.35rem 0}

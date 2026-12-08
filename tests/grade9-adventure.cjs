@@ -128,7 +128,7 @@ for(let i=0;i<4;i++){await field('l'+i+'t',ltype[i]);await field('l'+i+'p',lwhy[
 await click('[data-check="1"]');
 await click('[data-route=progress]');
 console.log(width,await txt('#result-heading'),await txt('#g9-pending'));assert(!(await txt('#result-heading')).includes('поточний'));
-await p.goto(base+'/9/progress.html');await wait('#g9Completed','1 із 2');
+await p.goto(base+'/9/progress.html');await wait('#g9Completed','1 із 3');
 await p.goto(base+'/9/game.html#sim');await wait('#sim-trophy-title','Симулятор завершено!');
 await click('#sim-replay');await wait('#sim-activities-count','0 із 3');
 await wait('#g9-part-sim','70%');

@@ -5,7 +5,8 @@
  const get=id=>document.getElementById(id),mission=!!document.querySelector('[data-mission]');
  const stages=['theory','sim','quiz','practice','progress'];
  const names=['Теорія','Симулятор','Тест','Практика','Результат'];
- const isOS=document.documentElement.dataset.grade9Lesson==='02';
+ const lesson=document.documentElement.dataset.grade9Lesson;
+ const modern=lesson==='02'||lesson==='03';
  const baseHints={
   theory:['Порівняй складові на прикладі бібліотеки: чи це людина, фізичний пристрій, програма або запис?','У прикладі зі штрихкодом знайди, де дані отримали, записали, опрацювали й передали.'],
   sim:["Зчитай бірку велосипеда на стійці. Код з’явиться в рядку «Результат сканування».","Шукай кнопку «Зчитати бірку» під малюнком велосипеда. Журнал ще не має змінитися."],
@@ -13,8 +14,8 @@
   practice:['У першій роботі обери установу. Потім запиши, які дані вона зберігає, хто ними користується та навіщо.','Щоб скласти схему, введи хто й які дані передає в обох напрямках. У другій роботі відкрий список програм і джерела ліцензій.'],
   progress:['Перевір три розділи, які дають бал. Якщо якогось ще немає, повернись до нього.', 'Чернетка власної схеми не змінює автоматичний бал.']
  };
- const hints=isOS?window.CyfroLesson02.hints:baseHints;
- const simHelp=()=>isOS?window.CyfroOSHelp():rentalHints[activeSim()];
+ const hints=modern?(lesson==='03'?window.CyfroLesson03:window.CyfroLesson02).hints:baseHints;
+ const simHelp=()=>modern?(lesson==='03'?window.CyfroInstallHelp():window.CyfroOSHelp()):rentalHints[activeSim()];
  const stageNow=()=>stages.includes(location.hash.slice(1))?location.hash.slice(1):'theory';
  let open=false,stage=stageNow(),reply='',origin,lit,wait;
  const feedback=new Map(),levels=new Map(),fails=new Map();
@@ -23,7 +24,7 @@
   ['Обери файл на робочому столі й запусти відповідну програму.','Текстовий документ відкриває Word. Перевір, яка програма працює з архівами ZIP.'],
   ['Відкрий умови пакета й перевір, на скільки ПК він дозволяє встановити редактор.','Пакет А має дозвіл на один ПК. Пакет Б дозволяє встановлення на обидва.']
  );
- const activeSim=()=>{const e=Number(get('sim')?.dataset.exercise||0);if(e>0)return e+3;const el=document.querySelector('[data-rental-card][aria-current="step"]');return el?Number(el.dataset.rentalCard):3;};
+ const activeSim=()=>{const e=Number(get('sim')?.dataset.exercise||0);if(modern)return e;if(e>0)return e+3;const el=document.querySelector('[data-rental-card][aria-current="step"]');return el?Number(el.dataset.rentalCard):3;};
  const selected=()=>stage==='sim'?activeSim():0;
  const key=()=>stage+':'+selected();
  function context(){
@@ -47,12 +48,12 @@
   if(stage==='sim')document.dispatchEvent(new Event('grade9:sim-hint'));
   return 'Підказка '+i+' із 2. '+tip;
  }
- function error(){const f=(stage==='practice'&&isOS?feedback.get('practice:'+get('practice')?.querySelector('[data-practice-card]:not([hidden])')?.dataset.practiceCard):feedback.get(stage));return f?.status==='error'?f.message:'Немає нової помилки для пояснення. '+context().text;}
+ function error(){const f=(stage==='practice'&&modern?feedback.get('practice:'+get('practice')?.querySelector('[data-practice-card]:not([hidden])')?.dataset.practiceCard):feedback.get(stage));return f?.status==='error'?f.message:'Немає нової помилки для пояснення. '+context().text;}
  function target(){
   if(!mission)return get('grade9-cta')||document.querySelector('main a');
   if(stage==='sim'){
    if(get('sim-trophy')&&!get('sim-trophy').hidden)return get('sim-trophy-quiz');
-   if(isOS)return simHelp()[2];
+   if(modern)return simHelp()[2];
    const panel=document.querySelector('[data-sim-exercise]:not([hidden])');
    return panel?.querySelector('[data-rental-current="true"], [data-lab-file], [data-lab-package]')||get('sim-pager')?.querySelector('button.btn:not(:disabled)')||get('rental-next');
   }
@@ -101,7 +102,7 @@
  document.addEventListener('input',e=>{if(e.target.matches('textarea, input'))idle();});
  document.addEventListener('grade9:feedback',({detail:d})=>{
   feedback.set(d.stage,d);
-  feedback.set(d.stage+':'+(d.stage==='sim'||d.stage==='theory'||(isOS&&d.stage==='practice')?d.item:0),d);
+  feedback.set(d.stage+':'+(d.stage==='sim'||d.stage==='theory'||(modern&&d.stage==='practice')?d.item:0),d);
   if(d.status==='success'){fails.set(key(),0);if(offer())offer().hidden=true;clearTimeout(wait);return;}
   if(d.status==='error'){
    const count=(fails.get(key())||0)+1;fails.set(key(),count);

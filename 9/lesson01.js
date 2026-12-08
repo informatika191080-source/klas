@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-if(document.documentElement.dataset.grade9Lesson==='02')return;
+if(document.documentElement.dataset.grade9Lesson)return;
 const A=window.CyfroAdventure,c=window.CyfroLesson01,$=id=>document.getElementById(id);
 const app=A.open(c),s=app.s;
 const save=()=>{if(!app.save())$('storage-note').hidden=false;};

@@ -10,7 +10,11 @@
   {id:'02',number:2,url:'game.html?lesson=02',world:'os',title:window.CyfroLesson02.title,
    cover:'os-cover.svg',alt:'Схема зв’язку програми, операційної системи, драйвера й пристрою',
    description:'З’ясуй, як ОС керує пристроями, перевір сумісність редактора та склади паспорт ПК.',
-   config:window.CyfroLesson02,skills:s=>[s.sim[0]||s.sim[2],s.jobs.some(j=>j.best!==null),s.sim[1],s.sim[0]]}
+   config:window.CyfroLesson02,skills:s=>[s.sim[0]||s.sim[2],s.jobs.some(j=>j.best!==null),s.sim[1],s.sim[0]]},
+  {id:'03',number:3,url:'game.html?lesson=03',world:'install',title:window.CyfroLesson03.title,
+   cover:'install-cover.svg',alt:'Пакет встановлення та список програм на екрані',
+   description:'Установи навчальну копію Recuva, досліди засоби Windows і розрізни видалення ярлика та програми.',
+   config:window.CyfroLesson03,skills:s=>[s.sim[1],s.jobs.some(j=>j.best!==null),s.sim[0]||s.sim[2],s.sim[2]]}
  ];
  window.CyfroGrade9Lessons=lessons;
 })();
