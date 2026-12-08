@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 310" role="img" aria-labelledby="t">
+<title id="t">Поїзд біля цифрової каси</title>
+<defs><linearGradient id="b" x2=".8" y2="1"><stop stop-color="#e4fbff"/><stop offset="1" stop-color="#8ecbff"/></linearGradient><linearGradient id="e" x2="0" y2="1"><stop stop-color="#26bdc4"/><stop offset="1" stop-color="#125e9e"/></linearGradient><linearGradient id="f" x2="0" y2="1"><stop stop-color="#fff7cb"/><stop offset="1" stop-color="#f9bc45"/></linearGradient></defs>
+<rect x="20" y="28" width="430" height="256" rx="44" fill="url(#b)"/>
+<ellipse cx="233" cy="248" rx="174" ry="13" fill="#346d98" opacity=".23"/>
+<path d="M65 235h252m-245 9h246" stroke="#6387ab" stroke-width="5" stroke-linecap="round"/>
+<path d="M77 139h176a69 69 0 0 1 69 69v18H75a18 18 0 0 1-18-18v-49a20 20 0 0 1 20-20Z" fill="url(#e)" stroke="#124376" stroke-width="3"/>
+<path d="M59 195h258" stroke="#f7d25e" stroke-width="9"/>
+<path d="M251 153q37 1 51 36h-51Z" fill="#c9f6ff" stroke="#164975" stroke-width="3"/>
+<rect x="82" y="153" width="52" height="34" rx="9" fill="#b6edff" stroke="#164975" stroke-width="3"/>
+<rect x="147" y="153" width="52" height="34" rx="9" fill="#b6edff" stroke="#164975" stroke-width="3"/>
+<circle cx="103" cy="226" r="13" fill="#173b65"/><circle cx="267" cy="226" r="13" fill="#173b65"/>
+<g transform="translate(269 63) rotate(11)">
+<rect width="137" height="90" rx="11" fill="url(#f)" stroke="#955518" stroke-width="3"/>
+<path d="M101 7v76" stroke="#a57035" stroke-width="2" stroke-dasharray="5 6"/>
+<path d="M15 28h64m-64 17h58m-58 17h36" stroke="#654828" stroke-width="5" stroke-linecap="round"/>
+<path d="m111 48 6 6 10-14" fill="none" stroke="#267853" stroke-width="4" stroke-linecap="round"/>
+</g>
+</svg>

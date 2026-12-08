@@ -1,0 +1,27 @@
+/* Lesson 05 practice, scoped to its own two workspaces. */
+.isp h3,.isp h4,.isp h5{margin-block:.65rem .45rem}
+.isp .isp-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start;gap:.9rem}
+.isp .isp-columns>section{min-width:0}
+.isp .isp-detail,.isp .isp-result{padding:.8rem;border:1px solid #b8d4ee;border-radius:.75rem;margin:.55rem 0;background:#eff7ff;color:#20416a}
+.isp .isp-device{border:1px solid #bad2e8;border-radius:.55rem;background:#fff;color:#20416a;padding:.6rem;margin:.5rem 0}
+.isp table{border-collapse:collapse;inline-size:100%;font-size:.9rem}
+.isp caption{text-align:start;font-weight:700;margin-block-end:.35rem}
+.isp td,.isp th{padding:.3rem;border:1px solid #b8d4ee;text-align:start;overflow-wrap:anywhere}
+.isp td small{display:block}
+.isp .isp-deck-view{display:grid;gap:.35rem}
+.isp .isp-deck-view strong{font-size:1.1rem}
+.isp .isp-slide{border:1px solid #a4cceb;background:#fff;color:#20416a;border-radius:.8rem;overflow:hidden;margin:.4rem 0}
+.isp .isp-slide header{padding:.65rem .8rem;background:#12497a;color:#fff}
+.isp .isp-slide header h3{color:inherit;margin:.25rem 0 0}
+.isp .isp-slide header span{font-size:.85rem}
+.isp .isp-slide dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;padding:0 .65rem;margin:.65rem 0}
+.isp .isp-slide dl div{min-width:0;background:#edf7ff;border-radius:.45rem;padding:.38rem}
+.isp .isp-slide dt{font-size:.85rem;font-weight:700;margin-bottom:.3rem}
+.isp .isp-slide dd{margin:0;overflow-wrap:anywhere}
+.isp .isp-slide .navbtn{width:100%;text-align:start}
+.isp .isp-slide footer{padding:0 .7rem .7rem;font-size:.85rem}
+.isp .isp-switch [aria-pressed="true"],.isp .isp-pool [aria-pressed="true"]{outline:2px solid #286996;outline-offset:2px}
+.isp button{min-height:44px;white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.isp [role="status"]:empty{display:none}
+@media(max-width:740px){.isp .isp-columns{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.isp .isp-slide dl{grid-template-columns:minmax(0,1fr)}}

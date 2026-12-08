@@ -1,0 +1,10 @@
+#information-systems .is5-window{background:#fff;color:#193e62;min-width:0}
+#information-systems .is5-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+#information-systems label{display:block;color:#193e62;font-weight:700}
+#information-systems select{display:block;width:100%;min-height:44px;max-width:100%;font:inherit;color:#12375d;background:#fff;border:1px solid #87afce;border-radius:.45rem;padding:.45rem;margin:.25rem 0 .45rem}
+#information-systems .is5-proof,#information-systems .is5-ticket{padding:.65rem .8rem;border:1px solid #9bc8e4;border-radius:.7rem;background:#e9f6ff;color:#143559;overflow-wrap:anywhere}
+#information-systems .is5-proof ul,.is5-seats{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:.3rem 0 .1rem;margin:.3rem 0}
+#information-systems .is5-ticket{display:grid;gap:.3rem;margin:.6rem 0;border-left:5px solid #157b80}
+#information-systems .is5-status:empty{display:none}
+#information-systems button,#information-systems select{min-height:44px;white-space:normal}
+@media(max-width:620px){#information-systems .is5-fields{grid-template-columns:1fr}}

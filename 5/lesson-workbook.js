@@ -31,6 +31,7 @@ const fresh=()=>({layout:2,tab:0,card:0,seen:[],opened:false,jobs:[0,1].map(()=>
 function buildOptions(spec,i){const order=i===0?[2,3,0,1]:[1,3,2,0];return [...spec[2].map(row=>row[1]),spec[3]].map((_,j)=>order[j]);}
 function clean(id,value){
  const s=fresh(),x=value||{},u=unitFor(id);const oldTab=bound(x.tab,5);s.tab=x.layout===2?bound(x.tab,4):oldTab===1?0:Math.max(0,oldTab-1);s.card=bound(x.card,u.cards.length-1);s.seen=Array.isArray(x.seen)&&x.seen.includes(0)?[0]:[];
+ if(id==='information-systems'){s.quizVersion=2;s.systemsPractice=window.CyfroSystemsPractice.clean(x.systemsPractice);}
  if(buildSpecs(id)){
   s.practiceVersion=x.practiceVersion===1||(!x.practiceVersion&&x.jobs?.some(j=>j?.attempts>0||j?.note||j?.choices?.some(v=>[0,1,2].includes(v))))?1:2;
   s.quizVersion=x.quizVersion===2||(!x.quizVersion&&!x.begun&&!x.answers?.length)?2:1;
@@ -48,6 +49,8 @@ function clean(id,value){
 }
 function get(id){if(!ram.has(id)){let v;try{v=JSON.parse(localStorage.getItem(prefix+id));}catch{}ram.set(id,clean(id,v));}return ram.get(id);}
 function save(id){try{localStorage.setItem(prefix+id,JSON.stringify(get(id)));}catch{}}
+function systemsActive(id,s){return id==='information-systems'&&window.CyfroSystemsPractice.started?.(s);}
+function recordSim(id,score){if(id!=='information-systems'||!Number.isInteger(score)||score<40||score>100)return;const s=get(id);s.sim=Math.max(s.sim??0,score);save(id);}
 function snapshot(){return Object.fromEntries(routes.filter(id=>{try{return ram.has(id)||localStorage.getItem(prefix+id)!==null;}catch{return ram.has(id);}}).map(id=>[id,get(id)]));}
 function reset(){ram.clear();buildSelection.clear();for(const id of routes)try{localStorage.removeItem(prefix+id);}catch{}}
 function restore(data){reset();for(const id of routes)if(data?.[id]){ram.set(id,clean(id,data[id]));save(id);}}
@@ -73,13 +76,13 @@ function cardProgress(id,s=peek(id)){
  const sim=simStatus(id);
  const milestones={1:sim.done,2:s.jobs.every(j=>j.best!==null),3:s.answers.length===12};
  const parts=Object.values(milestones).filter(Boolean).length;
- const started=!!(parts||sim.started||sim.part||s.opened||s.card||s.seen.length||s.begun||s.answers.length||s.sim!==null||
+ const started=!!(systemsActive(id,s)||parts||sim.started||sim.part||s.opened||s.card||s.seen.length||s.begun||s.answers.length||s.sim!==null||
    s.jobs.some(j=>j.attempts||j.hint||j.note||j.choices.some(x=>x>=0)||j.draft?.some(x=>x>=0)));
  const status=parts===3?'complete':started?'active':'new';
  let tab=0;
  if(status==='complete')tab=4;
  else if(status==='active'){
-  const assessedStarted=!!(parts||sim.started||sim.part||s.begun||s.answers.length||s.jobs.some(j=>j.attempts||j.hint||j.note||j.choices.some(x=>x>=0)||j.draft?.some(x=>x>=0)));
+  const assessedStarted=!!(systemsActive(id,s)||parts||sim.started||sim.part||s.begun||s.answers.length||s.jobs.some(j=>j.attempts||j.hint||j.note||j.choices.some(x=>x>=0)||j.draft?.some(x=>x>=0)));
   if(s.tab>=1&&s.tab<=3&&!milestones[s.tab])tab=s.tab;
   else if(s.tab===0&&!s.seen.includes(0)&&!assessedStarted)tab=0;
   else tab=sectionOrder.find(n=>n>=1&&n<=3&&!milestones[n])??0;
@@ -154,7 +157,7 @@ function diagram(id,title,example){
   const nodes=city.models?.[index]||[];
   return '<div class="lw-illustration city-concept"><span class="city-concept-icon" aria-hidden="true"></span><strong>'+esc(title)+'</strong>'+(nodes.length?'<ul class="city-concept-nodes" aria-label="Схема поняття">'+nodes.map(label=>'<li>'+esc(label)+'</li>').join('')+'</ul>':'')+'<span class="lw-illustration-example">'+esc(example)+'</span></div>';
  }
- const key=Object.keys(units).find(k=>units[k]===unitFor(id)),index=unitFor(id).cards.findIndex(c=>c[0]===title);const art=key==='networks'&&index>=0&&index<6?'<img class="city-topic-art" src="../assets/theory/networks-'+index+'.webp" alt="" decoding="async">':'';const nodes=cityExamples[key]?.[index]||[];const model=window.CyfroCityModels.model(key,index,nodes,id);return '<div class="lw-illustration">'+art+(isMain(id)?'':'<strong>'+esc(title)+'</strong>')+(!art?model:'')+'<span class="lw-illustration-example">'+esc(example)+'</span></div>';}
+ const key=Object.keys(units).find(k=>units[k]===unitFor(id)),index=unitFor(id).cards.findIndex(c=>c[0]===title);const art=key==='networks'&&index>=0&&index<6?'<img class="city-topic-art" src="../assets/theory/networks-'+index+'.webp" alt="" decoding="async">':'';const nodes=cityExamples[key]?.[index]||[];const model=key==='information-systems'?window.CyfroInformationSystemsArt(index):window.CyfroCityModels.model(key,index,nodes,id);return '<div class="lw-illustration">'+art+(isMain(id)?'':'<strong>'+esc(title)+'</strong>')+(!art?model:'')+'<span class="lw-illustration-example">'+esc(example)+'</span></div>';}
 function theory(id){const s=get(id),u=unitFor(id),[title,body,example]=u.cards[s.card];return '<section class="lw-card"><figure>'+diagram(id,title,example)+'</figure><article><small>Картка '+(s.card+1)+' із '+u.cards.length+'</small><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p>'+pager('card',s.card,u.cards.length)+'</article></section>';}
 function pager(type,index,num){return '<div class="lw-pager">'+btn(type+'-', '←','navbtn','aria-label="Попередня картка" '+(!index?'disabled':''))+'<span>'+Array.from({length:num},(_,i)=>'<i class="'+(i===index?'current':'')+'"></i>').join('')+'</span>'+btn(type+'+','→','btn','aria-label="Наступна картка" '+(index===num-1?'disabled':''))+'</div>';}
 const buildSelection=new Map();
@@ -167,7 +170,7 @@ function practiceBuilder(id,specs){
   return '<article class="lw-panel city-practice-window" data-practice-card="'+i+'"><div class="city-work-title"><span>Практична робота</span></div><small>Робота '+(i+1)+' із 2</small><p>'+esc(brief)+'</p>'+board+'<p class="tiny" role="status">'+(locked?'Перевірку завершено.':picked==null?'Вибери картку матеріалу, потім місце в чернетці.':'Матеріал вибрано. Натисни відповідний рядок чернетки.')+'</p><div class="practice-pool" aria-label="Матеріали проєкту">'+remaining.map(v=>btn('pick'+i+'-'+v,esc(pool[v]),'navbtn','aria-pressed="'+(picked===v)+'" '+(locked?'disabled':''))).join('')+'</div>'+btn('clearDraft'+i,'Очистити чернетку','navbtn',locked?'disabled':'')+'<details><summary>Критерії перевірки</summary><ul>'+slots.map(([label])=>'<li>'+esc(label)+': доречний зміст у відповідному рядку.</li>').join('')+'</ul></details><p>'+(j.best===null?'Ще не перевірено':'Найкращий результат: '+j.best+'%')+' · Спроб: '+j.attempts+'/3</p>'+btn('hint'+i,'Підказка (−10%)','navbtn',locked||j.hint?'disabled':'')+(j.hint?'<p>'+esc(hint)+'</p>':'')+btn('submit'+i,'Перевірити матеріал','btn',locked?'disabled':'')+'<p role="status" data-job-note="'+i+'"></p></article>';
  }).join('')+'</div>';
 }
-function practice(id){const specs=buildSpecs(id);if(specs&&get(id).practiceVersion===2)return practiceBuilder(id,specs);const s=get(id),u=assessmentUnitFor(id,s);return '<p>Виконуй обидві роботи на сайті. Кожна дає половину результату за практику. Спроби мають вагу 100%, 70% і 40%; підказка зменшує результат наступної перевірки на 10 відсоткових пунктів.</p><div class="lw-grid">'+u.tasks.map(([name,desc,fields],i)=>{
+function practice(id){if(id==='information-systems')return window.CyfroSystemsPractice.render(get(id));const specs=buildSpecs(id);if(specs&&get(id).practiceVersion===2)return practiceBuilder(id,specs);const s=get(id),u=assessmentUnitFor(id,s);return '<p>Виконуй обидві роботи на сайті. Кожна дає половину результату за практику. Спроби мають вагу 100%, 70% і 40%; підказка зменшує результат наступної перевірки на 10 відсоткових пунктів.</p><div class="lw-grid">'+u.tasks.map(([name,desc,fields],i)=>{
  const job=s.jobs[i],locked=job.attempts>=3||job.best===100;
  return '<article class="lw-panel city-practice-window"><div class="city-work-title"><i aria-hidden="true"></i><span>Практична робота</span></div><small>Робота '+(i+1)+' із 2</small><h2>'+esc(name)+'</h2><p>'+esc(desc)+'</p><div class="cm-task-fields">'+fields.map(f=>'<span>'+esc(f[0])+'</span>').join('')+'</div>'+(id==='slide-studio'?btn('tab1','Відкрити редактор слайдів'):'')+'<details><summary>Критерії перевірки</summary><p>'+esc(fields.map(f=>f[0]).join('; '))+'. Кожне правильне рішення дає половину результату за цю роботу.</p></details>'+fields.map(([label,options],k)=>{const order=(i+k)%2?[2,0,1]:[1,2,0];return '<label>'+esc(label)+'<select data-job="'+i+'" data-field="'+k+'" '+(locked?'disabled':'')+'><option value="-1">Обери відповідь</option>'+order.map(n=>'<option value="'+n+'" '+(job.choices[k]===n?'selected':'')+'>'+esc(options[n])+'</option>').join('')+'</select></label>';}).join('')+'<label>Мій висновок<textarea data-lw-note="'+i+'" maxlength="1200" rows="3" placeholder="Як перевірив свій результат?">'+esc(job.note)+'</textarea></label><p>'+(job.best===null?'Ще не перевірено':'Найкращий результат: '+job.best+'%')+' · Спроб: '+job.attempts+'/3</p>'+btn('hint'+i,'Підказка (−10%)','navbtn',locked?'disabled':'')+(job.hint?'<p>'+esc(u.steps[i?3:1])+'</p>':'')+btn('submit'+i,'Перевірити роботу','btn',locked?'disabled':'')+'<p role="status" data-job-note="'+i+'"></p></article>';}).join('')+'</div>';}
 function quiz(id){const s=get(id),u=unitFor(id),n=s.answers.length;
@@ -196,8 +199,9 @@ function bind(id){
   }
   main.insertAdjacentHTML('afterbegin',header(id));main.insertAdjacentHTML('beforeend',footer(id));main.querySelectorAll('.lw-header [data-go],.lw-foot [data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  }
- else window.CyfroMission={title:u.title,help:()=>[u.cards[s.card][1],'',(s.practiceVersion===2?'Вибери картку матеріалу, потім натисни відповідний рядок чернетки.':'Відкрий критерії роботи та заповни обидва поля.'),'Обери відповідь на поточне запитання.','Переглянь результати та критерії оцінювання.'][s.tab],branches:()=>[],locate:()=>main.querySelector('h2')?.scrollIntoView({block:'center'})};
+ else window.CyfroMission={title:u.title,help:()=>[u.cards[s.card][1],'',(id==='information-systems'?window.CyfroSystemsPractice.help(s):s.practiceVersion===2?'Вибери картку матеріалу, потім натисни відповідний рядок чернетки.':'Відкрий критерії роботи та заповни обидва поля.'),'Обери відповідь на поточне запитання.','Переглянь результати та критерії оцінювання.'][s.tab],branches:()=>[],locate:()=>main.querySelector('h2')?.scrollIntoView({block:'center'})};
  function redraw(){save(id);render();const h=document.querySelector('.lw-card h2,.lw-panel h2,.lw-header h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}
+ if(id==='information-systems'&&s.tab===2)window.CyfroSystemsPractice.bind(main,s,{save:()=>save(id),redraw});
  let lastScore;
  function sync(){if(!main.isConnected)return;
   // Use the current attempt's stage, not the previously earned result.
@@ -247,5 +251,5 @@ function bind(id){
  });
 }
 function report(){const entries=Object.keys(snapshot());if(!entries.length)return '';return '<details class="panel lw-report-summary"><summary>Оцінки за пригоди · 12-бальна шкала</summary><p class="tiny">Розгорни картку пригоди, щоб побачити складники оцінки та що залишилося виконати.</p><div class="lw-report-grid">'+entries.map(id=>'<details class="lw-report-item"><summary>'+esc(id.startsWith('city/')?'Міська заявка '+id.slice(5):units[id].title)+'<span>'+(!hasGrade(grade(id))?'Ще не оцінено':(grade(id).final?'Підсумкова':'Поточна')+' · '+grade(id).mark+'/12')+'</span></summary>'+bar(id)+'</details>').join('')+'</div></details>';}
-window.CyfroWorkbook={get,view,bind,cardProgress,openFromCard,visit,reading:id=>routes.includes(id)&&get(id).tab!==1,restore,snapshot,reset,grade,report,question,quizQuestion,scoreRows};
+window.CyfroWorkbook={get,view,bind,recordSim,cardProgress,openFromCard,visit,reading:id=>routes.includes(id)&&get(id).tab!==1,restore,snapshot,reset,grade,report,question,quizQuestion,scoreRows};
 })();
