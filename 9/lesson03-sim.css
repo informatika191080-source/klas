@@ -1,0 +1,24 @@
+[data-grade9-lesson="03"] .install-workspace .os-screen{min-width:0}
+.install-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;align-items:start}
+.install-board .install-column{min-width:0;border:1px solid #a9c7de;border-radius:.75rem;background:#eff7ff;padding:.45rem}
+.install-board h4{margin:.25rem 0 .5rem;font-size:1rem}
+.install-board ol{margin:0;padding:0;list-style:none;display:grid;gap:.35rem}
+.install-board .install-card{width:100%;min-height:44px;text-align:left;border:1px solid #799ebd;border-radius:.6rem;background:white;color:#1b3c60;padding:.35rem .4rem;font:inherit;font-size:.9rem;line-height:1.25;overflow-wrap:anywhere;display:flex;align-items:center;gap:.35rem;cursor:grab}
+.install-card span{touch-action:none;display:grid;place-content:center;flex:0 0 26px;min-height:34px;color:#27608b}
+.install-card[aria-pressed="true"]{outline:2px solid #126890;outline-offset:-2px;background:#deefff}
+.install-board .install-drop-end{min-height:42px;display:grid;place-content:center;border:1px dashed #5f86a6;border-radius:.5rem;color:#31516d;text-align:center;font-size:.8rem;padding:.2rem}
+[data-drag-target="plan"] [data-install-list="plan"],[data-drag-target="bank"] [data-install-list="bank"]{outline:2px dashed #16739a;outline-offset:2px}
+.install-workspace [data-install-tools]{flex-wrap:wrap}
+.install-workspace [data-install-feedback]:empty{display:none}
+.install-workspace [data-install-feedback]{overflow-wrap:anywhere}
+.install-workspace fieldset{min-width:0;margin:0 0 .65rem}
+.install-workspace .install-toggle{min-height:42px;align-items:center;overflow-wrap:anywhere}
+.install-apps{display:grid;gap:.4rem;justify-items:start}
+.install-apps [aria-pressed="true"]{outline:2px solid #126890}
+.install-poster{display:grid;gap:.5rem;margin:.4rem 0;padding:1rem;border-radius:.75rem;background:#d8ecff;color:#193a60;text-align:center}
+.install-feature-table{width:100%;table-layout:fixed;font-size:clamp(.77rem,2.4vw,1rem);text-align:left;border-collapse:collapse}
+.install-feature-table th:first-child{width:47%}
+.install-feature-table th,.install-feature-table td{padding:.4rem .25rem;overflow-wrap:anywhere;border-bottom:1px solid #a9c7de;color:#183d61}
+@media(max-width:630px){
+ .install-board .install-column:nth-child(2){position:sticky;top:4.5rem}
+}

@@ -20,47 +20,133 @@ words.map((word,j)=>'<rect x="44" y="'+(17+j*55)+'" width="332" height="35" rx="
 return '<template data-theory-card><h2>'+title+'</h2><figure>'+art+'</figure><div><p>'+rule+'</p><p class="note"><b>Приклад.</b> '+example+'</p></div></template>';
 }).join(''));
 const components=['Клієнт TFTP','Прості служби TCP/IP','Засіб створення документів XPS (Microsoft)'];
-const titles=['Майстер інсталяції Recuva','Засоби Windows','Видалення ярлика й програми'];
-const prompts=['Відкрий навчальну сторінку видавця. Установи Recuva у моделі, запусти й закрий вікно. Сканувати нічого не потрібно.',
-'Застосуй завдання з інструкційної картки: у моделі ввімкни клієнт TFTP і прості служби TCP/IP, вимкни засіб XPS. Підтвердь зміни, а потім віднови початковий стан.',
-'Прибери ярлик навчального редактора, перевір запис у списку програм, а тоді видали сам редактор штатною командою.'];
-const sequences=[
- [['source','Сторінка видавця'],['get','Завантажити навчальний пакет'],['start','Відкрити інсталятор'],['install','Встановити Recuva'],['run','Запустити Recuva'],['close','Закрити вікно']],
- [['features','Відкрити засоби Windows'],['apply','ОК · застосувати зміни'],['restore','Відкрити засоби знову'],['restore-ok','ОК · відновити стан']],
- [['shortcut','Прибрати ярлик'],['apps','Відкрити список програм'],['uninstall','Видалити навчальний редактор'],['confirm','Підтвердити видалення']]
+const extras=['Служби друку й документів','Компоненти .NET Framework 3.5'];
+const featureNames=[...components,...extras];
+const original=[false,false,true,true,false], requested=[true,true,false,true,false];
+const titles=['План інсталяції Recuva','Засоби Windows','Деінсталяція без втрати документа'];
+const prompts=[
+ 'Підготуй Recuva на навчальному ПК з Windows 10 x64. У заявці: пакет від видавця, без додаткових програм; наприкінці відкрий і закрий Recuva, не запускаючи сканування. Перетягни потрібні картки з банку в план у правильному порядку. Зайві залиш у банку. Можна також обрати картку і скористатися кнопками переміщення.',
+ 'Для тимчасової перевірки ввімкни клієнт TFTP і прості служби TCP/IP, вимкни засіб XPS. Інші компоненти не змінюй. Знайди потрібне вікно через Панель керування. Зафіксуй вихідний стан, застосуй зміни й поверни весь ПК до вихідного стану. Це модель, не налаштування твого комп’ютера.',
+ 'На ПК більше не потрібен «Нарис 2.4». Збережи «Шкільна афіша.png» і не чіпай програму «Нарис Перегляд». На робочому столі є ярлик і сам документ. Спершу з’ясуй, що стається з програмою після видалення ярлика, потім видали саме програму. Наприкінці відкрий афішу, щоб перевірити, що вона лишилася.'
 ];
+const planCards={
+ source:'Звірити видавця та вимоги пакета Windows x64',
+ get:'Завантажити перевірений пакет Windows x64',
+ start:'Відкрити завантажений інсталятор',
+ options:'У майстрі зняти пропозицію встановити додаткову програму',
+ install:'Підтвердити встановлення й дочекатися завершення',
+ run:'Відкрити Recuva, перевірити запуск і закрити вікно',
+ ad:'Завантажити пакет із рекламного банера',
+ arm:'Вибрати пакет Windows Arm64, бо він теж 64-розрядний',
+ scan:'Запустити сканування диска для перевірки встановлення'
+};
+const order=['source','get','start','options','install','run'];
+const firstBank=['options','scan','get','arm','install','ad','run','source','start'];
 const explain=[
- 'Recuva з’явилася в списку лише після інсталяції. Відкриття навчального вікна підтвердило запуск.',
- 'Зміни набули чинності після «ОК». Повторним застосуванням ти відновив початкові стани всіх трьох компонентів.',
- 'Без ярлика редактор залишався в списку. Лише штатне видалення прибрало програму в моделі.'
+ 'Ти відділив безпечний план від зайвих дій: перевірив джерело й сумісність до запуску пакета, відмовився від додаткової програми та перевірив запуск Recuva без сканування.',
+ 'Ти двічі застосував налаштування. Спочатку набув чинності тимчасовий стан, потім усі засоби повернулися до стану зі знімка.',
+ 'Після видалення ярлика «Нарис 2.4» ще був у списку програм. Після штатної деінсталяції його там немає, а афіша відкривається.'
 ];
 const state=s.scenario?.install03||{};
-let steps=sequences.map((v,i)=>Number.isInteger(state.steps?.[i])?Math.max(0,Math.min(v.length,state.steps[i])):0);
-let flags=[0,1,2].map((_,i)=>typeof state.flags?.[i]==='boolean'?state.flags[i]:i===2);
-const done=()=>steps.map((v,i)=>v===sequences[i].length);
+const cloneFlags=(v,base)=>base.map((x,i)=>typeof v?.[i]==='boolean'?v[i]:x);
+const fresh=()=>({bank:[...firstBank],plan:[],selected:'',view:'desktop',featurePhase:0,snapshot:null,applied:[...original],draft:[...original],fileView:'desktop',shortcut:true,seen:false,removed:false,target:'',done:[false,false,false]});
+let data=fresh();
+if(state.version===2){
+ const keys=[...(Array.isArray(state.bank)?state.bank:[]),...(Array.isArray(state.plan)?state.plan:[])];
+ if(keys.length===firstBank.length&&new Set(keys).size===keys.length&&keys.every(k=>firstBank.includes(k))){
+  data.bank=state.bank.slice();data.plan=state.plan.slice();
+ }
+ data.done=data.done.map((_,i)=>state.done?.[i]===true);
+ data.selected=keys.includes(state.selected)?state.selected:'';
+ data.view=['desktop','control','programs','features','settings','devices'].includes(state.view)?state.view:'desktop';
+ data.featurePhase=state.featurePhase===1?1:0;
+ data.snapshot=Array.isArray(state.snapshot)?cloneFlags(state.snapshot,original):null;
+ data.applied=cloneFlags(state.applied,original);
+ data.draft=cloneFlags(state.draft,data.applied);
+ data.fileView=['desktop','start','list','confirm','document'].includes(state.fileView)?state.fileView:'desktop';
+ data.shortcut=state.shortcut!==false;data.seen=state.seen===true;data.removed=state.removed===true;
+ data.target=['nar','view','archive'].includes(state.target)?state.target:'';
+}else{
+ data.done=[6,4,4].map((n,i)=>state.steps?.[i]===n);
+ if(data.done[0]){data.plan=[...order];data.bank=firstBank.filter(k=>!order.includes(k));}
+ if(data.done[1]){data.snapshot=[...original];data.featurePhase=1;data.view='programs';}
+ if(data.done[2]){data.shortcut=false;data.seen=true;data.removed=true;data.fileView='document';}
+}
+const done=()=>data.done;
 let current=0,trophy=state.trophy===true&&done().every(Boolean);
-const record=()=>{s.scenario={install03:{steps,flags,index:current,trophy}};save();};
+const record=()=>{s.scenario={install03:{version:2,...data,index:current,trophy}};save();};
 document.querySelectorAll('[data-sim-exercise]').forEach(x=>x.remove());
-$('sim-byte-feedback').insertAdjacentHTML('beforebegin',titles.map((t,i)=>'<section class="lw-panel" data-sim-exercise="'+i+'" hidden><p>'+prompts[i]+'</p><div class="g9-lab"><div class="os-screen" data-install-screen aria-live="polite"></div><div class="actions" data-install-tools></div><p class="note" data-install-feedback role="status"></p></div></section>').join(''));
+$('sim-byte-feedback').insertAdjacentHTML('beforebegin',titles.map((t,i)=>'<section class="lw-panel" data-sim-exercise="'+i+'" hidden><p>'+prompts[i]+'</p><div class="g9-lab install-workspace"><div class="os-screen" data-install-screen tabindex="-1"></div><div class="actions" data-install-tools></div><p class="note" data-install-feedback role="status"></p></div></section>').join(''));
 const panels=[...document.querySelectorAll('[data-sim-exercise]')];
 $('rental-next').hidden=true;
-$('sim-trophy').innerHTML=window.CyfroSimFinish.markup({grade9:true,title:'Симулятор завершено!',description:'Майстер, компоненти Windows і правильне видалення перевірено в навчальній моделі.',skills:[['Інсталяція','Запущено Recuva'],['Засоби Windows','Відновлено стан'],['Деінсталяція','Ярлик і програма розрізнені']]});
+$('sim-trophy').innerHTML=window.CyfroSimFinish.markup({grade9:true,title:'Симулятор завершено!',description:'Ти підготував план інсталяції, відновив налаштування Windows і перевірив результат деінсталяції.',skills:[['Інсталяція','План перевірено'],['Засоби Windows','Відновлено стан'],['Деінсталяція','Програму видалено, документ збережено']]});
 const byte=window.CyfroSuccessCard.create({role:'bayt'}),next=byte.querySelector('button');
 $('sim-byte-feedback').append(byte);byte.querySelector('p').setAttribute('role','status');
 function screen(root,title,rows){
  root.replaceChildren();E('h4',title,root);const list=E('dl','',root);
  rows.forEach(([label,value])=>{E('dt',label,list);E('dd',value,list);});
 }
-const suffix=(i)=>i===0?[
- ['Джерело',steps[0]?'Сторінка видавця · Recuva для Windows':'Ще не відкрито'],
- ['Пакет',steps[0]>=2?'Навчальний пакет отримано':'Ще не отримано'],
- ['Програма',steps[0]>=4?'Recuva є у списку програм':'Не встановлено'],
- ['Вікно',steps[0]===3?'Майстер інсталяції':steps[0]===5?'Recuva · навчальний майстер відновлення':steps[0]===6?'Закрито':'Не відкрито']
-]:i===1?components.map((v,j)=>[v,((steps[1]===2||steps[1]===3)?j!==2:j===2)?'Увімкнено':'Вимкнено']):[
- ['Ярлик на робочому столі',steps[2]?'Немає':'Є'],
- ['Список програм',steps[2]>=4?'Редактор вилучено':steps[2]>=2?'Навчальний редактор є у списку':'Ще не відкрито'],
- ['Документи учня','Шкільна афіша збережена']
-];
+const outside=(id)=>({desktop:'Робочий стіл Windows 10',control:'Панель керування · Категорії',programs:'Програми та засоби',features:'Увімкнення або вимкнення засобів Windows',settings:'Параметри · Система',devices:'Обладнання та звук'})[id];
+const nav=(label,key)=>button(label,key);
+const row=(i,vals)=>[featureNames[i],vals[i]?'Увімкнено':'Вимкнено'];
+function renderPlan(root,box){
+ const lists=['bank','plan'];
+ root.innerHTML='<div class="install-board">'+lists.map(k=>{
+  const title=k==='bank'?'Банк карток':'Порядок інсталяції';
+  return '<section class="install-column"><h4 id="install-'+k+'">'+title+'</h4><ol data-install-list="'+k+'" aria-labelledby="install-'+k+'">'+data[k].map((id)=>'<li data-install-card="'+id+'" draggable="'+!done()[0]+'"><button class="install-card" type="button" data-install-action="pick:'+id+'" aria-pressed="'+(data.selected===id)+'" '+(done()[0]?'disabled':'')+'><span aria-hidden="true">⠿</span> '+planCards[id]+'</button></li>').join('')+'<li class="install-drop-end" data-install-end="'+k+'">'+(data[k].length?'Кінець списку':'Перетягни картку сюди')+'</li></ol></section>';
+ }).join('')+'</div>';
+ if(!done()[0]){
+  const at=data.plan.indexOf(data.selected);const move=(name,key,ok)=>nav(name,key).replace('<button ','<button '+(ok?'':'disabled '));
+  box.innerHTML=move('Додати до плану','move:plan',data.bank.includes(data.selected))+move('До банку','move:bank',at>=0)+move('Вище','up',at>0)+move('Нижче','down',at>=0&&at<data.plan.length-1)+nav('Перевірити план','check-plan');
+ }
+}
+function renderFeatures(root,box){
+ const v=data.view;
+ screen(root,outside(v),v==='features'?[]:v==='programs'?[['Журнал',done()[1]?'Вихідний стан відновлено':data.featurePhase?'Тимчасові зміни застосовано':'Тимчасові зміни ще не застосовано']]:[]);
+ if(v==='features'&&!done()[1]){
+  const field=E('fieldset','',root);E('legend','Додаткові компоненти',field);
+  featureNames.forEach((name,i)=>{
+   const label=E('label','',field);label.className='install-toggle';const input=E('input','',label);
+   input.type='checkbox';input.dataset.installFeature=i;input.checked=data.draft[i];label.append(' '+name);
+  });
+ }
+ if(data.snapshot){
+  const journal=E('details','',root);journal.open=v==='features';E('summary','Знімок і застосований стан',journal);
+  const table=E('table','',journal);table.className='install-feature-table';
+  const head=E('tr','',E('thead','',table));['Засіб','Знімок','Поточний стан'].forEach(v=>{E('th',v,head).scope='col';});
+  const body=E('tbody','',table);featureNames.forEach((name,i)=>{const tr=E('tr','',body);E('th',name,tr).scope='row';E('td',row(i,data.snapshot)[1],tr);E('td',row(i,data.applied)[1],tr);});
+ }
+ if(done()[1])return;
+ box.innerHTML={
+ desktop:nav('Параметри','view:settings')+nav('Панель керування','view:control'),
+ settings:nav('До робочого столу','view:desktop'),
+ control:nav('Обладнання та звук','view:devices')+nav('Програми','view:programs')+nav('До робочого столу','view:desktop'),
+ devices:nav('До Панелі керування','view:control'),
+ programs:nav('Увімкнення або вимкнення засобів Windows','view:features')+nav('До Панелі керування','view:control'),
+ features:(data.snapshot?'':nav('Зберегти знімок стану','snapshot'))+nav('ОК · застосувати','apply')+nav('Скасувати','cancel')
+ }[v];
+}
+const apps=[['view','Нарис Перегляд'],['archive','Архіватор «Пакунок»'],['nar','Нарис 2.4']];
+function renderRemove(root,box){
+ const v=data.fileView;
+ screen(root,({desktop:'Робочий стіл Windows 10',start:'Пуск · Параметри',list:'Програми та засоби',confirm:'Підтвердження видалення',document:'Перегляд · Шкільна афіша.png'})[v],
+ v==='desktop'?[['Ярлик «Нарис»',data.shortcut?'На робочому столі':'У кошику'],['Шкільна афіша.png','На робочому столі']]:v==='confirm'?[['Вибрана програма',apps.find(x=>x[0]===data.target)?.[1]||'—']]:[]);
+ if(v==='document'){
+  const preview=E('figure','',root);preview.className='install-poster';E('strong','Шкільна виставка',preview);E('figcaption','П’ятниця · 14:00 · актова зала',preview);
+ }
+ if(v==='list'){
+  const list=E('div','',root);list.className='install-apps';list.setAttribute('aria-label','Установлені програми');
+  list.innerHTML=apps.filter(([k])=>k!=='nar'||!data.removed).map(([k,name])=>nav(name,'pick-app:'+k).replace('<button ','<button aria-pressed="'+(k===data.target)+'" ')).join('');
+ }
+ if(done()[2])return;
+ box.innerHTML={
+ desktop:(data.shortcut?nav('Видалити ярлик «Нарис»','shortcut'):'')+nav('Відкрити «Шкільна афіша.png»','doc')+nav('Пуск','file:start'),
+ start:nav('Програми та засоби','file:list')+nav('Закрити меню','file:desktop'),
+ list:(data.target?nav('Видалити вибрану програму','remove'):'')+nav('До робочого столу','file:desktop'),
+ confirm:nav('Видалити','confirm')+nav('Скасувати','file:list'),
+ document:nav('Закрити документ','file:desktop')
+ }[v];
+}
 function paint(msg='',focus=false){
  $('sim').dataset.exercise=String(current);
  panels.forEach((p,i)=>p.hidden=trophy||i!==current);
@@ -69,20 +155,14 @@ function paint(msg='',focus=false){
  $('sim-exercise-title').textContent='Завдання '+(current+1)+' із 3 · '+titles[current];
  $('sim-activities-count').textContent='Виконано '+done().filter(Boolean).length+' із 3 завдань.';
  $('sim-retry-count').textContent=s.simRunRetries;$('sim-hint-count').textContent=s.simRunHints;
- const p=panels[current], pos=steps[current];
- const box=p.querySelector('[data-install-tools]');
- screen(p.querySelector('[data-install-screen]'),titles[current]+' · навчальна модель',suffix(current));
- if(!done()[current]){
-  const check=current===1&&(pos===1||pos===3)?'<fieldset><legend>'+(pos===1?'Познач заплановані зміни':'Поверни початкові прапорці')+'</legend>'+components.map((v,i)=>'<label class="install-toggle"><input type="checkbox" data-install-feature="'+i+'" '+(flags[i]?'checked':'')+'> '+v+'</label>').join('')+'</fieldset>':'';
-  const [key,label]=sequences[current][pos];
-  box.innerHTML=check+button(label,key)+(current===0&&pos===0?button('Відкрити сторонню рекламу','ad'):'');
- }else box.replaceChildren();
+ const p=panels[current],box=p.querySelector('[data-install-tools]');
+ box.replaceChildren();[renderPlan,renderFeatures,renderRemove][current](p.querySelector('[data-install-screen]'),box);
  p.querySelector('[data-install-feedback]').textContent=msg;
  $('sim-byte-feedback').hidden=trophy||!done()[current];
  if(!trophy&&done()[current]){
   const n=done().indexOf(false);next.textContent=n<0?'Далі: підсумок симулятора →':'Далі: '+titles[n]+' →';
-  byte.querySelector('p').textContent=explain[current];if(focus)next.focus();
- }else if(focus){box.querySelector('input,button')?.focus({preventScroll:true});}
+  byte.querySelector('p').textContent=explain[current];if(focus)next.focus({preventScroll:true});
+ }else if(focus){p.querySelector('input,button')?.focus({preventScroll:true});}
 }
 let ready=false;
 const pager=A.pager($('sim-pager'),{count:3,index:Number.isInteger(state.index)?state.index:0,previousLabel:'Попереднє завдання',nextLabel:'Наступне завдання',change(i){
@@ -90,26 +170,107 @@ const pager=A.pager($('sim-pager'),{count:3,index:Number.isInteger(state.index)?
  if(ready){$('sim-exercise-title').tabIndex=-1;$('sim-exercise-title').focus({preventScroll:true});$('sim').scrollIntoView({block:'start'});}ready=true;
 }});
 next.onclick=()=>{const n=done().indexOf(false);if(n>=0){pager.go(n);return;}trophy=true;paint();record();$('sim-trophy-title').focus();};
-$('sim-replay').onclick=()=>{steps=[0,0,0];flags=[false,false,true];trophy=false;s.simRunHints=0;s.simRunRetries=0;pager.go(0);paint();record();$('sim-exercise-title').focus();};
+$('sim-replay').onclick=()=>{data=fresh();trophy=false;s.simRunHints=0;s.simRunRetries=0;pager.go(0);paint();record();$('sim-exercise-title').focus();};
 document.addEventListener('grade9:sim-hint',()=>{s.simRunHints=Math.min(10000,s.simRunHints+1);record();});
-panels.forEach((p,i)=>{
- p.onchange=e=>{const f=e.target.dataset.installFeature;if(f!==undefined){flags[Number(f)]=e.target.checked;record();}};
- p.onclick=e=>{
+function feedback(text,kind){
+ const p=panels[current];
+ if(kind==='error'){if(!s.sim[current])app.simulator(current,false);s.simRunRetries=Math.min(10000,s.simRunRetries+1);}
+ if(kind==='success'){data.done[current]=true;if(!s.sim[current])app.simulator(current,true);}
+ paint(text,kind==='success');record();score();dispatch('rental',0);
+ if(!kind||kind==='error'){const region=p.querySelector(text?'[data-install-feedback]':'[data-install-screen]');region.tabIndex=-1;region.focus({preventScroll:true});}
+ if(kind)dispatch('feedback',{stage:'sim',item:current,status:kind,message:text||explain[current]});
+}
+const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+function moveCard(id,to,before,focus=true){
+ if(!firstBank.includes(id)||!['bank','plan'].includes(to)||before===id||done()[0])return;
+ for(const k of ['bank','plan'])data[k]=data[k].filter(x=>x!==id);
+ const n=data[to].indexOf(before);data[to].splice(n<0?data[to].length:n,0,id);data.selected=id;
+ paint(planCards[id]+' · '+(to==='bank'?'у банку':'позиція '+(data.plan.indexOf(id)+1)+' у плані')+'.');record();
+ if(focus)panels[0].querySelector('[data-install-action="pick:'+id+'"]')?.focus({preventScroll:true});
+}
+const board=panels[0];
+let dragging='',touchDrag=null,suppressTouchClick=0;
+const cardAt=el=>el?.closest('[data-install-card]')?.dataset.installCard;
+const targetAt=el=>{
+ const list=el?.closest('[data-install-list]');
+ return list&&board.contains(list)?[list.dataset.installList,cardAt(el)]:null;
+};
+board.addEventListener('dragstart',e=>{dragging=cardAt(e.target)||'';if(dragging){e.dataTransfer.setData('text/plain',dragging);e.dataTransfer.effectAllowed='move';}});
+board.addEventListener('dragover',e=>{if(dragging&&targetAt(e.target)){e.preventDefault();e.dataTransfer.dropEffect='move';}});
+board.addEventListener('drop',e=>{const t=targetAt(e.target);if(dragging&&t){e.preventDefault();moveCard(dragging,...t,false);}dragging='';});
+board.addEventListener('dragend',()=>{dragging='';});
+board.addEventListener('pointerdown',e=>{const id=cardAt(e.target);if(e.pointerType==='touch'&&id&&!done()[0])touchDrag={id,pointer:e.pointerId,x:e.clientX,y:e.clientY,active:false};});
+board.addEventListener('pointermove',e=>{
+ if(!touchDrag||touchDrag.pointer!==e.pointerId)return;
+ if(Math.hypot(e.clientX-touchDrag.x,e.clientY-touchDrag.y)>8){touchDrag.active=true;board.setPointerCapture(e.pointerId);}
+ if(touchDrag.active)board.dataset.dragTarget=targetAt(document.elementFromPoint(e.clientX,e.clientY))?.[0]||'';
+});
+board.addEventListener('pointerup',e=>{
+ if(!touchDrag||touchDrag.pointer!==e.pointerId)return;
+ const {id,active}=touchDrag;touchDrag=null;delete board.dataset.dragTarget;
+ if(active){suppressTouchClick=Date.now()+400;const t=targetAt(document.elementFromPoint(e.clientX,e.clientY));if(t)moveCard(id,...t,false);}
+});
+board.addEventListener('pointercancel',()=>{touchDrag=null;delete board.dataset.dragTarget;});
+panels[1].onchange=e=>{const i=e.target.dataset.installFeature;if(i!==undefined){data.draft[Number(i)]=e.target.checked;record();}};
+panels.forEach((p,i)=>p.onclick=e=>{
  const key=e.target.closest('[data-install-action]')?.dataset.installAction;if(!key||current!==i||done()[i])return;
- const msg=key==='ad'?'Не використовуй сторонню рекламу. Відкрий сторінку видавця.':key==='apply'&&(!flags[0]||!flags[1]||flags[2])?'Потрібні два ввімкнені мережеві компоненти і вимкнений XPS.':key==='restore-ok'&&(flags[0]||flags[1]||!flags[2])?'Звір початковий стан: мережеві компоненти вимкнено, XPS увімкнено.':'';
- if(msg){if(!s.sim[i])app.simulator(i,false);s.simRunRetries=Math.min(10000,s.simRunRetries+1);p.querySelector('[data-install-feedback]').textContent=msg;dispatch('feedback',{stage:'sim',item:i,status:'error',message:msg});record();score();return;}
- if(sequences[i][steps[i]][0]!==key)return;
- steps[i]++;const finished=done()[i];if(finished&&!s.sim[i])app.simulator(i,true);
- paint('',true);record();score();dispatch('rental',0);
- if(finished)dispatch('feedback',{stage:'sim',item:i,status:'success',message:explain[i]});
- };
+ if(i===0){
+  if(key.startsWith('pick:')){
+   if(Date.now()<suppressTouchClick)return;
+   data.selected=key.slice(5);paint('Вибрано: '+planCards[data.selected]+'.');record();p.querySelector('[data-install-action="'+key+'"]').focus({preventScroll:true});return;
+  }
+  if(key.startsWith('move:')){moveCard(data.selected,key.slice(5));return;}
+  if(key==='up'||key==='down'){
+   const k=data.plan.indexOf(data.selected);if(k>=0)moveCard(data.selected,'plan',data.plan[k+(key==='up'?-1:2)]);return;
+  }
+  if(data.plan.length!==order.length){feedback('У плані має бути шість потрібних дій. Решта залишаються в банку.');return;}
+  if(!same(data.plan,order)){
+   const msg=data.plan.some(x=>!order.includes(x))?'У плані є дія, що не відповідає заявці. Звір джерело пакета, архітектуру й мету перевірки.':'Дії підібрано, але порядок не працює. Перевір, що має статися до завантаження, запуску майстра та першого відкриття програми.';
+   feedback(msg,'error');return;
+  }
+  feedback('','success');return;
+ }
+ if(i===1){
+  if(key.startsWith('view:')){
+   data.view=key.slice(5);if(data.view==='features')data.draft=data.applied.slice();
+   feedback();return;
+  }
+  if(key==='snapshot'){data.snapshot=data.applied.slice();feedback('Вихідний стан збережено. Він залишається в журналі.');return;}
+  if(key==='cancel'){data.view='programs';data.draft=data.applied.slice();feedback('Незастосовані зміни відкинуто.');return;}
+  if(!data.snapshot){feedback('Ще немає знімка. Збережи початковий стан, перш ніж застосувати зміни.');return;}
+  data.applied=data.draft.slice();data.view='programs';
+  if(!data.featurePhase&&same(data.applied,requested)){data.featurePhase=1;feedback('Тимчасові зміни застосовано. Відкрий засоби ще раз і віднови початковий стан за знімком.');return;}
+  if(data.featurePhase&&same(data.applied,data.snapshot)){feedback('','success');return;}
+  feedback(data.featurePhase?'Поточний стан не збігається зі знімком. Порівняй обидва стовпчики журналу.':'Зміни застосовано, але стан не відповідає заявці. Перевір три зазначені засоби й не змінюй решту.','error');return;
+ }
+ if(key.startsWith('file:')){
+  data.fileView=key.slice(5); data.target='';
+  if(data.fileView==='list'&&!data.shortcut&&!data.removed){data.seen=true;feedback('Ярлика вже немає, але «Нарис 2.4» досі встановлено.');return;}
+  feedback();return;
+ }
+ if(key==='shortcut'){data.shortcut=false;feedback('Ярлик переміщено до кошика. Перевір окремо, що сталося з програмою.');return;}
+ if(key==='doc'){
+  data.fileView='document';
+  if(data.removed){feedback('','success');return;}
+  feedback('Афіша відкрилася. Після деінсталяції перевір її ще раз.');return;
+ }
+ if(key.startsWith('pick-app:')){data.target=key.slice(9);feedback('Вибрано: '+apps.find(x=>x[0]===data.target)[1]+'.');return;}
+ if(key==='remove'){data.fileView='confirm';feedback();return;}
+ if(key==='confirm'){
+  if(data.target!=='nar'){data.fileView='list';data.target='';feedback('Ця програма не в заявці. Видалення скасовано. Звір повну назву.','error');return;}
+  if(!data.seen){data.fileView='list';data.target='';feedback('Спочатку перевір, чи лишається програма у списку після видалення ярлика.');return;}
+  data.removed=true;data.target='';data.fileView='list';feedback('«Нарис 2.4» видалено. Тепер перевір, чи відкривається афіша.');return;
+ }
 });
 window.CyfroInstallHelp=()=>{
+ const p=panels[current],target=p.querySelector('[data-install-screen]');
  if(done()[current])return ['Завдання виконано. Перейди далі.','Натисни жовту кнопку Байта.',next];
- const pos=steps[current], [key,label]=sequences[current][pos],p=panels[current];
- if(current===1&&(pos===1||pos===3))return [pos===1?'Зміни прапорці лише для трьох зазначених засобів.':'Поверни стан із початку завдання.',pos===1?'Увімкни перші два, вимкни XPS і натисни «ОК».':'Вимкни перші два, увімкни XPS і натисни «ОК».',p.querySelector('input')];
- return ['Подивися на стан у навчальному вікні, а потім виконай наступну дію.','Потрібна кнопка «'+label+'».',p.querySelector('[data-install-action="'+key+'"]')];
+ if(current===0)return ['Спочатку перевір, чи картка взагалі потрібна за заявкою.','Відділи підготовку пакета, налаштування майстра і перевірку запуску. Які дії залежать від попередніх?',target];
+ if(current===1)return data.featurePhase?['Порівняй застосований стан зі знімком.','Поверни кожен прапорець, що відрізняється, і застосуй зміни. «Скасувати» лишить попередній застосований стан.',target]:
+ ['Додаткові засоби належать до Windows, а не до пристроїв.','Шукай їх у категорії «Програми» Панелі керування. Знімок фіксує застосований стан, не чернетку.',target];
+ return ['Ярлик, установлена програма та документ — три різні об’єкти.','Звір назву в списку програм, а після видалення перевір сам документ на робочому столі.',target];
 };
+
 const work=[
  {title:'Реєстр програм і засобів Windows',intro:'Відкрий обидва вікна навчального ПК. Порахуй програми й додай їхні розміри. Потім запиши, які два засоби увімкнули та який вимкнули. У кінці звіту занотуй, що сталося після відновлення.',
  data:{programs:['Програми та засоби',[['Медіапрогравач «Хвиля»','24 МБ'],['Редактор «Нарис»','36 МБ'],['Архіватор «Пакунок»','12 МБ']]],features:['Журнал змін',[[components[0],'Вимкнено → увімкнено → вимкнено'],[components[1],'Вимкнено → увімкнено → вимкнено'],[components[2],'Увімкнено → вимкнено → увімкнено']]]},

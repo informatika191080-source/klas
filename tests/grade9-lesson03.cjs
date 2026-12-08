@@ -17,19 +17,45 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   await click('[data-adventure-card=install] .adventure-card-button');await check('#theory-position','1 із 8');
   await p.getByRole('button',{name:'Наступна картка'}).click();await p.reload();await check('#theory-position','2 із 8');await fit();
   await click('#theory-next');
-  const action=k=>click('[data-install-action='+k+']');
-  await action('ad');await check('[data-install-feedback]:visible','сторонню рекламу');
+  const action=k=>click('[data-install-action="'+k+'"]:visible');
+  const card=id=>el('[data-install-card="'+id+'"]');
+  const plan=()=>el('[data-install-list=plan] [data-install-card]').evaluateAll(e=>e.map(x=>x.dataset.installCard));
+  const cdp=width===390?await p.context().newCDPSession(p):null;
+  const drag=async(id,dest)=>{
+   const source=card(id).locator('span'),target=el('[data-install-end='+dest+']');
+   if(!cdp)return card(id).dragTo(target);
+   await el(".install-board").evaluate(e=>window.scrollBy(0,e.getBoundingClientRect().top-150));await source.scrollIntoViewIfNeeded();
+   const s=await source.boundingBox(),t=await target.boundingBox(),a={x:s.x+s.width/2,y:s.y+s.height/2},z={x:t.x+t.width/2,y:t.y+t.height/2};
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:(a.x+z.x)/2,y:(a.y+z.y)/2}]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[z]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  };
+  await drag('get','plan');assert.deepEqual(await plan(),['get']);
+  await p.reload();assert.deepEqual(await plan(),['get']);
   await click('[data-bip-open]');await click('#bip-dialog [data-bip-action=hint]');await check('#bip-dialog','Підказка 1 із 2');await click('#bip-dialog [data-bip-action=locate]');
-  assert(await el('[data-install-action=source]').evaluate(e=>e===document.activeElement));
-  for(const a of ['source','get','start','install','run','close'])await action(a);
-  await check('#sim-byte-feedback','Відповідь перевірено');await click('#sim-byte-feedback button');await action('features');
-  await action('apply');await check('[data-install-feedback]:visible','два ввімкнені');
+  assert(await el('[data-install-screen]:visible').evaluate(e=>e===document.activeElement));
+  for(const id of ['source','start','options','install','run']){await action('pick:'+id);await action('move:plan');}
+  await action('check-plan');await check('[data-install-feedback]:visible','порядок не працює');
+  await action('pick:source');await action('up');assert.deepEqual(await plan(),['source','get','start','options','install','run']);
+  await action('check-plan');await check('#sim-byte-feedback','Відповідь перевірено');await click('#sim-byte-feedback button');
+  await action('view:settings');await action('view:desktop');await action('view:control');await action('view:devices');await action('view:control');
+  await action('view:programs');await action('view:features');
+  await action('apply');await check('[data-install-feedback]:visible','Ще немає знімка');
+  await action('snapshot');
   async function flags(v){for(const [i,f] of v.entries())await el('[data-install-feature="'+i+'"]').setChecked(f);}
-  await flags([true,true,false]);await p.reload();assert(await el('[data-install-feature="0"]').isChecked());
-  await action('apply');await action('restore');await flags([false,false,true]);await action('restore-ok');await click('#sim-byte-feedback button');
-  await action('shortcut');await action('apps');await check('[data-install-screen]:visible','є у списку');
-  await action('uninstall');await action('confirm');await click('#sim-byte-feedback button');
-  await check('#sim-retry-count','2');await check('#sim-hint-count','1');await fit();
+  await flags([true,false,false,false,true]);await action('cancel');await check('[data-install-feedback]:visible','відкинуто');await action('view:features');assert(await el('[data-install-feature="3"]').isChecked());
+  await flags([true,true,false,true,false]);await p.reload();assert(await el('[data-install-feature="0"]').isChecked());await action('apply');
+  await check('[data-install-feedback]:visible','Тимчасові зміни застосовано');
+  await action('view:features');await flags([false,false,true,false,false]);await action('apply');await check('[data-install-feedback]:visible','не збігається');
+  await action('view:features');await flags([false,false,true,true,false]);await action('apply');await check('#sim-byte-feedback','двічі застосував');await check('[data-install-screen]:visible','Вихідний стан відновлено');await click('#sim-byte-feedback button');
+  await action('doc');await check('[data-install-feedback]:visible','Після деінсталяції');await action('file:desktop');
+  await action('shortcut');await action('file:start');await action('file:list');await check('[data-install-feedback]:visible','досі встановлено');
+  await action('pick-app:view');await action('remove');await action('confirm');await check('[data-install-feedback]:visible','не в заявці');
+  await action('pick-app:nar');await action('remove');await action('confirm');await check('[data-install-feedback]:visible','видалено');
+  assert.equal(await el('[data-install-action="pick-app:nar"]').count(),0);assert(await el('[data-install-action="pick-app:view"]').isVisible());
+  await action('file:desktop');await action('doc');await check('[data-install-screen]:visible','Шкільна виставка');await click('#sim-byte-feedback button');
+  await check('#sim-retry-count','3');await check('#sim-hint-count','1');await fit();
   assert.equal(await el('#sim a[href="#quiz"]:visible').count(),1);
   await p.reload();await check('#sim-trophy-title','Симулятор завершено');await click('#sim-trophy-quiz');await click('#quiz-begin');
   for(const i of await p.evaluate(()=>window.CyfroLesson03.quiz.map(x=>x.answer))){await click('[data-quiz-answer="'+i+'"]');await click('[data-quiz-next]');}
@@ -43,9 +69,9 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   const dl=p.waitForEvent('download');await job(1).locator('[data-download]').click();assert.equal((await dl).suggestedFilename(),'cyfropomich-03-practice-2.txt');
   await click('[data-practice-go="0"]');await job(0).locator('[data-read=programs]').click();await check('[data-practice-card="0"] [data-read-screen]','36 МБ');
   await fill(0,{count:'3',size:'72',enabled:'Клієнт TFTP, прості служби TCP/IP',disabled:'Засіб XPS',restore:'Повернувся початковий стан трьох засобів.'});await job(0).locator('[data-check]').click();
-  await check('[data-practice-card="0"] [data-job-score]','100%');await click('#practice a[href="#progress"]');await check('#result-heading','12 із 12');await check('#adventure-result','Разом: 96%');
+  await check('[data-practice-card="0"] [data-job-score]','100%');await click('#practice a[href="#progress"]');await check('#result-heading','11 із 12');await check('#adventure-result','Разом: 94%');
   assert.deepEqual(await p.evaluate(()=>['01','02'].map(id=>localStorage.getItem(window['CyfroLesson'+id].key))),old);
-  await p.goto(base+'/9/game.html?lesson=03#sim');await click('#sim-replay');assert(!(await el('#sim-trophy').isVisible()));await check('#grade9-live-score','12');
+  await p.goto(base+'/9/game.html?lesson=03#sim');await click('#sim-replay');assert(!(await el('#sim-trophy').isVisible()));await check('#grade9-live-score','11');
   await p.goto(base+'/9/progress.html');await check('#g9Completed','1 із 3');assert.equal(await el('#g9LessonResults .pupil-lesson').count(),3);await fit();
   assert.deepEqual(errors,[]);await p.close();console.log(width,'lesson 03 passed, isolated from 01 and 02');
  }}finally{await b.close();}
