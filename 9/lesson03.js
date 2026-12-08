@@ -49,14 +49,15 @@ const explain=[
  'Програму «Нарис 2.4» видалено зі списку. Файл «Шкільна афіша.png» залишився на робочому столі та відкривається.'
 ];
 const state=s.scenario?.install03||{};
-const fresh=()=>({bank:[...firstBank],plan:[],selected:'',setup:freshSetup(),pdf:freshPdf(),fileView:'desktop',removed:false,target:'',done:[false,false,false]});
+const fresh=()=>({bank:[...firstBank],plan:[],selected:'',setup:freshSetup(),pdf:freshPdf(),fileView:'desktop',removed:false,target:'',runScore:null,done:[false,false,false]});
 let data=fresh();
-if([2,3,4,5,6].includes(state.version)){
+if([2,3,4,5,6,7].includes(state.version)){
  const keys=[...(Array.isArray(state.bank)?state.bank:[]),...(Array.isArray(state.plan)?state.plan:[])];
  if(keys.length===firstBank.length&&new Set(keys).size===keys.length&&keys.every(k=>firstBank.includes(k))){
   data.bank=state.bank.slice();data.plan=state.plan.slice();
  }
  data.done=data.done.map((_,i)=>state.done?.[i]===true);
+ if(state.version===7&&[40,50,60,70,80,90,100].includes(state.runScore))data.runScore=state.runScore;
  data.selected=keys.includes(state.selected)?state.selected:'';
  if(state.version>=6&&state.setup&&samePlan(data.plan)){
   const m=state.setup;
@@ -88,13 +89,20 @@ if([2,3,4,5,6].includes(state.version)){
 const done=()=>data.done;
 // A saved complete run has a summary even if the learner left before pressing Byte's Next.
 let current=0,trophy=done().every(Boolean);
-const record=()=>{s.scenario={install03:{version:6,...data,index:current,trophy}};save();};
+const record=()=>{s.scenario={install03:{version:7,...data,index:current,trophy}};save();};
 document.querySelectorAll('[data-sim-exercise]').forEach(x=>x.remove());
 $('sim-byte-feedback').insertAdjacentHTML('beforebegin',titles.map((t,i)=>'<section class="lw-panel" data-sim-exercise="'+i+'" hidden><p class="install-objective">'+prompts[i]+'</p><div class="g9-lab install-workspace"><div class="os-screen" data-install-screen tabindex="-1"></div><div class="actions" data-install-tools></div><p class="note" data-install-feedback role="status"></p></div></section>').join(''));
 const panels=[...document.querySelectorAll('[data-sim-exercise]')];
 $('sim-exercise-title').insertAdjacentHTML('afterend','<div class="actions" id="install-replay-actions" hidden><button type="button" class="navbtn" id="install-task-replay" hidden>Повторити це завдання</button><button type="button" class="navbtn" id="install-replay">Пройти ще раз</button></div>');
 $('rental-next').hidden=true;
 $('sim-trophy').innerHTML=window.CyfroSimFinish.markup({grade9:true,title:'Симулятор завершено!',description:'Підсумок роботи з програмами й засобами навчального ПК.',skills:[['Інсталяція','Результат зараховано'],['Засоби Windows','Друк до PDF'],['Деінсталяція','Програму видалено, файл відкривається']]});
+const scoreNote=E('p','');scoreNote.id='install-run-score';scoreNote.setAttribute('aria-live','polite');
+$('sim-trophy').querySelector('nav').before(scoreNote);
+const replayNote=E('p','Повтори всі три завдання, щоб отримати новий результат. До оцінки йде найкращий результат.',null);
+replayNote.id='install-score-rule';replayNote.className='note';$('sim-trophy').querySelector('nav').before(replayNote);
+$('sim-replay').setAttribute('aria-describedby',replayNote.id);
+$('install-replay').setAttribute('title','Почати нове оцінюване проходження. Найкращий бал збережеться.');
+$('install-task-replay').setAttribute('title','Тренування одного завдання без нової оцінки.');
 const byte=window.CyfroSuccessCard.create({role:'bayt'}),next=byte.querySelector('button');
 $('sim-byte-feedback').append(byte);byte.querySelector('p').setAttribute('role','status');
 function screen(root,title,rows){
@@ -354,6 +362,7 @@ function paint(msg='',focus=false){
  $('sim-exercise-title').textContent='Завдання '+(current+1)+' із 3 · '+titles[current];
  $('sim-activities-count').textContent='У цьому проходженні виконано '+done().filter(Boolean).length+' із 3 завдань.';
  $('sim-retry-count').textContent=s.simRunRetries;$('sim-hint-count').textContent=s.simRunHints;
+ scoreNote.textContent=(data.runScore===null?'':'Це проходження: '+data.runScore+'%. ')+(s.simBest===null?'':'Найкращий результат: '+s.simBest+'%.');
  const p=panels[current],box=p.querySelector('[data-install-tools]');
  p.classList.toggle('install-with-plan',current===0&&data.setup.phase==='plan'&&!done()[0]);
  box.replaceChildren();[renderInstaller,renderFeatures,renderRemove][current](p.querySelector('[data-install-screen]'),box);
@@ -393,7 +402,15 @@ document.addEventListener('grade9:sim-hint',()=>{s.simRunHints=Math.min(10000,s.
 function feedback(text,kind){
  const p=panels[current];
  if(kind==='error'){if(!s.sim[current])app.simulator(current,false);s.simRunRetries=Math.min(10000,s.simRunRetries+1);}
- if(kind==='success'){data.done[current]=true;if(!s.sim[current])app.simulator(current,true);}
+ if(kind==='success'){
+  data.done[current]=true;
+  s.sim[current]=true; // Keep each exercise credited across replays.
+  if(done().every(Boolean)&&data.runScore===null){
+   // Evaluate this full run, not the lifetime error total or existing exercise credit.
+   data.runScore=Math.max(40,100-10*s.simRunRetries);
+   s.simBest=Math.max(s.simBest??0,data.runScore);
+  }
+ }
  paint(text,kind==='success');record();score();dispatch('rental',0);
  if(!kind||kind==='error'){const region=p.querySelector(text?'[data-install-feedback]':'[data-install-screen]');region.tabIndex=-1;region.focus({preventScroll:true});}
  if(kind)dispatch('feedback',{stage:'sim',item:current,status:kind,message:text||explain[current]});
