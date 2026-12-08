@@ -30,9 +30,22 @@ const artwork=[
  '<circle cx="45" cy="25" r="6"/><path d="M30 37h30m-15-4v13m0 0-9 12m9-12 9 12"/>',
  '<rect x="30" y="22" width="30" height="33" rx="4"/><path d="m36 39 6 6 12-13"/>'
 ];
+// SVG text does not wrap on its own. Balance long captions in two lines
+// with a consistent type size, without changing the diagram's accessible name.
+const diagramLabel=t=>{
+ const words=t.split(' ');
+ let lines=[t];
+ if(t.length>11&&words.length>1){
+  const pairs=words.slice(1).map((_,i)=>[words.slice(0,i+1).join(' '),words.slice(i+1).join(' ')]);
+  const width=line=>Math.max(...line.map(part=>part.length));
+  lines=pairs.reduce((best,pair)=>width(pair)<width(best)?pair:best);
+ }
+ return '<text text-anchor="middle" style="font-size:12px">'+
+  lines.map((part,i)=>'<tspan x="45" y="'+(lines.length===1?75:71+i*12)+'">'+part+'</tspan>').join('')+'</text>';
+};
 $('theory-reference').insertAdjacentHTML('beforeend',c.cards.map(([title,a,b,d,rule,example],i)=>
  '<template data-theory-card><h2>'+title+'</h2><figure><svg class="systems-diagram access-diagram" viewBox="0 0 328 118" role="img" aria-label="'+[a,b,d].join(' → ')+'"><rect x="1" y="1" width="326" height="116" rx="16" fill="#eaf5ff" stroke="#9bbbdc"/>'+
- [a,b,d].map((t,j)=>'<g transform="translate('+(11+j*108)+' 8)"><rect width="90" height="92" rx="12" fill="'+(j===2?'#e4f8ec':'#fff')+'" stroke="#9bbbdc"/><g stroke="#17466f" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round">'+(j===0?artwork[i]:j===1?'<path d="M30 39h28m-9-9 9 9-9 9"/>':'<path d="m32 39 9 9 17-18"/>')+'</g><text x="45" y="75" text-anchor="middle" font-size="9.5" fill="#143754">'+t+'</text></g>').join('')+
+ [a,b,d].map((t,j)=>'<g transform="translate('+(11+j*108)+' 8)"><rect width="90" height="92" rx="12" fill="'+(j===2?'#e4f8ec':'#fff')+'" stroke="#9bbbdc"/><g stroke="#17466f" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round">'+(j===0?artwork[i]:j===1?'<path d="M30 39h28m-9-9 9 9-9 9"/>':'<path d="m32 39 9 9 17-18"/>')+'</g>'+diagramLabel(t)+'</g>').join('')+
  '</svg></figure><div><p>'+rule+'</p><p class="note"><b>Приклад.</b> '+example+'</p>'+(i===7?'<p>Довідки: <a href="https://support.microsoft.com/en-us/accessibility/windows/windows-keyboard-shortcuts-for-accessibility" target="_blank" rel="noopener">Microsoft: клавіатура й лупа</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded.html" target="_blank" rel="noopener">W3C: субтитри</a>, <a href="https://support.google.com/docs/answer/4492226" target="_blank" rel="noopener">Google: голосове введення</a>.</p>':'')+'</div></template>'
 ).join(''));
 const titles=['Налаштуй читабельний розклад','Переглянь оголошення із субтитрами','Випробуй навігацію без миші'];
