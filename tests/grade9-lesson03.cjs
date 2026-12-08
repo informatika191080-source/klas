@@ -40,33 +40,28 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   await action('check-plan');await check('[data-install-feedback]:visible','порядок не працює');
   await action('pick:source');await action('up');assert.deepEqual(await plan(),['source','get','start','options','install','run']);
   await action('check-plan');await check('#sim-byte-feedback','Відповідь перевірено');await click('#sim-byte-feedback button');
-  await action('view:settings');await action('view:desktop');await action('view:control');await action('view:devices');await action('view:control');
-  await action('view:programs');await action('view:features');
-  await action('apply');await check('[data-install-feedback]:visible','Ще немає знімка');
-  await action('snapshot');
-  async function flags(v){for(const [i,f] of v.entries())await el('[data-install-feature="'+i+'"]').setChecked(f);}
-  await flags([true,false,false,false,true]);await action('cancel');await check('[data-install-feedback]:visible','відкинуто');await action('view:features');assert(await el('[data-install-feature="3"]').isChecked());
-  await flags([true,true,false,true,false]);await p.reload();assert(await el('[data-install-feature="0"]').isChecked());await action('apply');
-  await check('[data-install-feedback]:visible','Тимчасові зміни застосовано');
-  // Reproduce the pupil's screenshot: do task 3 before finishing task 2.
+  await action('pdf:print');await check('[data-install-screen]:visible','немає принтера');
+  assert.equal(await el('[data-install-printer="pdf"]').count(),0);
+  await el('[data-install-printer="xps"]').check();await action('pdf:send');await check('[data-install-feedback]:visible','Цей засіб створює XPS');
+  await action('pdf:document');await action('pdf:features');
+  const option=i=>el('[data-install-feature="'+i+'"]');
+  await option(0).check();await action('pdf:cancel');await action('pdf:features');assert(!(await option(0).isChecked()));
+  await option(0).check();await option(2).check();await action('pdf:apply');
+  await check('[data-install-feedback]:visible','Змінено зайві компоненти');await action('pdf:features');await option(2).uncheck();await p.reload();
+  assert(await option(0).isChecked());assert(await option(1).isChecked());assert(!(await option(2).isChecked()));
+  // Keep a pending choice in task 2 while finishing and replaying task 3.
   await p.getByRole('button',{name:'Наступне завдання',exact:true}).click();
-  const removeNar=async()=>{
-   await action('shortcut');await action('file:start');await action('file:list');
-   await action('pick-app:view');await action('remove');await action('confirm');await check('[data-install-feedback]:visible','не в заявці');
-   await action('pick-app:nar');await action('remove');await action('confirm');await action('file:desktop');await action('doc');
-  };
-  await removeNar();await check('#sim-activities-count','виконано 2 із 3');
-  await check('#sim-byte-feedback button','Засоби Windows');
+  await action('shortcut');await action('file:start');await action('file:list');await action('pick-app:nar');await action('remove');await action('confirm');await action('file:desktop');await action('doc');
+  await check('#sim-activities-count','виконано 2 із 3');await check('#sim-byte-feedback button','Створи PDF');
   const partial=await p.evaluate(()=>JSON.parse(localStorage.getItem(window.CyfroLesson03.key)).sim);
   assert.deepEqual(partial,[true,false,true]);
-  await p.reload();await el('#install-task-replay:visible').waitFor();
-  await click('#install-task-replay');await check('#sim-exercise-title','Завдання 3 із 3');
-  await el('[data-install-action="shortcut"]:visible').waitFor();assert(!(await el('#sim-byte-feedback').isVisible()));
+  await p.reload();await click('#install-task-replay');await el('[data-install-action="shortcut"]:visible').waitFor();
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem(window.CyfroLesson03.key)).sim),partial);
-  await p.getByRole('button',{name:'Попереднє завдання',exact:true}).click();
-  await action('view:features');assert(await el('[data-install-feature="0"]').isChecked());assert(await el('[data-install-feature="1"]').isChecked());
-  await flags([false,false,true,false,false]);await action('apply');await check('[data-install-feedback]:visible','не збігається');
-  await action('view:features');await flags([false,false,true,true,false]);await action('apply');await check('#sim-byte-feedback','двічі застосував');await check('[data-install-screen]:visible','Вихідний стан відновлено');await click('#sim-byte-feedback button');
+  await p.getByRole('button',{name:'Попереднє завдання',exact:true}).click();assert(await option(0).isChecked());assert(!(await option(2).isChecked()));
+  await action('pdf:apply');await check('[data-install-feedback]:visible','увімкнено');await action('pdf:print');
+  await el('[data-install-printer="pdf"]').check();await action('pdf:send');await check('[data-install-screen]:visible','Пам’ятка класу.pdf');
+  await action('pdf:save');await p.reload();await check('[data-install-screen]:visible','Пам’ятка класу.pdf');
+  await action('pdf:verify');await check('[data-install-screen]:visible','PDF · 1 сторінка');await check('#sim-byte-feedback','відкрив готовий PDF');await click('#sim-byte-feedback button');
   await action('doc');await check('[data-install-feedback]:visible','Після деінсталяції');await action('file:desktop');
   await action('shortcut');await action('file:start');await action('file:list');await check('[data-install-feedback]:visible','досі встановлено');
   await action('pick-app:nar');await action('remove');await action('confirm');await check('[data-install-feedback]:visible','видалено');

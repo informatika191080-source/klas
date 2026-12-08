@@ -20,13 +20,13 @@ words.map((word,j)=>'<rect x="44" y="'+(17+j*55)+'" width="332" height="35" rx="
 return '<template data-theory-card><h2>'+title+'</h2><figure>'+art+'</figure><div><p>'+rule+'</p><p class="note"><b>Приклад.</b> '+example+'</p></div></template>';
 }).join(''));
 const components=['Клієнт TFTP','Прості служби TCP/IP','Засіб створення документів XPS (Microsoft)'];
-const extras=['Служби друку й документів','Компоненти .NET Framework 3.5'];
-const featureNames=[...components,...extras];
-const original=[false,false,true,true,false], requested=[true,true,false,true,false];
-const titles=['План інсталяції Recuva','Засоби Windows','Деінсталяція без втрати документа'];
+const pdfFeatures=['Друк до PDF (Microsoft Print to PDF)','Засіб створення документів XPS (Microsoft)','Прості служби TCP/IP'];
+const pdfStart=[false,true,false],pdfTarget=[true,true,false];
+const freshPdf=()=>({view:'document',applied:[...pdfStart],draft:[...pdfStart],printer:'',file:false});
+const titles=['План інсталяції Recuva','Створи PDF засобами Windows','Деінсталяція без втрати документа'];
 const prompts=[
  'Підготуй Recuva на навчальному ПК з Windows 10 x64. У заявці: пакет від видавця, без додаткових програм; наприкінці відкрий і закрий Recuva, не запускаючи сканування. Перетягни потрібні картки з банку в план у правильному порядку. Зайві залиш у банку. Можна також обрати картку і скористатися кнопками переміщення.',
- 'Для тимчасової перевірки ввімкни клієнт TFTP і прості служби TCP/IP, вимкни засіб XPS. Інші компоненти не змінюй. Знайди потрібне вікно через Панель керування. Зафіксуй вихідний стан, застосуй зміни й поверни весь ПК до вихідного стану. Це модель, не налаштування твого комп’ютера.',
+ 'Потрібно надіслати однокласникам пам’ятку у форматі PDF, але потрібного принтера немає. Перевір список у вікні «Друк», увімкни потрібний засіб Windows, не змінюючи інші компоненти, і збережи пам’ятку як PDF. Відкрий готовий файл, щоб перевірити результат. Усі дії виконуються в навчальній моделі.',
  'На ПК більше не потрібен «Нарис 2.4». Збережи «Шкільна афіша.png» і не чіпай програму «Нарис Перегляд». На робочому столі є ярлик і сам документ. Спершу з’ясуй, що стається з програмою після видалення ярлика, потім видали саме програму. Наприкінці відкрий афішу, щоб перевірити, що вона лишилася.'
 ];
 const planCards={
@@ -44,51 +44,51 @@ const order=['source','get','start','options','install','run'];
 const firstBank=['options','scan','get','arm','install','ad','run','source','start'];
 const explain=[
  'Ти відділив безпечний план від зайвих дій: перевірив джерело й сумісність до запуску пакета, відмовився від додаткової програми та перевірив запуск Recuva без сканування.',
- 'Ти двічі застосував налаштування. Спочатку набув чинності тимчасовий стан, потім усі засоби повернулися до стану зі знімка.',
+ 'Ти знайшов причину, увімкнув потрібний засіб Windows і відкрив готовий PDF. Файл створено без паперового друку й без змін інших компонентів.',
  'Після видалення ярлика «Нарис 2.4» ще був у списку програм. Після штатної деінсталяції його там немає, а афіша відкривається.'
 ];
 const state=s.scenario?.install03||{};
 const cloneFlags=(v,base)=>base.map((x,i)=>typeof v?.[i]==='boolean'?v[i]:x);
-const fresh=()=>({bank:[...firstBank],plan:[],selected:'',view:'desktop',featurePhase:0,snapshot:null,applied:[...original],draft:[...original],fileView:'desktop',shortcut:true,seen:false,removed:false,target:'',done:[false,false,false]});
+const fresh=()=>({bank:[...firstBank],plan:[],selected:'',pdf:freshPdf(),fileView:'desktop',shortcut:true,seen:false,removed:false,target:'',done:[false,false,false]});
 let data=fresh();
-if(state.version===2){
+if(state.version===2||state.version===3){
  const keys=[...(Array.isArray(state.bank)?state.bank:[]),...(Array.isArray(state.plan)?state.plan:[])];
  if(keys.length===firstBank.length&&new Set(keys).size===keys.length&&keys.every(k=>firstBank.includes(k))){
   data.bank=state.bank.slice();data.plan=state.plan.slice();
  }
  data.done=data.done.map((_,i)=>state.done?.[i]===true);
  data.selected=keys.includes(state.selected)?state.selected:'';
- data.view=['desktop','control','programs','features','settings','devices'].includes(state.view)?state.view:'desktop';
- data.featurePhase=state.featurePhase===1?1:0;
- data.snapshot=Array.isArray(state.snapshot)?cloneFlags(state.snapshot,original):null;
- data.applied=cloneFlags(state.applied,original);
- data.draft=cloneFlags(state.draft,data.applied);
+ if(state.version===3&&state.pdf){
+  const p=state.pdf;
+  data.pdf.view=['document','features','print','save'].includes(p.view)?p.view:'document';
+  data.pdf.applied=cloneFlags(p.applied,pdfStart);data.pdf.draft=cloneFlags(p.draft,data.pdf.applied);
+  data.pdf.printer=['paper','xps','pdf'].includes(p.printer)?p.printer:'';
+  data.pdf.file=p.file===true;
+ }
  data.fileView=['desktop','start','list','confirm','document'].includes(state.fileView)?state.fileView:'desktop';
  data.shortcut=state.shortcut!==false;data.seen=state.seen===true;data.removed=state.removed===true;
  data.target=['nar','view','archive'].includes(state.target)?state.target:'';
 }else{
  data.done=[6,4,4].map((n,i)=>state.steps?.[i]===n);
  if(data.done[0]){data.plan=[...order];data.bank=firstBank.filter(k=>!order.includes(k));}
- if(data.done[1]){data.snapshot=[...original];data.featurePhase=1;data.view='programs';}
  if(data.done[2]){data.shortcut=false;data.seen=true;data.removed=true;data.fileView='document';}
 }
 const done=()=>data.done;
 // A saved complete run has a summary even if the learner left before pressing Byte's Next.
 let current=0,trophy=done().every(Boolean);
-const record=()=>{s.scenario={install03:{version:2,...data,index:current,trophy}};save();};
+const record=()=>{s.scenario={install03:{version:3,...data,index:current,trophy}};save();};
 document.querySelectorAll('[data-sim-exercise]').forEach(x=>x.remove());
 $('sim-byte-feedback').insertAdjacentHTML('beforebegin',titles.map((t,i)=>'<section class="lw-panel" data-sim-exercise="'+i+'" hidden><p>'+prompts[i]+'</p><div class="g9-lab install-workspace"><div class="os-screen" data-install-screen tabindex="-1"></div><div class="actions" data-install-tools></div><p class="note" data-install-feedback role="status"></p></div></section>').join(''));
 const panels=[...document.querySelectorAll('[data-sim-exercise]')];
 $('sim-exercise-title').insertAdjacentHTML('afterend','<div class="actions" id="install-replay-actions" hidden><button type="button" class="navbtn" id="install-task-replay" hidden>Повторити це завдання</button><button type="button" class="navbtn" id="install-replay">Пройти ще раз</button></div>');
 $('rental-next').hidden=true;
-$('sim-trophy').innerHTML=window.CyfroSimFinish.markup({grade9:true,title:'Симулятор завершено!',description:'Ти підготував план інсталяції, відновив налаштування Windows і перевірив результат деінсталяції.',skills:[['Інсталяція','План перевірено'],['Засоби Windows','Відновлено стан'],['Деінсталяція','Програму видалено, документ збережено']]});
+$('sim-trophy').innerHTML=window.CyfroSimFinish.markup({grade9:true,title:'Симулятор завершено!',description:'План інсталяції, засоби Windows і результат деінсталяції перевірено.',skills:[['Інсталяція','План перевірено'],['Засоби Windows','Друк до PDF'],['Деінсталяція','Програму видалено, документ збережено']]});
 const byte=window.CyfroSuccessCard.create({role:'bayt'}),next=byte.querySelector('button');
 $('sim-byte-feedback').append(byte);byte.querySelector('p').setAttribute('role','status');
 function screen(root,title,rows){
  root.replaceChildren();E('h4',title,root);const list=E('dl','',root);
  rows.forEach(([label,value])=>{E('dt',label,list);E('dd',value,list);});
 }
-const outside=(id)=>({desktop:'Робочий стіл Windows 10',control:'Панель керування · Категорії',programs:'Програми та засоби',features:'Увімкнення або вимкнення засобів Windows',settings:'Параметри · Система',devices:'Обладнання та звук'})[id];
 const nav=(label,key)=>button(label,key);
 const row=(i,vals)=>[featureNames[i],vals[i]?'Увімкнено':'Вимкнено'];
 function renderPlan(root,box){
@@ -103,30 +103,71 @@ function renderPlan(root,box){
  }
 }
 function renderFeatures(root,box){
- const v=data.view;
- screen(root,outside(v),v==='features'?[]:v==='programs'?[['Журнал',done()[1]?'Вихідний стан відновлено':data.featurePhase?'Тимчасові зміни застосовано':'Тимчасові зміни ще не застосовано']]:[]);
- if(v==='features'&&!done()[1]){
-  const field=E('fieldset','',root);E('legend','Додаткові компоненти',field);
-  featureNames.forEach((name,i)=>{
+ const p=data.pdf;
+ if(done()[1]){
+  if(!p.file){
+   screen(root,'Друге завдання вже зараховано',[['Нова вправа','Щоб випробувати друк до PDF, натисни «Повторити це завдання».']]);
+  }else renderPdfPreview(root);
+  return;
+ }
+ const v=p.view, titles={document:'Блокнот · Пам’ятка класу.txt',features:'Увімкнення або вимкнення засобів Windows',print:'Друк · Пам’ятка класу.txt',save:'Збереження результату друку'};
+ screen(root,titles[v],v==='save'?[['Папка','Документи'],['Ім’я файла','Пам’ятка класу.pdf']]:[]);
+ if(v==='document'){
+  const preview=E('figure','',root);preview.className='install-poster';
+  E('strong','Пам’ятка класу',preview);E('figcaption','Перед виходом збережи свою роботу й закрий програми.',preview);
+  if(p.file)E('p','У папці «Документи» є «Пам’ятка класу.pdf».',root);
+ }
+ if(v==='features'||v==='print'){
+  const field=E('fieldset','',root);E('legend',v==='features'?'Компоненти Windows':'Вибери принтер',field);
+  const rows=v==='features'?pdfFeatures.map((name,i)=>[String(i),name]):[
+   ['paper','Принтер кабінету · папір'],
+   ...(p.applied[1]?[['xps','Microsoft XPS Document Writer · файл XPS']]:[]),
+   ...(p.applied[0]?[['pdf','Microsoft Print to PDF · файл PDF']]:[])
+  ];
+  for(const [key,labelText] of rows){
    const label=E('label','',field);label.className='install-toggle';const input=E('input','',label);
-   input.type='checkbox';input.dataset.installFeature=i;input.checked=data.draft[i];label.append(' '+name);
-  });
+   if(v==='features'){input.type='checkbox';input.dataset.installFeature=key;input.checked=p.draft[Number(key)];}
+   else{input.type='radio';input.name='install-pdf-printer';input.dataset.installPrinter=key;input.checked=p.printer===key;}
+   label.append(' '+labelText);
+  }
+  if(v==='print'&&!p.applied[0])E('p','У списку немає принтера, який створює PDF.',root);
  }
- if(data.snapshot){
-  const journal=E('details','',root);journal.open=v==='features';E('summary','Знімок і застосований стан',journal);
-  const table=E('table','',journal);table.className='install-feature-table';
-  const head=E('tr','',E('thead','',table));['Засіб','Знімок','Поточний стан'].forEach(v=>{E('th',v,head).scope='col';});
-  const body=E('tbody','',table);featureNames.forEach((name,i)=>{const tr=E('tr','',body);E('th',name,tr).scope='row';E('td',row(i,data.snapshot)[1],tr);E('td',row(i,data.applied)[1],tr);});
- }
- if(done()[1])return;
  box.innerHTML={
- desktop:nav('Параметри','view:settings')+nav('Панель керування','view:control'),
- settings:nav('До робочого столу','view:desktop'),
- control:nav('Обладнання та звук','view:devices')+nav('Програми','view:programs')+nav('До робочого столу','view:desktop'),
- devices:nav('До Панелі керування','view:control'),
- programs:nav('Увімкнення або вимкнення засобів Windows','view:features')+nav('До Панелі керування','view:control'),
- features:(data.snapshot?'':nav('Зберегти знімок стану','snapshot'))+nav('ОК · застосувати','apply')+nav('Скасувати','cancel')
+ document:nav('Друк…','pdf:print')+nav('Засоби Windows','pdf:features')+(p.file?nav('Відкрити «Пам’ятка класу.pdf»','pdf:verify'):''),
+ features:nav('ОК · застосувати','pdf:apply')+nav('Скасувати','pdf:cancel'),
+ print:nav('Друкувати','pdf:send')+nav('До документа','pdf:document'),
+ save:nav('Зберегти PDF','pdf:save')+nav('Скасувати','pdf:print')
  }[v];
+}
+function renderPdfPreview(root){
+ screen(root,'Перегляд PDF · Пам’ятка класу.pdf',[['Розташування','Документи'],['Тип файла','PDF · 1 сторінка']]);
+ const preview=E('figure','',root);preview.className='install-poster';
+ E('strong','Пам’ятка класу',preview);E('figcaption','Перед виходом збережи свою роботу й закрий програми.',preview);
+}
+function pdfAction(key){
+ const p=data.pdf;
+ if(key==='pdf:features'){p.view='features';p.draft=p.applied.slice();feedback();return;}
+ if(key==='pdf:cancel'){p.view='document';p.draft=p.applied.slice();feedback('Зміни не застосовано.');return;}
+ if(key==='pdf:apply'){
+  p.applied=p.draft.slice();p.view='document';
+  if(!p.applied[1]||p.applied[2]){feedback('Змінено зайві компоненти. Залиши XPS увімкненим, а прості служби TCP/IP вимкненими, як було спочатку.','error');return;}
+  feedback(p.applied[0]?'Засіб друку до PDF увімкнено. Знову відкрий «Друк».':'Друк до PDF досі вимкнений. Зміни застосовано, але PDF ще не створити.');return;
+ }
+ if(key==='pdf:print'){
+  p.view='print';if(p.printer==='pdf'&&!p.applied[0]||p.printer==='xps'&&!p.applied[1])p.printer='';feedback();return;
+ }
+ if(key==='pdf:document'){p.view='document';feedback();return;}
+ if(key==='pdf:send'){
+  if(!p.printer){feedback('Спочатку обери принтер.');return;}
+  if(p.printer!=='pdf'){feedback(p.printer==='paper'?'Цей принтер друкує на папері. Файла PDF не створено.':'Цей засіб створює XPS, а потрібен PDF.','error');return;}
+  if(!same(p.applied,pdfTarget)){feedback('Поверни інші компоненти до початкового стану, перш ніж зберігати PDF.','error');return;}
+  p.view='save';feedback();return;
+ }
+ if(key==='pdf:save'){p.file=true;p.view='document';feedback('PDF збережено в «Документах». Відкрий його, щоб перевірити вміст.');return;}
+ if(key==='pdf:verify'&&p.file){
+  if(!same(p.applied,pdfTarget)){feedback('Перед перевіркою залиш увімкненим друк до PDF і поверни решту компонентів до початкового стану.','error');return;}
+  feedback('','success');
+ }
 }
 const apps=[['view','Нарис Перегляд'],['archive','Архіватор «Пакунок»'],['nar','Нарис 2.4']];
 function renderRemove(root,box){
@@ -185,7 +226,7 @@ $('install-task-replay').onclick=()=>{
  const reset=fresh();
  const keys=[
   ['bank','plan','selected'],
-  ['view','featurePhase','snapshot','applied','draft'],
+  ['pdf'],
   ['fileView','shortcut','seen','removed','target']
  ][current];
  for(const key of keys)data[key]=reset[key];
@@ -233,7 +274,11 @@ board.addEventListener('pointerup',e=>{
  if(active){suppressTouchClick=Date.now()+400;const t=targetAt(document.elementFromPoint(e.clientX,e.clientY));if(t)moveCard(id,...t,false);}
 });
 board.addEventListener('pointercancel',()=>{touchDrag=null;delete board.dataset.dragTarget;});
-panels[1].onchange=e=>{const i=e.target.dataset.installFeature;if(i!==undefined){data.draft[Number(i)]=e.target.checked;record();}};
+panels[1].onchange=e=>{
+ const {installFeature:i,installPrinter:k}=e.target.dataset;
+ if(i!==undefined){data.pdf.draft[Number(i)]=e.target.checked;record();}
+ if(k&&e.target.checked){data.pdf.printer=k;record();}
+};
 panels.forEach((p,i)=>p.onclick=e=>{
  const key=e.target.closest('[data-install-action]')?.dataset.installAction;if(!key||current!==i||done()[i])return;
  if(i===0){
@@ -252,19 +297,7 @@ panels.forEach((p,i)=>p.onclick=e=>{
   }
   feedback('','success');return;
  }
- if(i===1){
-  if(key.startsWith('view:')){
-   data.view=key.slice(5);if(data.view==='features')data.draft=data.applied.slice();
-   feedback();return;
-  }
-  if(key==='snapshot'){data.snapshot=data.applied.slice();feedback('Вихідний стан збережено. Він залишається в журналі.');return;}
-  if(key==='cancel'){data.view='programs';data.draft=data.applied.slice();feedback('Незастосовані зміни відкинуто.');return;}
-  if(!data.snapshot){feedback('Ще немає знімка. Збережи початковий стан, перш ніж застосувати зміни.');return;}
-  data.applied=data.draft.slice();data.view='programs';
-  if(!data.featurePhase&&same(data.applied,requested)){data.featurePhase=1;feedback('Тимчасові зміни застосовано. Відкрий засоби ще раз і віднови початковий стан за знімком.');return;}
-  if(data.featurePhase&&same(data.applied,data.snapshot)){feedback('','success');return;}
-  feedback(data.featurePhase?'Поточний стан не збігається зі знімком. Порівняй обидва стовпчики журналу.':'Зміни застосовано, але стан не відповідає заявці. Перевір три зазначені засоби й не змінюй решту.','error');return;
- }
+ if(i===1){pdfAction(key);return;}
  if(key.startsWith('file:')){
   data.fileView=key.slice(5); data.target='';
   if(data.fileView==='list'&&!data.shortcut&&!data.removed){data.seen=true;feedback('Ярлика вже немає, але «Нарис 2.4» досі встановлено.');return;}
@@ -288,8 +321,11 @@ window.CyfroInstallHelp=()=>{
  const p=panels[current],target=p.querySelector('[data-install-screen]');
  if(done()[current])return ['Завдання виконано. Перейди далі.','Натисни жовту кнопку Байта.',next];
  if(current===0)return ['Спочатку перевір, чи картка взагалі потрібна за заявкою.','Відділи підготовку пакета, налаштування майстра і перевірку запуску. Які дії залежать від попередніх?',target];
- if(current===1)return data.featurePhase?['Порівняй застосований стан зі знімком.','Поверни кожен прапорець, що відрізняється, і застосуй зміни. «Скасувати» лишить попередній застосований стан.',target]:
- ['Додаткові засоби належать до Windows, а не до пристроїв.','Шукай їх у категорії «Програми» Панелі керування. Знімок фіксує застосований стан, не чернетку.',target];
+ if(current===1){
+  if(data.pdf.file)return ['Створений PDF лежить у «Документах».','Відкрий його, щоб переконатися, що вміст пам’ятки збережено.',target];
+  if(data.pdf.applied[0])return ['У діалозі друку можна обрати не лише папір, а й файл.','Знайди принтер із потрібним форматом. XPS і PDF — різні формати.',target];
+  return ['Відкрий «Друк» і подивись, який формат пропонують наявні принтери.','Якщо потрібного немає, переглянь вбудовані засоби Windows. Змінюй лише той, що стосується PDF.',target];
+ }
  return ['Ярлик, установлена програма та документ — три різні об’єкти.','Звір назву в списку програм, а після видалення перевір сам документ на робочому столі.',target];
 };
 
