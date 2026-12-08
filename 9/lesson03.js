@@ -73,11 +73,13 @@ if(state.version===2){
  if(data.done[2]){data.shortcut=false;data.seen=true;data.removed=true;data.fileView='document';}
 }
 const done=()=>data.done;
-let current=0,trophy=state.trophy===true&&done().every(Boolean);
+// A saved complete run has a summary even if the learner left before pressing Byte's Next.
+let current=0,trophy=done().every(Boolean);
 const record=()=>{s.scenario={install03:{version:2,...data,index:current,trophy}};save();};
 document.querySelectorAll('[data-sim-exercise]').forEach(x=>x.remove());
 $('sim-byte-feedback').insertAdjacentHTML('beforebegin',titles.map((t,i)=>'<section class="lw-panel" data-sim-exercise="'+i+'" hidden><p>'+prompts[i]+'</p><div class="g9-lab install-workspace"><div class="os-screen" data-install-screen tabindex="-1"></div><div class="actions" data-install-tools></div><p class="note" data-install-feedback role="status"></p></div></section>').join(''));
 const panels=[...document.querySelectorAll('[data-sim-exercise]')];
+$('sim-exercise-title').insertAdjacentHTML('beforebegin','<div class="actions" id="install-replay-actions" hidden><button type="button" class="navbtn" id="install-replay">Пройти ще раз</button></div>');
 $('rental-next').hidden=true;
 $('sim-trophy').innerHTML=window.CyfroSimFinish.markup({grade9:true,title:'Симулятор завершено!',description:'Ти підготував план інсталяції, відновив налаштування Windows і перевірив результат деінсталяції.',skills:[['Інсталяція','План перевірено'],['Засоби Windows','Відновлено стан'],['Деінсталяція','Програму видалено, документ збережено']]});
 const byte=window.CyfroSuccessCard.create({role:'bayt'}),next=byte.querySelector('button');
@@ -151,6 +153,7 @@ function paint(msg='',focus=false){
  $('sim').dataset.exercise=String(current);
  panels.forEach((p,i)=>p.hidden=trophy||i!==current);
  $('sim-trophy').hidden=!trophy;
+ $('install-replay-actions').hidden=trophy||!(done().every(Boolean)||s.simBest!==null);
  for(const id of ['sim-pager','sim-activities-count','sim-stage-footer','sim-exercise-title'])$(id).hidden=trophy;
  $('sim-exercise-title').textContent='Завдання '+(current+1)+' із 3 · '+titles[current];
  $('sim-activities-count').textContent='Виконано '+done().filter(Boolean).length+' із 3 завдань.';
@@ -170,7 +173,12 @@ const pager=A.pager($('sim-pager'),{count:3,index:Number.isInteger(state.index)?
  if(ready){$('sim-exercise-title').tabIndex=-1;$('sim-exercise-title').focus({preventScroll:true});$('sim').scrollIntoView({block:'start'});}ready=true;
 }});
 next.onclick=()=>{const n=done().indexOf(false);if(n>=0){pager.go(n);return;}trophy=true;paint();record();$('sim-trophy-title').focus();};
-$('sim-replay').onclick=()=>{data=fresh();trophy=false;s.simRunHints=0;s.simRunRetries=0;pager.go(0);paint();record();$('sim-exercise-title').focus();};
+function replay(){
+ data=fresh();trophy=false;s.simRunHints=0;s.simRunRetries=0;
+ pager.go(0);
+ $('sim-exercise-title').tabIndex=-1;$('sim-exercise-title').focus({preventScroll:true});
+}
+$('sim-replay').onclick=$('install-replay').onclick=replay;
 document.addEventListener('grade9:sim-hint',()=>{s.simRunHints=Math.min(10000,s.simRunHints+1);record();});
 function feedback(text,kind){
  const p=panels[current];

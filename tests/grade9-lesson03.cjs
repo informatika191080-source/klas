@@ -31,6 +31,7 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[z]});
    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   };
+  assert.equal(await p.getByRole('button',{name:'Пройти ще раз',exact:true}).count(),0);
   await drag('get','plan');assert.deepEqual(await plan(),['get']);
   await p.reload();assert.deepEqual(await plan(),['get']);
   await click('[data-bip-open]');await click('#bip-dialog [data-bip-action=hint]');await check('#bip-dialog','Підказка 1 із 2');await click('#bip-dialog [data-bip-action=locate]');
@@ -54,7 +55,13 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   await action('pick-app:view');await action('remove');await action('confirm');await check('[data-install-feedback]:visible','не в заявці');
   await action('pick-app:nar');await action('remove');await action('confirm');await check('[data-install-feedback]:visible','видалено');
   assert.equal(await el('[data-install-action="pick-app:nar"]').count(),0);assert(await el('[data-install-action="pick-app:view"]').isVisible());
-  await action('file:desktop');await action('doc');await check('[data-install-screen]:visible','Шкільна виставка');await click('#sim-byte-feedback button');
+  await action('file:desktop');await action('doc');await check('[data-install-screen]:visible','Шкільна виставка');
+  // Leaving after the last correct action must not hide replay behind Byte's Next.
+  await el('button[data-route=quiz]').click();await el('button[data-route=sim]').click();
+  await el('#install-replay:visible').waitFor();
+  assert.equal(await p.getByRole('button',{name:'Пройти ще раз',exact:true}).count(),1);
+  await p.reload();await check('#sim-trophy-title','Симулятор завершено');
+  assert.equal(await p.getByRole('button',{name:'Пройти ще раз',exact:true}).count(),1);
   await check('#sim-retry-count','3');await check('#sim-hint-count','1');await fit();
   assert.equal(await el('#sim a[href="#quiz"]:visible').count(),1);
   await p.reload();await check('#sim-trophy-title','Симулятор завершено');await click('#sim-trophy-quiz');await click('#quiz-begin');
@@ -72,6 +79,11 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   await check('[data-practice-card="0"] [data-job-score]','100%');await click('#practice a[href="#progress"]');await check('#result-heading','11 із 12');await check('#adventure-result','Разом: 94%');
   assert.deepEqual(await p.evaluate(()=>['01','02'].map(id=>localStorage.getItem(window['CyfroLesson'+id].key))),old);
   await p.goto(base+'/9/game.html?lesson=03#sim');await click('#sim-replay');assert(!(await el('#sim-trophy').isVisible()));await check('#grade9-live-score','11');
+  await check('#sim-exercise-title','Завдання 1 із 3');assert.deepEqual(await plan(),[]);
+  await action('pick:source');await action('move:plan');await p.reload();
+  await el('#install-replay:visible').waitFor();assert.deepEqual(await plan(),['source']);
+  await action('pick:get');await action('move:plan');await click('#install-replay');
+  assert.deepEqual(await plan(),[]);await check('#grade9-live-score','11');
   await p.goto(base+'/9/progress.html');await check('#g9Completed','1 із 3');assert.equal(await el('#g9LessonResults .pupil-lesson').count(),3);await fit();
   assert.deepEqual(errors,[]);await p.close();console.log(width,'lesson 03 passed, isolated from 01 and 02');
  }}finally{await b.close();}
