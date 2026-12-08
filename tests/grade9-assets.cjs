@@ -1,0 +1,35 @@
+'use strict';
+const assert=require('node:assert/strict'),{createHash}=require('node:crypto');
+const {chromium}=require('playwright');
+const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/klas').replace(/\/$/,'');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox'],...(process.env.PLAYWRIGHT_PROXY?{proxy:{server:process.env.PLAYWRIGHT_PROXY}}:{})});
+ try{await Promise.all([390,1440].map(async width=>{
+  const p=await browser.newPage({viewport:{width,height:900},isMobile:width===390,hasTouch:width===390,ignoreHTTPSErrors:true});p.setDefaultTimeout(18000);
+  const faults=[],responses=new Map();
+  p.on('pageerror',e=>faults.push(e.message));
+  p.on('request',r=>{if(r.url().startsWith(base+'/5/'))faults.push('Grade 5 dependency '+r.url());});
+  p.on('response',r=>{if(r.url().startsWith(base+'/')&&r.status()>=400)faults.push(r.status()+' '+r.url());if(r.ok())responses.set(r.url(),r);});
+  for(const url of ['/9/','/9/guide.html','/9/progress.html','/9/game.html#theory','/9/game.html?lesson=02#sim','/9/game.html?lesson=03#practice']){
+   await p.goto(base+url);
+   await p.evaluate(()=>document.fonts.ready);
+   const refs=await p.locator('link[rel=stylesheet],script[src]').evaluateAll(elements=>elements.map(e=>[e.tagName,e.href||e.src]));
+   assert.equal(refs.filter(([tag])=>tag==='LINK').length,url.includes('game.html')?4:3);
+   for(const [,href] of refs){
+    const u=new URL(href),v=u.searchParams.get('v');
+    assert.match(v||'',/^[a-f0-9]{16}$/u);assert.equal(u.searchParams.has('release'),false);
+    const response=responses.get(href);
+    assert(response,'No successful response for '+href);
+    const sum=createHash('sha256').update(await response.body()).digest('hex').slice(0,16);
+    assert.equal(sum,v,'Old or mismatched asset served: '+href);
+   }
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),url+' overflows');
+  }
+  const practice=p.locator('[data-practice-go="1"]');await practice.click();await p.reload();
+  await p.locator('[data-practice-card="1"]:visible').waitFor();
+  const bip=p.locator('[data-bip-open]');await bip.click();await p.locator('#bip-dialog [data-bip-action=locate]').click();
+  assert(await p.evaluate(()=>Boolean(document.activeElement.closest('#practice'))));
+  assert.deepEqual(faults,[]);
+  console.log(width,'four Grade 9 pages; all asset hashes, direct lesson routes, practice F5 and BIP verified');await p.close();
+ }));}finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1);});
