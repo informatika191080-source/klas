@@ -37,3 +37,41 @@
 html[data-grade9-lesson="03"] #sim{scroll-margin-top:5rem}
 
 @media(min-width:631px){.install-pdf-steps[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Simulated system windows: state and controls stay together. */
+[data-sim-exercise="0"] .install-pdf-steps[data-count="4"]{margin-top:.2rem}
+.install-desktop{border:1px solid #8bb0ce;border-radius:.8rem;background:#e9f4ff;overflow:hidden;color:#193a60}
+.install-desktop>header{background:#234d76;color:white;padding:.6rem .8rem}
+.install-desktop .install-pdf-window{margin:.55rem}
+.install-evidence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin:.55rem}
+.install-evidence div{display:block;background:#fff;border:1px solid #abc8df;border-radius:.55rem;padding:.4rem .55rem;min-width:0}
+.install-evidence dt,.install-evidence dd{margin:0;overflow-wrap:anywhere}
+.install-evidence dt{font-size:.79rem;color:#35516c}
+.install-evidence dd{font-weight:700;font-size:.91rem}
+.install-desktop .install-toggle{display:grid;grid-template-columns:1.2rem minmax(0,1fr);justify-items:start;gap:.55rem;min-height:44px;padding:.35rem .45rem;line-height:1.35;color:#193a60}
+.install-desktop .install-toggle input{position:static;display:block;appearance:auto;opacity:1;width:1.15rem;height:1.15rem;margin:0;accent-color:#225e91}
+.install-desktop .install-option small{display:block;color:#35516c;font-size:.86rem}
+.install-desktop .install-toggle:focus-within{outline:2px solid #126890;border-radius:.4rem}
+.install-desktop .install-in-window{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
+.install-desktop button,.install-workspace [data-install-tools] button{min-height:44px;white-space:normal;max-width:100%}
+.install-files{padding:0;margin:.4rem 0;list-style:none}
+.install-files li{padding:.42rem .55rem;border-bottom:1px solid #d6e6f1}
+.install-files li:last-child{border-bottom:0}
+.install-desktop fieldset{max-width:100%;border:1px solid #adc9dc;border-radius:.55rem;padding:.45rem}
+.install-save-fields{display:grid;grid-template-columns:1fr 1.5fr;gap:.65rem;margin:.5rem 0}
+.install-save-fields label{display:grid;gap:.2rem;min-width:0;color:#193a60}
+.install-save-fields :is(input,select){width:100%;min-width:0;min-height:44px;border:1px solid #799ebd;border-radius:.45rem;background:#fff;color:#193a60;font:inherit;padding:.25rem .45rem;box-sizing:border-box}
+@media(max-width:630px){.install-save-fields{grid-template-columns:1fr}}
+
+.install-objective{background:#eef6ff;color:#1b3c60;border-left:4px solid #4c8ab9;border-radius:.45rem;padding:.65rem .7rem;margin:.15rem 0 .65rem;align-self:start}
+@media(min-width:1100px){
+ html[data-grade9-lesson="03"] #sim .lw-panel[data-sim-exercise]:not([hidden]):not(.install-with-plan){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3.3fr);gap:.65rem;align-items:start}
+}
+[data-grade9-lesson="03"] .install-desktop .install-evidence{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:630px){
+ .install-desktop .install-pdf-window{margin:.4rem;padding:.48rem}
+ .install-desktop .install-option strong{font-size:.94rem;line-height:1.22}
+ .install-desktop fieldset{padding:.3rem}
+ .install-desktop .install-option small{line-height:1.25}
+ .install-desktop .install-toggle{gap:.45rem;padding:.35rem .3rem}
+}

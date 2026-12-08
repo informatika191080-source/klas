@@ -20,10 +20,11 @@ words.map((word,j)=>'<rect x="44" y="'+(17+j*55)+'" width="332" height="35" rx="
 return '<template data-theory-card><h2>'+title+'</h2><figure>'+art+'</figure><div><p>'+rule+'</p><p class="note"><b>Приклад.</b> '+example+'</p></div></template>';
 }).join(''));
 const components=['Клієнт TFTP','Прості служби TCP/IP','Засіб створення документів XPS (Microsoft)'];
-const freshPdf=()=>({step:0,checked:false,enable:false,printer:'',confirm:false});
-const titles=['План інсталяції Recuva','Створи PDF засобами Windows','Видали програму, збережи файл'];
+const freshPdf=()=>({step:0,checked:false,enable:false,printer:'',confirm:false,folder:'downloads',filename:''});
+const freshSetup=()=>({phase:'plan',package:'',extra:true});
+const titles=['Установи й перевір Recuva','Створи PDF засобами Windows','Видали програму, збережи файл'];
 const prompts=[
- 'Підготуй Recuva на навчальному ПК з Windows 10 x64. У заявці: пакет від видавця, без додаткових програм; наприкінці відкрий і закрий Recuva, не запускаючи сканування. Перетягни потрібні картки з банку в план у правильному порядку. Зайві залиш у банку. Можна також обрати картку і скористатися кнопками переміщення.',
+ 'Мета: встанови Recuva на навчальному ПК. Спочатку склади план, потім виконай його. Потрібен пакет від видавця, без додаткових програм. Перевір запуск без сканування.',
  'Мета: збережи «Пам’ятку класу» як PDF у навчальних «Документах» і перевір, що файл відкривається.',
  'Мета: видали з навчального ПК тільки програму «Нарис 2.4». Програму «Нарис Перегляд» і файл «Шкільна афіша.png» залиш. Афішу відкриєш наприкінці, щоб перевірити, що файл збережено.'
 ];
@@ -40,27 +41,38 @@ const planCards={
 };
 const order=['source','get','start','options','install','run'];
 const firstBank=['options','scan','get','arm','install','ad','run','source','start'];
+const samePlan=cards=>cards.length===order.length&&cards.every((k,i)=>k===order[i]);
+const installPackageIds=['arm','x64','mirror'];
 const explain=[
- 'Ти відділив безпечний план від зайвих дій: перевірив джерело й сумісність до запуску пакета, відмовився від додаткової програми та перевірив запуск Recuva без сканування.',
+ 'Recuva з’явилася у списку програм і відкрилася. Ти вибрав сумісний пакет від видавця, не встановив зайвого ПЗ і не запускав сканування.',
  'Ти знайшов причину, увімкнув потрібний засіб Windows і відкрив готовий PDF. Файл створено без паперового друку й без змін інших компонентів.',
  'Програму «Нарис 2.4» видалено зі списку. Файл «Шкільна афіша.png» залишився на робочому столі та відкривається.'
 ];
 const state=s.scenario?.install03||{};
-const fresh=()=>({bank:[...firstBank],plan:[],selected:'',pdf:freshPdf(),fileView:'desktop',removed:false,target:'',done:[false,false,false]});
+const fresh=()=>({bank:[...firstBank],plan:[],selected:'',setup:freshSetup(),pdf:freshPdf(),fileView:'desktop',removed:false,target:'',done:[false,false,false]});
 let data=fresh();
-if([2,3,4,5].includes(state.version)){
+if([2,3,4,5,6].includes(state.version)){
  const keys=[...(Array.isArray(state.bank)?state.bank:[]),...(Array.isArray(state.plan)?state.plan:[])];
  if(keys.length===firstBank.length&&new Set(keys).size===keys.length&&keys.every(k=>firstBank.includes(k))){
   data.bank=state.bank.slice();data.plan=state.plan.slice();
  }
  data.done=data.done.map((_,i)=>state.done?.[i]===true);
  data.selected=keys.includes(state.selected)?state.selected:'';
+ if(state.version>=6&&state.setup&&samePlan(data.plan)){
+  const m=state.setup;
+  if(['catalog','downloads','wizard','apps','running','finished'].includes(m.phase)&&
+     (m.phase==='catalog'||m.package==='x64')&&(m.phase==='finished')===data.done[0]){
+   data.setup={phase:m.phase,package:installPackageIds.includes(m.package)?m.package:'',extra:m.extra!==false};
+  }
+ }
  if(state.version>=4&&state.pdf){
   const p=state.pdf;
   data.pdf.step=Number.isInteger(p.step)&&p.step>=0&&p.step<4?p.step:0;
   data.pdf.checked=p.checked===true;data.pdf.enable=p.enable===true;
   data.pdf.printer=['paper','pdf'].includes(p.printer)?p.printer:'';
   data.pdf.confirm=p.confirm===true;
+  data.pdf.folder=p.folder==='documents'?'documents':'downloads';
+  data.pdf.filename=typeof p.filename==='string'?p.filename.slice(0,75):'';
  }else if(state.version===3&&data.done[1]&&state.pdf?.file===true){
   data.pdf={step:3,checked:true,enable:true,printer:'pdf',confirm:true};
  }
@@ -76,13 +88,13 @@ if([2,3,4,5].includes(state.version)){
 const done=()=>data.done;
 // A saved complete run has a summary even if the learner left before pressing Byte's Next.
 let current=0,trophy=done().every(Boolean);
-const record=()=>{s.scenario={install03:{version:5,...data,index:current,trophy}};save();};
+const record=()=>{s.scenario={install03:{version:6,...data,index:current,trophy}};save();};
 document.querySelectorAll('[data-sim-exercise]').forEach(x=>x.remove());
-$('sim-byte-feedback').insertAdjacentHTML('beforebegin',titles.map((t,i)=>'<section class="lw-panel" data-sim-exercise="'+i+'" hidden><p>'+prompts[i]+'</p><div class="g9-lab install-workspace"><div class="os-screen" data-install-screen tabindex="-1"></div><div class="actions" data-install-tools></div><p class="note" data-install-feedback role="status"></p></div></section>').join(''));
+$('sim-byte-feedback').insertAdjacentHTML('beforebegin',titles.map((t,i)=>'<section class="lw-panel" data-sim-exercise="'+i+'" hidden><p class="install-objective">'+prompts[i]+'</p><div class="g9-lab install-workspace"><div class="os-screen" data-install-screen tabindex="-1"></div><div class="actions" data-install-tools></div><p class="note" data-install-feedback role="status"></p></div></section>').join(''));
 const panels=[...document.querySelectorAll('[data-sim-exercise]')];
 $('sim-exercise-title').insertAdjacentHTML('afterend','<div class="actions" id="install-replay-actions" hidden><button type="button" class="navbtn" id="install-task-replay" hidden>Повторити це завдання</button><button type="button" class="navbtn" id="install-replay">Пройти ще раз</button></div>');
 $('rental-next').hidden=true;
-$('sim-trophy').innerHTML=window.CyfroSimFinish.markup({grade9:true,title:'Симулятор завершено!',description:'План інсталяції, засоби Windows і результат деінсталяції перевірено.',skills:[['Інсталяція','План перевірено'],['Засоби Windows','Друк до PDF'],['Деінсталяція','Програму видалено, файл відкривається']]});
+$('sim-trophy').innerHTML=window.CyfroSimFinish.markup({grade9:true,title:'Симулятор завершено!',description:'Підсумок роботи з програмами й засобами навчального ПК.',skills:[['Інсталяція','Результат зараховано'],['Засоби Windows','Друк до PDF'],['Деінсталяція','Програму видалено, файл відкривається']]});
 const byte=window.CyfroSuccessCard.create({role:'bayt'}),next=byte.querySelector('button');
 $('sim-byte-feedback').append(byte);byte.querySelector('p').setAttribute('role','status');
 function screen(root,title,rows){
@@ -113,6 +125,94 @@ function renderSteps(root,labels,step,complete,title){
   if(i===step&&!complete)li.setAttribute('aria-current','step');
  });
 }
+const installSteps=['План','Пакет','Майстер','Перевірка'];
+const installPackages=[
+ ['arm','Recuva · Windows Arm64','Видавець: Piriform · Для ПК з ARM-процесором'],
+ ['x64','Recuva · Windows x64','Видавець: Piriform · Для 64-розрядної Windows на Intel або AMD'],
+ ['mirror','Recuva · Windows x64 (реклама)','Видавця пакета не підтверджено · Сторонній сайт']
+];
+const installStep=()=>data.setup.phase==='plan'?0:['catalog','downloads'].includes(data.setup.phase)?1:data.setup.phase==='wizard'?2:3;
+function renderInstaller(root,box){
+ const m=data.setup;
+ root.replaceChildren();
+ renderSteps(root,installSteps,installStep(),done()[0]&&m.phase!=='plan','Маршрут інсталяції Recuva');
+ if(done()[0]&&m.phase==='plan'){
+  const archive=E('div','',root);archive.className='install-pdf-window';
+  screen(archive,'План зараховано раніше',[['Поступ збережено','Натисни «Повторити це завдання», щоб випробувати інсталяцію у новому симуляторі.']]);return;
+ }
+ if(m.phase==='plan'){
+  const body=E('div','',root);
+  E('h4','План перед роботою з ПК',body);
+  E('p','Перетягни потрібні картки в план у правильному порядку. Зайві залиш у банку. Або обери картку та скористайся кнопками переміщення.',body);
+  const grid=E('div','',body);renderPlan(grid,box);return;
+ }
+ const desktop=E('div','',root);desktop.className='install-desktop';
+ const bar=E('header','',desktop);E('strong','Навчальний ПК · Windows 10 x64',bar);
+ const statebar=E('dl','',desktop);statebar.className='install-evidence';
+ const installed=['apps','running','finished'].includes(m.phase);
+ [['Завантаження',m.phase==='catalog'?'Порожньо':'recuva-setup-x64.exe'],['Установлені програми',installed?'Є Recuva':'Recuva немає']].forEach(([label,value])=>{
+  const item=E('div','',statebar);E('dt',label,item);E('dd',value,item);
+ });
+ const label={catalog:'Браузер · пакети Recuva',downloads:'Провідник · Завантаження',wizard:'Майстер · Recuva Setup',apps:'Windows · Програми та засоби',running:'Recuva · Майстер відновлення',finished:'Windows · Програми та засоби'}[m.phase];
+ const frame=E('section','',desktop);frame.className='install-pdf-window';
+ E('h4',label,frame);
+ function localButtons(html){const row=E('div','',frame);row.className='actions install-in-window';row.innerHTML=html;}
+ if(m.phase==='catalog'){
+  E('p','Параметри ПК: процесор Intel, Windows 10 x64. Обери пакет від видавця.',frame);
+  const choices=E('fieldset','',frame);E('legend','Доступні пакети',choices);
+  for(const [id,name,desc] of installPackages){
+   const lab=E('label','',choices);lab.className='install-toggle install-option';const input=E('input','',lab);
+   input.type='radio';input.name='recuva-source';input.dataset.setupPackage=id;input.checked=m.package===id;
+   const copy=E('span','',lab);E('strong',name,copy);E('small',desc,copy);
+  }
+  localButtons(pdfButton('Завантажити вибраний пакет','setup:download'));return;
+ }
+ if(m.phase==='downloads'){
+  const table=E('ul','',frame);table.className='install-files';
+  const packageFile=E('li','',table);packageFile.innerHTML=nav('recuva-setup-x64.exe','setup:open-installer');
+  E('li','Пам’ятка.txt · текстовий документ',table);
+  E('p','Пакет з’явився в папці. Програма ще не встановлена. Відкрий файл інсталятора.',frame);
+  return;
+ }
+ if(m.phase==='wizard'){
+  E('p','Видавець: Piriform · Програма: Recuva · Платформа: Windows x64',frame);
+  const lab=E('label','',frame);lab.className='install-toggle';const input=E('input','',lab);
+  input.type='checkbox';input.dataset.setupExtra='true';input.checked=m.extra;
+  lab.append(' Додати пробну програму «Очищувач»');
+  E('p','На навчальному ПК потрібна тільки Recuva.',frame);
+  localButtons(pdfButton('Установити','setup:install')+nav('Скасувати','setup:cancel'));return;
+ }
+ if(m.phase==='running'){
+  E('p','Вікно Recuva відкрилося. Для перевірки достатньо запуску: дані шукати не потрібно.',frame);
+  localButtons(nav('Почати сканування','setup:scan')+pdfButton('Закрити Recuva','setup:close'));return;
+ }
+ const list=E('ul','',frame);list.className='install-files';
+ for(const item of ['Архіватор «Пакунок»','Нарис Перегляд','Recuva · Piriform'])E('li',item,list);
+ if(m.phase==='apps'){
+  E('p','Recuva з’явилася у списку встановлених програм. Перевір, чи відкривається вона.',frame);
+  localButtons(pdfButton('Запустити Recuva','setup:launch'));return;
+ }
+ E('p','Перевірку завершено: Recuva є у списку, відкрилася і закрита. Сканування не запускалося, додаткову програму не встановлено.',frame);
+}
+function setupAction(key){
+ const m=data.setup;
+ if(m.phase==='catalog'&&key==='setup:download'){
+  if(!m.package)return feedback('Спочатку обери пакет за вимогами навчального ПК.');
+  if(m.package==='arm')return feedback('Файл не завантажено: пакет Arm64 не підходить ПК з Intel. Звір архітектуру в описі пакета.','error');
+  if(m.package==='mirror')return feedback('Файл не завантажено: на рекламному сайті не підтверджено видавця. Звір джерело пакета із заявкою.','error');
+  m.phase='downloads';return feedback('Пакет збережено. У списку програм ще немає Recuva.');
+ }
+ if(m.phase==='downloads'&&key==='setup:open-installer'){m.phase='wizard';m.extra=true;return feedback();}
+ if(m.phase==='wizard'&&key==='setup:cancel'){m.phase='downloads';return feedback('Майстер закрито. Пакет залишився, а програма ще не встановлена.');}
+ if(m.phase==='wizard'&&key==='setup:install'){
+  if(m.extra)return feedback('Встановлення не розпочато: вибрано ще й «Очищувач», якого немає в заявці. Перевір налаштування майстра.','error');
+  m.phase='apps';return feedback('Установлено лише Recuva. Звір запис у списку програм і перевір запуск.');
+ }
+ if(m.phase==='apps'&&key==='setup:launch'){m.phase='running';return feedback();}
+ if(m.phase==='running'&&key==='setup:scan')return feedback('Сканування не запущено. Ця перевірка має підтвердити лише те, що програма відкрилася.','error');
+ if(m.phase==='running'&&key==='setup:close'){m.phase='finished';return feedback('','success');}
+}
+
 function renderFeatures(root,box){
  const p=data.pdf;
  if(done()[1]&&p.step!==3){
@@ -153,7 +253,16 @@ function renderFeatures(root,box){
    });
    box.innerHTML=pdfButton('Друкувати','pdf:send');return;
   }
-  E('p','Друк спрямовано у файл. Збережи його в папці «Документи» під іменем «Пам’ятка класу.pdf».',card);
+  E('p','У вікні збереження вибери папку «Документи» та введи «Пам’ятка класу.pdf».',card);
+  const fields=E('div','',card);fields.className='install-save-fields';
+  const folder=E('label','Папка',fields);const select=E('select','',folder);select.dataset.installFolder='true';
+  for(const [k,title] of [['downloads','Завантаження'],['documents','Документи']]){
+   const option=E('option',title,select);option.value=k;
+  }
+  select.value=p.folder||'downloads';
+  const name=E('label','Ім’я файла',fields);const input=E('input','',name);input.type='text';input.dataset.installFilename='true';
+  input.maxLength=75;input.value=p.filename||'';input.autocomplete='off';
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pdfAction('pdf:save');}});
   box.innerHTML=pdfButton('Зберегти PDF','pdf:save');return;
  }
  E('p','Файл збережено. Відкрий його й переконайся, що на сторінці є текст пам’ятки. Лише тоді вправу буде зараховано.',card);
@@ -172,7 +281,12 @@ function pdfAction(key){
   if(p.printer!=='pdf'){feedback('Паперовий принтер не створить файл. Обери варіант, який зберігає в PDF.','error');return;}
   p.confirm=true;feedback();return;
  }
- if(p.step===2&&key==='pdf:save'&&p.confirm){p.step=3;feedback();return;}
+ if(p.step===2&&key==='pdf:save'&&p.confirm){
+  if(p.folder!=='documents')return feedback('Файл ще не збережено. Вибери папку «Документи», щоб його було легко знайти.','error');
+  const filename=(p.filename||'').trim().toLocaleLowerCase('uk').replace(/\s+/g,' ');
+  if(!/^пам[’ʼ']ятка класу(?:\.pdf)?$/u.test(filename))return feedback('Файл ще не збережено. Введи ім’я «Пам’ятка класу». Якщо не дописати .pdf, воно додасться автоматично.','error');
+  p.step=3;feedback();return;
+ }
  if(p.step===3&&key==='pdf:verify'){feedback('','success');}
 }
 const installedApps=[['view','Нарис Перегляд'],['archive','Архіватор «Пакунок»'],['nar','Нарис 2.4']];
@@ -241,12 +355,13 @@ function paint(msg='',focus=false){
  $('sim-activities-count').textContent='У цьому проходженні виконано '+done().filter(Boolean).length+' із 3 завдань.';
  $('sim-retry-count').textContent=s.simRunRetries;$('sim-hint-count').textContent=s.simRunHints;
  const p=panels[current],box=p.querySelector('[data-install-tools]');
- box.replaceChildren();[renderPlan,renderFeatures,renderRemove][current](p.querySelector('[data-install-screen]'),box);
+ p.classList.toggle('install-with-plan',current===0&&data.setup.phase==='plan'&&!done()[0]);
+ box.replaceChildren();[renderInstaller,renderFeatures,renderRemove][current](p.querySelector('[data-install-screen]'),box);
  p.querySelector('[data-install-feedback]').textContent=msg;
  $('sim-byte-feedback').hidden=trophy||!done()[current];
  if(!trophy&&done()[current]){
   const n=done().indexOf(false);next.textContent=n<0?'Далі: підсумок симулятора →':'Далі: '+titles[n]+' →';
-  byte.querySelector('p').textContent=explain[current];if(focus)next.focus({preventScroll:true});
+  byte.querySelector('p').textContent=current===0&&data.setup.phase==='plan'?'Результат за план інсталяції збережено. Можеш випробувати нову вправу або перейти далі.':explain[current];if(focus)next.focus({preventScroll:true});
  }else if(focus){p.querySelector('input,button')?.focus({preventScroll:true});}
 }
 let ready=false;
@@ -265,7 +380,7 @@ $('install-task-replay').onclick=()=>{
  if(trophy||!done()[current])return;
  const reset=fresh();
  const keys=[
-  ['bank','plan','selected'],
+  ['bank','plan','selected','setup'],
   ['pdf'],
   ['fileView','removed','target']
  ][current];
@@ -314,17 +429,25 @@ board.addEventListener('pointerup',e=>{
  if(active){suppressTouchClick=Date.now()+400;const t=targetAt(document.elementFromPoint(e.clientX,e.clientY));if(t)moveCard(id,...t,false);}
 });
 board.addEventListener('pointercancel',()=>{touchDrag=null;delete board.dataset.dragTarget;});
+panels[0].onchange=e=>{
+ if(e.target.dataset.setupPackage&&e.target.checked)data.setup.package=e.target.dataset.setupPackage;
+ if(e.target.dataset.setupExtra)data.setup.extra=e.target.checked;
+ record();
+};
 panels[1].onchange=e=>{
- const {installFeature:i,installPrinter:k}=e.target.dataset;
+ const {installFeature:i,installPrinter:k,installFolder:f}=e.target.dataset;
+ if(f){data.pdf.folder=e.target.value;record();}
  if(i==='pdf'){data.pdf.enable=e.target.checked;record();}
  if(k&&e.target.checked){data.pdf.printer=k;record();}
 };
+panels[1].oninput=e=>{if(e.target.dataset.installFilename){data.pdf.filename=e.target.value;record();}};
 panels[2].onchange=e=>{
  const k=e.target.dataset.installApp;if(k&&e.target.checked){data.target=k;record();}
 };
 panels.forEach((p,i)=>p.onclick=e=>{
  const key=e.target.closest('[data-install-action]')?.dataset.installAction;if(!key||current!==i||done()[i])return;
  if(i===0){
+  if(data.setup.phase!=='plan'){setupAction(key);return;}
   if(key.startsWith('pick:')){
    if(Date.now()<suppressTouchClick)return;
    data.selected=key.slice(5);paint('Вибрано: '+planCards[data.selected]+'.');record();p.querySelector('[data-install-action="'+key+'"]').focus({preventScroll:true});return;
@@ -338,7 +461,8 @@ panels.forEach((p,i)=>p.onclick=e=>{
    const msg=data.plan.some(x=>!order.includes(x))?'У плані є дія, що не відповідає заявці. Звір джерело пакета, архітектуру й мету перевірки.':'Дії підібрано, але порядок не працює. Перевір, що має статися до завантаження, запуску майстра та першого відкриття програми.';
    feedback(msg,'error');return;
   }
-  feedback('','success');return;
+  if(key!=='check-plan')return;
+  data.setup.phase='catalog';feedback('План правильний. Тепер виконай його на навчальному ПК.');return;
  }
  if(i===1){pdfAction(key);return;}
  removeAction(key);
@@ -346,12 +470,22 @@ panels.forEach((p,i)=>p.onclick=e=>{
 window.CyfroInstallHelp=()=>{
  const p=panels[current],target=p.querySelector('[data-install-screen]');
  if(done()[current])return ['Завдання виконано. Перейди далі.','Натисни жовту кнопку Байта.',next];
- if(current===0)return ['Спочатку перевір, чи картка взагалі потрібна за заявкою.','Відділи підготовку пакета, налаштування майстра і перевірку запуску. Які дії залежать від попередніх?',target];
+ if(current===0){
+  const hints={
+   plan:['Спочатку перевір, чи картка потрібна за заявкою.','Відділи підготовку пакета, налаштування майстра і перевірку запуску. Які дії залежать від попередніх?'],
+   catalog:['Знайди в заявці архітектуру й вимогу до джерела.','Звір Windows x64 для Intel і назву видавця в описі пакета.'],
+   downloads:['Завантаження саме по собі ще не встановлює програму.','Відкрий у Провіднику файл recuva-setup-x64.exe.'],
+   wizard:['Заявка містить лише одну програму.','Перевір, чи позначено додаткову програму, і виріши, чи потрібна вона за заявкою.'],
+   apps:['Запис у списку показує, що встановлення пройшло.','Відкрий Recuva, щоб окремо перевірити запуск.'],
+   running:['Програма відкрилася. Повноцінне відновлення файлів зараз не потрібне.','Закрий вікно Recuva, не запускаючи сканування.']
+  };
+  return [...hints[data.setup.phase],target];
+ }
  if(current===1){
   const hints=[
    ['Спочатку перевір наявні принтери.','Якщо в списку лише паперовий принтер, переходь до засобів Windows.'],
    ['Тут потрібно ввімкнути друк до PDF.','Постав галочку біля Microsoft Print to PDF та застосуй зміну.'],
-   ['Потрібен файл, а не аркуш.','Вибери Microsoft Print to PDF і збережи результат у папку «Документи».'],
+   data.pdf.confirm?['Відкрито вікно збереження.','Звір папку й ім’я файла із заявкою.']:['Потрібен файл, а не аркуш.','Вибери Microsoft Print to PDF і збережи результат у папку «Документи».'],
    ['У навчальних «Документах» уже є PDF.','Відкрий його, щоб перевірити вміст пам’ятки.']
   ];
   return [...hints[data.pdf.step],target];

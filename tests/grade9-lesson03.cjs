@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
 const base=process.env.BASE_URL||'https://informatika191080-source.github.io/klas';
 (async()=>{
- const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox'],...(process.env.PLAYWRIGHT_PROXY?{proxy:{server:process.env.PLAYWRIGHT_PROXY}}:{})});
  try{for(const width of [390,1440]){
   const p=await b.newPage({viewport:{width,height:900},isMobile:width===390,hasTouch:width===390,ignoreHTTPSErrors:true});
   p.setDefaultTimeout(8000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
@@ -39,7 +39,24 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   for(const id of ['source','start','options','install','run']){await action('pick:'+id);await action('move:plan');}
   await action('check-plan');await check('[data-install-feedback]:visible','порядок не працює');
   await action('pick:source');await action('up');assert.deepEqual(await plan(),['source','get','start','options','install','run']);
-  await action('check-plan');await check('#sim-byte-feedback','Відповідь перевірено');await click('#sim-byte-feedback button');
+  await action('check-plan');await check('[data-install-screen]:visible','Recuva немає');
+  assert(!(await el('#sim-byte-feedback').isVisible()));
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem(window.CyfroLesson03.key)).sim[0]),false);
+  for(const [k,error] of [['arm','не підходить ПК'],['mirror','не підтверджено видавця']]){
+   await el('[data-setup-package='+k+']').check();await action('setup:download');await check('[data-install-feedback]:visible',error);
+   await check('.install-evidence:visible','Порожньо');await check('.install-evidence:visible','Recuva немає');
+  }
+  await el('[data-setup-package=x64]').check();await action('setup:download');
+  await check('.install-evidence:visible','recuva-setup-x64.exe');await check('.install-evidence:visible','Recuva немає');
+  await action('setup:open-installer');await action('setup:cancel');await check('[data-install-feedback]:visible','програма ще не встановлена');
+  await action('setup:open-installer');await action('setup:install');await check('[data-install-feedback]:visible','Встановлення не розпочато');
+  await el('[data-setup-extra]').uncheck();await p.reload();assert(!(await el('[data-setup-extra]').isChecked()));
+  await action('setup:install');await check('.install-evidence:visible','Є Recuva');await check('.install-files:visible','Piriform');
+  assert(!(await el('#sim-byte-feedback').isVisible()));
+  await action('setup:launch');await check('[data-install-screen]:visible','Майстер відновлення');
+  await action('setup:scan');await check('[data-install-feedback]:visible','Сканування не запущено');
+  await p.reload();await check('[data-install-screen]:visible','Майстер відновлення');await fit();
+  await action('setup:close');await check('#sim-byte-feedback','Recuva з’явилася');await click('#sim-byte-feedback button');
   const currentStep=n=>check('.install-pdf-steps [aria-current=step]:visible',n);
   const oneAction=async()=>assert.equal(await el('[data-sim-exercise="1"] [data-install-tools] button:visible').count(),1);
   await currentStep('Перевірити друк');await oneAction();await action('pdf:check');await check('[data-install-screen]:visible','Друку до PDF у списку немає');
@@ -66,6 +83,12 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   await action('pdf:apply');await currentStep('Зберегти PDF');await aligned('radio');await oneAction();
   await el('[data-install-printer="paper"]').check();await action('pdf:send');await check('[data-install-feedback]:visible','не створить файл');await currentStep('Зберегти PDF');
   await el('[data-install-printer="pdf"]').check();await action('pdf:send');await check('[data-install-screen]:visible','Пам’ятка класу.pdf');await oneAction();
+  await action('pdf:save');await check('[data-install-feedback]:visible','Вибери папку');
+  await el('[data-install-folder]').selectOption('documents');await el('[data-install-filename]').fill('Інший файл');
+  await action('pdf:save');await check('[data-install-feedback]:visible','Введи ім’я');
+  await el('[data-install-filename]').fill('Пам’ятка класу');await p.reload();
+  assert.equal(await el('[data-install-filename]').inputValue(),'Пам’ятка класу');
+  assert.equal(await el('[data-install-folder]').inputValue(),'documents');
   await action('pdf:save');await p.reload();await currentStep('Відкрити файл');assert(!(await el('#sim-byte-feedback').isVisible()));
   await action('pdf:verify');await check('[data-install-screen]:visible','Пам’ятка класу.pdf · 1 сторінка');await check('#sim-byte-feedback','відкрив готовий PDF');await click('#sim-byte-feedback button');
   await check('.install-pdf-steps [aria-current=step]:visible','Знайти програму');
@@ -86,7 +109,7 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   assert.equal(await p.getByRole('button',{name:'Пройти ще раз',exact:true}).count(),1);
   await p.reload();await check('#sim-trophy-title','Симулятор завершено');
   assert.equal(await p.getByRole('button',{name:'Пройти ще раз',exact:true}).count(),1);
-  await check('#sim-retry-count','4');await check('#sim-hint-count','1');await fit();
+  await check('#sim-retry-count','10');await check('#sim-hint-count','1');await fit();
   assert.equal(await el('#sim a[href="#quiz"]:visible').count(),1);
   await p.reload();await check('#sim-trophy-title','Симулятор завершено');await click('#sim-trophy-quiz');await click('#quiz-begin');
   for(const i of await p.evaluate(()=>window.CyfroLesson03.quiz.map(x=>x.answer))){await click('[data-quiz-answer="'+i+'"]');await click('[data-quiz-next]');}
@@ -100,7 +123,7 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   const dl=p.waitForEvent('download');await job(1).locator('[data-download]').click();assert.equal((await dl).suggestedFilename(),'cyfropomich-03-practice-2.txt');
   await click('[data-practice-go="0"]');await job(0).locator('[data-read=programs]').click();await check('[data-practice-card="0"] [data-read-screen]','36 МБ');
   await fill(0,{count:'3',size:'72',enabled:'Клієнт TFTP, прості служби TCP/IP',disabled:'Засіб XPS',restore:'Повернувся початковий стан трьох засобів.'});await job(0).locator('[data-check]').click();
-  await check('[data-practice-card="0"] [data-job-score]','100%');await click('#practice a[href="#progress"]');await check('#result-heading','11 із 12');await check('#adventure-result','Разом: 94%');
+  await check('[data-practice-card="0"] [data-job-score]','100%');await click('#practice a[href="#progress"]');await check('#result-heading','11 із 12');await check('#adventure-result','Разом: 88%');
   assert.deepEqual(await p.evaluate(()=>['01','02'].map(id=>localStorage.getItem(window['CyfroLesson'+id].key))),old);
   await p.goto(base+'/9/game.html?lesson=03#sim');await click('#sim-replay');assert(!(await el('#sim-trophy').isVisible()));await check('#grade9-live-score','11');
   await check('#sim-exercise-title','Завдання 1 із 3');assert.deepEqual(await plan(),[]);
@@ -109,6 +132,16 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   await action('pick:get');await action('move:plan');await click('#install-replay');
   assert.deepEqual(await plan(),[]);await check('#grade9-live-score','11');
   await p.goto(base+'/9/progress.html');await check('#g9Completed','1 із 3');assert.equal(await el('#g9LessonResults .pupil-lesson').count(),3);await fit();
+  // A past plan-only completion is retained without pretending the installation was run.
+  await p.goto(base+'/9/game.html?lesson=03#sim');
+  const legacy=await p.evaluate(()=>{
+   const key=window.CyfroLesson03.key,v=JSON.parse(localStorage.getItem(key));
+   const q=v.scenario.install03;q.version=5;delete q.setup;q.done=[true,false,false];q.index=0;q.trophy=false;
+   localStorage.setItem(key,JSON.stringify(v));return [v.sim,v.simBest,v.quiz,v.jobs];
+  });
+  await p.reload();await check('[data-install-screen]:visible','План зараховано раніше');
+  await click('#install-task-replay');await check('[data-install-screen]:visible','План перед роботою');
+  assert.deepEqual(await p.evaluate(()=>{const v=JSON.parse(localStorage.getItem(window.CyfroLesson03.key));return [v.sim,v.simBest,v.quiz,v.jobs];}),legacy);
   assert.deepEqual(errors,[]);await p.close();console.log(width,'lesson 03 passed, isolated from 01 and 02');
  }}finally{await b.close();}
 })().catch(e=>{console.error(e);process.exit(1);});
