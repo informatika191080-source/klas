@@ -13,6 +13,10 @@ const base = (process.env.BASE_URL || 'https://informatika191080-source.github.i
       p.on('response', r => { if (r.status() >= 400 && r.url().startsWith(base)) errors.push(r.status() + ' ' + r.url()); });
       assert.equal((await p.goto(base + '/9/python-list-step.html')).status(), 200);
       const get = id => p.locator('#python-' + id);
+      if (width < 940) assert(await p.evaluate(() => {
+        const header = document.getElementById('adventure-header').getBoundingClientRect();
+        return header.top >= 0 && header.bottom <= document.querySelector('main').getBoundingClientRect().top;
+      }));
       const saved = await p.evaluate(() => ({...localStorage}));
       const text = async (id, value) => assert.equal(await get(id).textContent(), value);
       const next = get('next');

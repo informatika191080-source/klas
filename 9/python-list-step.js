@@ -49,7 +49,7 @@
       line.dataset.lineState = last ? 'last' : i < step ? 'done' : i === step ? 'next' : 'waiting';
       if (last) line.setAttribute('aria-current', 'step');
       else line.removeAttribute('aria-current');
-      line.lastElementChild.textContent = last ? 'Щойно виконано' : i === step ? 'Наступний' : '';
+      line.lastElementChild.textContent = last ? 'Виконано' : i === step ? 'Наступний' : '';
     });
     list.textContent = values === null ? 'Ще не створено' : format(values);
     length.textContent = values === null ? 'Ще невідома' : String(values.length);

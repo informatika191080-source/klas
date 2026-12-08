@@ -9,8 +9,8 @@
 .python-step-pane { min-width: 0; padding: clamp(.7rem,2vw,1.15rem); background: #f4f8ff; border: 1px solid #c6d8ed; border-radius: 1rem; }
 .python-code { margin: .8rem 0 0; padding-inline-start: 1.65rem; }
 .python-code li { margin: .25rem 0; padding: .4rem .5rem; border: 1px solid transparent; border-radius: .45rem; }
-.python-code li code { font-size: clamp(.87rem,2vw,1.05rem); overflow-wrap: anywhere; }
-.python-code li span:not(:empty) { display: block; color: #27416b; font-size: .82rem; font-weight: 700; }
+.python-code li code { font: .95rem/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.python-code li span:not(:empty) { display: inline-block; margin-inline-start: .4rem; color: #27416b; font-size: .82rem; font-weight: 700; }
 .python-code [data-line-state="next"] { border-style: dashed; border-color: #52739c; }
 .python-code [data-line-state="last"] { background: #fff0b6; border-color: #a67913; }
 .python-values { margin: .65rem 0 0; display: grid; gap: .45rem; }
@@ -27,3 +27,19 @@
 .python-bip h2 { margin: 0; }
 .python-bip::backdrop { background: #14274688; }
 @media (max-width: 650px) { .python-step-grid { grid-template-columns: minmax(0,1fr); gap: .7rem; } }
+
+#root #python-help { display: inline-flex; align-items: center; gap: .4rem; }
+#root #python-help .adventure-icon-bip {
+  width: 1.55rem; height: 1.55rem; flex: none; background: var(--city-logo) center/contain no-repeat;
+}
+@media (max-width: 939px) {
+  body.python-step-page[data-city-preview][data-grade="9"] #root > #adventure-header {
+    position: relative !important; inset: auto !important;
+  }
+}
+@media (max-width: 650px) {
+  .python-code li code { font-size: .83rem; }
+  .python-code li span:not(:empty) { font-size: .72rem; }
+  .python-values div { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; column-gap: .5rem; }
+  .python-values dd { margin: 0; }
+}
