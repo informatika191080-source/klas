@@ -25,3 +25,15 @@
 .isp [role="status"]:empty{display:none}
 @media(max-width:740px){.isp .isp-columns{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.isp .isp-slide dl{grid-template-columns:minmax(0,1fr)}}
+
+/* Let each practice toolbar wrap with enough room for shadows and focus rings. */
+#root [data-isp-workspace] :is(.isp-switch,.isp-pool,.isp-result > .actions){
+ display:flex;
+ flex-wrap:wrap;
+ align-items:flex-start;
+ justify-content:flex-start;
+ gap:.75rem;
+}
+#root [data-isp-workspace] :is(.isp-switch,.isp-pool,.isp-result > .actions) > button{
+ margin:0;
+}
