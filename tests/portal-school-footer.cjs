@@ -20,8 +20,7 @@ const paths=['/','/portal.html','/5/game.html','/5/materials/forest.html','/5/ma
    assert(!(await f.innerText()).includes('Контакти гімназії'),route);
    await p.waitForFunction(()=>document.querySelector('.school-footer img')?.naturalWidth===2047,undefined,{timeout:10000});
    assert.deepEqual(await f.locator('.school-footer-rights p').allInnerTexts(),[
-    '© 2026 «ЦифроПоміч». Усі права захищено.',
-    'Цей напис стосується авторських матеріалів порталу, для яких не зазначено іншої ліцензії. Матеріали з окремою ліцензією можна використовувати за її умовами. Права на сторонні матеріали належать їхнім правовласникам.'
+    '© 2026 «ЦифроПоміч». Усі права захищено.'
    ],route);
    const separation=await f.evaluate(el=>{
     const shell=document.querySelector('body > .container');
