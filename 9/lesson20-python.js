@@ -33,10 +33,10 @@
  }
 
  let assets;
- window.CyfroSortingPython=async (task,code,inputs)=>{
+ window.CyfroSortingPython=async (task,code,inputs,syntaxOnly=false)=>{
   assets??=Promise.all([fetchText(document.body.dataset.pythonEngine),fetchText(document.body.dataset.pythonRunner)]).catch(e=>{assets=null;throw e;});
   const [engine,runner]=await assets;
   if(task.stopped)throw Error('Запуск зупинено.');
-  return runSandbox(task,engine,runner,code,inputs);
+  return runSandbox(task,engine,runner,code,inputs,syntaxOnly);
  };
 })();

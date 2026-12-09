@@ -44,21 +44,57 @@ const source=["a = list(map(float, input(\"Уведіть 6 чисел чере�
    await button('Практичне завдання '+(i+1)).click();
    const code=el('[data-sort-code="'+i+'"]');
    assert.equal(await code.inputValue(),'');
-   await code.fill(source[i]);await p.reload();assert.equal(await code.inputValue(),source[i]);await fit();
    const pane=el('#sorting-task-'+i);
+   const steps=source[i].split('\n').filter(line=>line.trim());
+   const lineCheck=pane.getByRole('button',{name:'Перевірити рядок'});
+   const gradeCheck=pane.getByRole('button',{name:'Перевірити й зарахувати'});
+   await check('#sorting-task-'+i+' .sorting-step-count','Крок 1 із 9');
+   await fit();assert(await gradeCheck.isDisabled());
    if(i===1){
-    await code.fill('for x in range(1):');await code.press('End');await code.press('Enter');assert.equal(await code.inputValue(),'for x in range(1):\n    ');
-    await code.press('Shift+Tab');assert.equal(await code.inputValue(),'for x in range(1):\n');
-    await code.fill('print(');await pane.getByRole('button',{name:'Перевірити й зарахувати'}).click();
-    await check('#sorting-task-1 .sorting-status','Спробу не витрачено.');
-    await code.fill(source[i]);
+    await p.locator(':is([data-bip-open],[data-header-help]):visible').first().click();
+    await click('#bip-dialog [data-bip-action=hint]');await check('#bip-dialog','лапк');
+    await click('#bip-dialog [data-bip-close]');
+    await lineCheck.click();await check('#sorting-task-1 .sorting-line-status','Спочатку напиши рядок');
+    await code.fill(steps[0].slice(0,-1));await lineCheck.click();
+    await check('#sorting-task-1 .sorting-line-status','круглі дужки');
    }
+   for(const [idx,line] of steps.entries()){
+    const current=(await code.inputValue()).split('\n');
+    const prefix=steps.slice(0,idx).join('\n');
+    if(idx>0)assert.equal(current.at(-1),' '.repeat(line.match(/^ */)[0].length),'correct indent for the next row');
+    if(i===1&&idx===4){
+     await code.fill(prefix+'\n'+line.trim());await lineCheck.click();
+     await check('#sorting-task-1 .sorting-line-status','потрібно 8 пробілів');
+     await code.fill(prefix+'\n'+line.replace(/:$/,''));await lineCheck.click();
+     await check('#sorting-task-1 .sorting-line-status','двокрапку');
+    }
+    await code.fill((prefix?prefix+'\n':'')+line);
+    if(idx===0)await code.press('Control+Enter');else await lineCheck.click();
+    if(idx<steps.length-1)await check('#sorting-task-'+i+' .sorting-step-count','Крок '+(idx+2)+' із 9');
+    else await check('#sorting-task-'+i+' .sorting-step-count','Перевірено 9 із 9');
+    if(idx===2){
+     const draft=await code.inputValue();await p.reload();
+     await check('#sorting-task-'+i+' .sorting-step-count','Крок 4 із 9');assert.equal(await code.inputValue(),draft);
+    }
+   }
+   await pane.locator('pre[aria-label="Вивід програми"]').filter({hasText:'Відсортований список:'}).waitFor();
+   assert.equal(await gradeCheck.isDisabled(),false);
    await pane.getByRole('button',{name:'Перевірити й зарахувати'}).click();
    await check('#sorting-task-'+i+' .sorting-status','Результат зараховано.');
    await check('#sorting-task-'+i,'Найкращий результат: 100%');
    const [dl]=await Promise.all([p.waitForEvent('download'),pane.getByRole('button',{name:'Завантажити .py'}).click()]);
    assert.equal(dl.suggestedFilename(),'вправа 3.3.'+(i+1)+'.py');
   }
+  await button('Практичне завдання 2').click();
+  const editor=el('[data-sort-code="1"]');
+  await editor.fill((await editor.inputValue()).replace('n = len(a)','n = 5'));
+  await check('#sorting-task-1 .sorting-step-count','Крок 2 із 9');
+  await check('#sorting-task-1','Найкращий результат: 100%');
+  p.once('dialog',d=>d.accept());await button('Почати спочатку').click();
+  await check('#sorting-task-1 .sorting-step-count','Крок 1 із 9');assert.equal(await editor.inputValue(),'');
+  await check('#sorting-task-1','Найкращий результат: 100%');
+  await button('Практичне завдання 1').click();
+  await check('#sorting-task-0 .sorting-step-count','Перевірено 9 із 9');
   await click('[data-route=progress]');await check('#result-heading','12 із 12');await fit();
   await p.goto(base+'/9/progress.html');await check('.pupil-lesson:has(a[href*="lesson=20"])','Підсумок: 12 із 12');
   await p.goto(base+'/9/game.html?lesson=20#progress');
