@@ -12,6 +12,7 @@ const opts=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,a
   p.on('pageerror',e=>errors.push(e.message));
   const get=id=>p.locator('#pr4-'+id);
   const open=path=>p.goto(base+'/9/'+path);
+  const markReady=text=>p.waitForFunction(text=>document.getElementById('pr4-progress-mark')?.textContent===text,text);
   await open('practice04.html');
   A.equal(await get('live-mark').textContent(),'Ще немає оцінки');
   for(let i=0;i<7;i++)await p.getByRole('button',{name:'Наступна картка'}).click();
@@ -28,11 +29,11 @@ const opts=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,a
   A.equal(await get('total').textContent(),'Поточна оцінка: 4 із 12');
   A.match(await get('result-pending').textContent(),/перевірити обидві програми/);
   await get('results').getByRole('link',{name:/Мій поступ/}).click();
-  A.equal(await get('progress-mark').textContent(),'Поточна оцінка: 4 із 12');
+  await markReady('Поточна оцінка: 4 із 12');
   A.match(await get('progress-status').textContent(),/0 із 2 перевірено.*6 із 6 правильних; 3,6 із 3,6/);
   A.equal(await p.locator('#g9Completed').textContent(),'0 із 4');
   await p.reload();
-  A.equal(await get('progress-mark').textContent(),'Поточна оцінка: 4 із 12');
+  await markReady('Поточна оцінка: 4 із 12');
   A(await get('progress').evaluate(e=>e.getBoundingClientRect().bottom<=document.querySelector('[aria-labelledby=pupil-skills]').getBoundingClientRect().top));
   A(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await get('progress').getByRole('link',{name:'Подивитися результат роботи'}).click();
@@ -54,7 +55,7 @@ const opts=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,a
     localStorage.setItem('cyfropomich/9/practice04-lists-v1:control',JSON.stringify({best:q}));
    },c);
    await open('progress.html#pr4-progress');
-   A.equal(await get('progress-mark').textContent(),c.text);
+   await markReady(c.text);
    await get('progress').getByRole('link',{name:'Подивитися результат роботи'}).click();
    await get('results').waitFor();
    A((await get('total').textContent()).startsWith(c.text));
