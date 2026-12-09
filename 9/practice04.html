@@ -8,12 +8,12 @@
 <link rel="stylesheet" href="shell-base.bundle.css?v=fd9ac81de86829d9">
 <link rel="stylesheet" href="../city-assets.css?v=e11d7cdde4abba33">
 <link rel="stylesheet" href="shell-adventure.bundle.css?v=1d174925d8979ed5">
-<link rel="stylesheet" href="../sim-finish.css?v=f28105f2c145aaf7"><link rel="stylesheet" href="lesson-ui.bundle.css?v=cab82d74de3c6da0"><link rel="stylesheet" href="python-list-step.css?v=64ab4f65eb1638fe"><link rel="stylesheet" href="practice04.css?v=d2b1663cabca533f">
+<link rel="stylesheet" href="../sim-finish.css?v=f28105f2c145aaf7"><link rel="stylesheet" href="lesson-ui.bundle.css?v=cab82d74de3c6da0"><link rel="stylesheet" href="python-list-step.css?v=64ab4f65eb1638fe"><link rel="stylesheet" href="practice04.css?v=24c4d6559c5fa28d">
 <script src="../portal-ui.js?v=24189df662fe016d" defer></script>
 <script src="../shared/adventure.js?v=510a0a969eaac2a8" defer></script>
 <script src="grade9-shell.js?v=ab42b2d82308d37d" defer></script>
-<script src="python-list-step.js?v=48065a9c7f05b9dd" defer></script><script src="practice04-guide.js?v=124646ab5ec9e579" defer></script><script src="practice04-core.js?v=8c8f91e890653331" defer></script>
-<script src="practice04.js?v=86f7b4ceec243ff5" defer></script>
+<script src="python-list-step.js?v=48065a9c7f05b9dd" defer></script><script src="practice04-guide.js?v=771de08189529bff" defer></script><script src="practice04-core.js?v=8c8f91e890653331" defer></script>
+<script src="practice04.js?v=03274765f5279a48" defer></script>
 </head>
 <body data-python-engine="vendor/skulpt-1.2.0.min.js?v=1a319d8eedf314db" data-python-runner="practice04-runner.js" data-city-preview="true" data-grade="9" class="play-mode practice04-page">
 <a class="skip-link" href="#main-content">Перейти до змісту</a>
@@ -92,11 +92,12 @@
 </div>
 <article class="lw-panel city-practice-window" id="pr4-task-panel" aria-labelledby="pr4-task-title">
 <div class="city-work-title"><span>Практична робота</span></div>
+<div class="pr4-workspace" id="pr4-workspace">
+<div class="pr4-task-instructions">
 <h3 id="pr4-task-title" tabindex="-1"></h3>
 <p id="pr4-instruction"></p>
 <details id="pr4-format"><summary>Формат виводу для самоперевірки</summary><pre id="pr4-example"></pre><p>Це зразок виводу, а не текст для редактора. Програма підставить у ці рядки свої обчислені значення.</p></details>
 <section class="lw-card pr4-guided-card" aria-labelledby="pr4-step-title">
-  <figure><div class="pr4-step-face" aria-hidden="true"></div><figcaption>БІП допомагає з поточним рядком</figcaption></figure>
   <article>
     <small id="pr4-step-count"></small>
     <h3 id="pr4-step-title" tabindex="-1"></h3>
@@ -106,6 +107,7 @@
     <div class="pr4-actions"><button class="navbtn" type="button" id="pr4-hint"><span class="nav-icon adventure-icon-bip" aria-hidden="true"></span>Підказка БІПа</button><button class="navbtn" type="button" id="pr4-editor-jump">До редактора</button></div>
   </article>
 </section>
+</div>
 <div class="pr4-grid" id="pr4-grid" data-complete="false">
   <section class="pr4-box pr4-code-box" aria-labelledby="pr4-editor-title">
     <h3 id="pr4-editor-title"><label for="pr4-code">Код Python</label></h3>
@@ -128,6 +130,7 @@
     <h3 id="pr4-console-title">Вивід програми</h3>
     <pre id="pr4-console" tabindex="0" aria-labelledby="pr4-console-title">Ще не запускали.</pre>
   </section>
+</div>
 </div>
 <div class="pr4-actions pr4-check-actions" id="pr4-run-actions" hidden><button class="btn" type="button" id="pr4-check">Перевірити на наборах</button><button type="button" class="btn ghost" id="pr4-stop-check" hidden>Зупинити перевірку</button></div>
 <p id="pr4-message" role="status" aria-atomic="true"></p>

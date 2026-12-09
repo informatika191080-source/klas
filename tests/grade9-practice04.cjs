@@ -85,6 +85,14 @@ else:
    await get('code').waitFor();
    A.equal(await get('code').inputValue(),'');
    A(await get('output').isHidden());
+   const workspaceBoxes=await get('workspace').evaluate(w=>{
+    const i=w.querySelector('.pr4-task-instructions').getBoundingClientRect(), e=w.querySelector('.pr4-grid').getBoundingClientRect();
+    return {ir:i.right,it:i.top,ib:i.bottom,er:e.left,et:e.top,eb:e.bottom,columns:getComputedStyle(w).gridTemplateColumns.split(' ').length,decorative:w.querySelectorAll('.pr4-guided-card figure').length};
+   });
+   A.equal(workspaceBoxes.decorative,0);
+   if(width>=950) {A.equal(workspaceBoxes.columns,2);A(workspaceBoxes.er>workspaceBoxes.ir);A(Math.min(workspaceBoxes.ib,workspaceBoxes.eb)>Math.max(workspaceBoxes.it,workspaceBoxes.et));}
+   else {A.equal(workspaceBoxes.columns,1);A(workspaceBoxes.et>workspaceBoxes.ib);}
+
    A.equal(await p.locator('.practice-choices button[aria-pressed=true]').textContent(),'Практичне завдання 1');
    A.equal(await get('new-attempt').textContent(),'Почати спочатку');
    await get('task-pager').getByRole('button',{name:'Наступне завдання'}).click();
@@ -140,6 +148,12 @@ else:
       for(const text of ['ім’я змінної x','постав знак присвоєння =','виклик функції float()','функцію input()']) A(step.includes(text));
       A(pieces.includes('ім’я функції float'));
       A(pieces.includes('ім’я функції input'));
+     }
+     if((part===0&&i===3)||(part===1&&i===4)){
+      const explanation=await get('step-explain').textContent();
+      A.match(explanation,/ім’я змінної a: у ній зберігається список/);
+      A.match(explanation,/змінну x: у ній щойно введене число/);
+      A(!explanation.includes('Почни з a'));
      }
      if(part===0&&i===7)await tryLine(chunk.replace('x > 7:', 'x >= 7:'),'потрібен >, не >=');
      await code.fill(chunk);

@@ -48,8 +48,6 @@
 #root .pr4-guided-card{margin-block:1rem}
 #root .pr4-guided-card article{min-width:0}
 #root .pr4-guided-card h3{margin:.35rem 0 .55rem;color:#173663}
-#root .pr4-step-face{width:4.4rem;height:4.4rem;background:var(--city-logo) center/contain no-repeat}
-#root .pr4-guided-card figcaption{font-size:.92rem}
 #root .pr4-indent-note{font-weight:750;color:#234879}
 #root .pr4-grid[data-complete="false"]{grid-template-columns:minmax(0,1fr)}
 #root #pr4-code{min-height:10rem}
@@ -59,8 +57,6 @@
 #root #pr4-step-title{scroll-margin-top:110px}
 #root .pr4-work button .portal-svg-icon{vertical-align:-.12rem;margin-inline-end:.3rem}
 @media(max-width:480px){
- #root .pr4-guided-card figure{display:flex;align-items:center;justify-content:center;gap:.6rem;padding:.4rem .65rem}
- #root .pr4-step-face{width:2.2rem;height:2.2rem;flex:none}
 }
 
 #root .pr4-spell{margin:.9rem 0 1rem;padding:clamp(.7rem,1.6vw,1rem);border:1px solid #bad0e9;border-radius:.75rem;background:#f7fbff;color:#173455}
@@ -83,3 +79,16 @@
 #root .pr4-indent-meter{font-size:.9rem;color:#173d72;font-weight:750}
 #root .pr4-keyboard-help{font-size:.86rem;color:#27416b}
 #root .pr4-keyboard-help kbd{padding:0 .25rem;background:#e4efff;border:1px solid #b7ccec;border-radius:.25rem}
+
+#root .pr4-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:start;margin-top:.85rem}
+#root .pr4-task-instructions{min-width:0}
+#root .pr4-task-instructions > h3{margin-top:0}
+#root .pr4-task-instructions .pr4-guided-card{grid-template-columns:minmax(0,1fr);margin-bottom:0}
+#root .pr4-workspace .pr4-grid{grid-template-columns:minmax(0,1fr);margin:0}
+@media(min-width:950px){
+ #root .pr4-workspace{grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr)}
+ #root #pr4-code{height:clamp(11rem,35vh,21rem)}
+}
+@media(min-width:950px) and (min-height:720px){
+ #root .pr4-workspace .pr4-grid[data-complete="false"]{position:sticky;top:105px}
+}

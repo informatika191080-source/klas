@@ -408,6 +408,10 @@
    if(!get('output').hidden){consoleBox.scrollIntoView({block:'center'});consoleBox.focus({preventScroll:true});}
   }else {
    // Move to the next actual editing row as soon as the previous one is accepted.
+   if(matchMedia('(min-width: 950px)').matches){
+    const heading=stepHeading.getBoundingClientRect();
+    if(heading.top<105||heading.bottom>innerHeight-40)stepHeading.scrollIntoView({block:'start'});
+   }
    focusNextStep();
   }
  }
