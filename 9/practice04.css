@@ -57,3 +57,27 @@
 @media(max-width:720px){#root .pr4-theory .lw-card{grid-template-columns:minmax(0,1fr)}}
 
 @media(max-width:450px){#root .pr4-stage-nav a{flex-direction:column;font-size:.85rem;padding:.3rem .15rem;gap:.2rem}}
+#root .pr4-guided-card{margin-block:1rem}
+#root .pr4-guided-card article{min-width:0}
+#root .pr4-guided-card h3{margin:.35rem 0 .55rem;color:#173663}
+#root .pr4-step-face{width:4.4rem;height:4.4rem;background:var(--city-logo) center/contain no-repeat}
+#root .pr4-guided-card figcaption{font-size:.92rem}
+#root .pr4-indent-note{font-weight:750;color:#234879}
+#root .pr4-task-nav button:is(.navbtn){flex:1 1 11rem}
+#root .pr4-task-nav button[aria-current="true"]{box-shadow:inset 0 -3px #ffde6b}
+#root .pr4-grid[data-complete="false"]{grid-template-columns:minmax(0,1fr)}
+#root #pr4-code{min-height:10rem}
+#root #pr4-line-status{padding:.75rem;border-radius:.65rem;scroll-margin-top:110px}
+#root #pr4-line-status[data-state="error"]{background:#fff3df;color:#673600;border:1px solid #dab16c}
+#root #pr4-line-status[data-state="success"]{background:#e5f7ef;color:#164b38;border:1px solid #8ec8a9}
+#root #pr4-step-title{scroll-margin-top:110px}
+#root .pr4-work button .portal-svg-icon{vertical-align:-.12rem;margin-inline-end:.3rem}
+.pr4-bip{padding:0;background:#102846;color:#f4f9ff;border:1px solid #90e8ed}
+.pr4-bip .live-bip-bar{display:flex;align-items:center}
+.pr4-bip .live-bip-chat{padding:1rem}
+.pr4-bip #pr4-line-example{padding:.65rem .75rem;background:#edf7ff;color:#142746;border-radius:.5rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.pr4-bip .live-bip-actions form{margin:0}
+@media(max-width:480px){
+ #root .pr4-guided-card figure{display:flex;align-items:center;justify-content:center;gap:.6rem;padding:.4rem .65rem}
+ #root .pr4-step-face{width:2.2rem;height:2.2rem;flex:none}
+}

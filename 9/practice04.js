@@ -1,11 +1,11 @@
 'use strict';
 (() => {
- const P=window.CyfroPractice04, drafts=P.load(), get=id=>document.getElementById('pr4-'+id);
+ const G=window.CyfroPracticeGuide,P=window.CyfroPractice04, drafts=P.load(), get=id=>document.getElementById('pr4-'+id);
  const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
  const card=get('catalog'), progress=get('progress-status'), taskKey=P.KEY+':task';
  const total=()=>drafts.reduce((sum,d)=>sum+(d.best??0),0);
  const checked=()=>drafts.filter(d=>d.best!==null).length;
- const started=()=>drafts.some((d,i)=>d.code!==P.tasks[i].start||d.best!==null);
+ const started=()=>drafts.some((d,i)=>d.code.trim()!==''||d.best!==null);
  if(card||progress){
   const article=card&&get('catalog-card');
   if(article)article.parentElement.append(article);
@@ -64,7 +64,46 @@
  const dialog=document.getElementById('bip-dialog'), help=[get('hint'),...document.querySelectorAll('[data-header-help]')];
  const attempts=[null,null];
  const runs=[null,null];
- let index=-1, active=null, assets=null, hint=0;
+ let index=-1, active=null, assets=null;
+ const allSteps=()=>G.sets[index];
+ const currentStep=()=>allSteps()[drafts[index].verified];
+ const checkLine=get('line-check'), lineStatus=get('line-status');
+ const stepHeading=get('step-title');
+ const feedback=(kind,text)=>{
+  lineStatus.hidden=false;lineStatus.dataset.state=kind;lineStatus.textContent=text;
+ };
+ function guideView(){
+  const d=drafts[index], steps=allSteps(),step=currentStep(),done=!step;
+  work.dataset.verified=String(d.verified);
+  get('step-count').textContent='Перевірено '+d.verified+' із '+steps.length+' рядків';
+  checkLine.hidden=done;
+  get('new-attempt').hidden=!d.code.trim();
+  get('restore-attempt').hidden=!d.backup;
+  get('grid').dataset.complete=String(done);
+  for(const name of ['output','run-actions','download'])get(name).hidden=!done;
+  stepHeading.textContent=done?'Усі рядки перевірено':'Крок '+(d.verified+1)+'. '+step.title;
+  get('step-explain').textContent=done?'Подивись вивід своєї програми. Випробуй її на інших даних або збережи файл .py.':step.explain;
+  get('indent-note').textContent=done?'':G.indentNote(step.indent);
+  get('code-help').textContent=done?'Це твоя програма. Якщо зміниш перевірений рядок, БІП запропонує перевірити його ще раз.':'Напиши поточний рядок у редакторі й натисни «Перевірити рядок». Коментарі та порожні рядки не рахуються як кроки.';
+ }
+ function focusLine(number,select=false){
+  const lines=editor.value.split('\n');
+  const start=lines.slice(0,number-1).reduce((a,b)=>a+b.length+1,0);
+  editor.focus({preventScroll:true});
+  editor.setSelectionRange(select?Math.min(start,editor.value.length):Math.min(start+((lines[number-1]||'').length),editor.value.length),Math.min(start+((lines[number-1]||'').length),editor.value.length));
+  editor.scrollIntoView({block:'nearest'});
+  editor.scrollTop=Math.max(0,(number-3)*(parseFloat(getComputedStyle(editor).lineHeight)||22));
+ }
+ get('editor-jump').addEventListener('click',()=>{
+  const codeLines=G.lines(editor.value);
+  const i=drafts[index].verified;
+  const target=codeLines[i]?.number;
+  if(!target && editor.value && editor.value.split('\n').at(-1).trim()){
+   editor.value+='\n';editor.dispatchEvent(new Event('input'));
+  }
+  focusLine(target||editor.value.split('\n').length);
+ });
+
  function result(){
   const n=checked();
   get('total').textContent=n===0?'Ще немає перевірених завдань.':(n===2?'Найкращий результат самоперевірки: ':'Наразі: ')+total()+' із 12. '+n+' із 2 завдань перевірено.';
@@ -93,22 +132,21 @@
  }
  function activate(i,focus=false) {
   if(index===i)return;
-  index=i;hint=0;try{localStorage.setItem(taskKey,String(i));}catch{}
+  index=i;try{localStorage.setItem(taskKey,String(i));}catch{}
   const task=P.tasks[i],d=drafts[i];
   taskButtons.forEach((button,j)=>button.setAttribute('aria-current',String(j===i)));
   get('task-title').textContent=task.title;
   get('instruction').textContent=task.instruction;
-  get('plan').replaceChildren(...task.plan.map(step=>el('li',step)));
   get('example').textContent=task.example;
   get('format').open=false;
   get('data-help').textContent=task.dataHelp;
-  editor.value=d.code;values.value=d.data;
+  editor.value=d.code;editor.scrollTop=0;values.value=d.data;lineStatus.hidden=true;guideView();
   get('cases').replaceChildren(...task.caseNames.map((label,j)=>{
    const b=el('button',label);b.type='button';b.className='btn ghost';
    b.addEventListener('click',()=>{if(active)return;values.value=drafts[i].data=P.showInput(i,task.cases[j]);message.textContent='Дані підставлено. Натисни «Запустити з цими даними».';store();});
    return b;
   }));
-  consoleBox.textContent=runs[i]||'Ще не запускали.';
+  consoleBox.textContent=d.preview||runs[i]||'Ще не запускали.';
   message.textContent=attempts[i]?'Перевірено на чотирьох наборах.': '';
   reports();
   if(focus)get('task-title').focus();
@@ -142,7 +180,18 @@
  get('theory-intro').tabIndex=-1;
  fromHash(location.hash==='#pr4-results'||(theoryReady&&['#4-1','#4-2'].includes(location.hash)));
  result();
- editor.addEventListener('input',()=>{drafts[index].code=editor.value;if(!active){if(attempts[index])message.textContent='Код змінено. Перевір нову версію.';attempts[index]=null;reports();}store();});
+ editor.addEventListener('input',()=>{
+  if(active)return;
+  const d=drafts[index];
+  d.code=editor.value;d.preview='';runs[index]=null;consoleBox.textContent='Запусти оновлену програму.';
+  const prefix=G.prefix(index,editor.value);
+  if(prefix<d.verified){
+   d.verified=prefix;
+   feedback('error','Змінився перевірений рядок. Почни повторну перевірку з кроку '+(prefix+1)+'.');
+  }else if(lineStatus.dataset.state!=='error')lineStatus.hidden=true;
+  if(attempts[index])message.textContent='Код змінено. Перевір нову версію.';
+  attempts[index]=null;reports();guideView();store();
+ });
  values.addEventListener('input',()=>{drafts[index].data=values.value;store();});
  function indent(add){
   const pos=editor.selectionStart, start=pos===0?0:editor.value.lastIndexOf('\n',pos-1)+1;
@@ -157,14 +206,31 @@
   const a=el('a','');a.href=url;a.download='практична 4-'+(index+1)+'.py';document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),3000);
  });
- function revealHint(){
-  if(work.hidden){get('hint-text').textContent=theory.hidden?'Повернися до практики, щоб перевірити ще одне завдання.':'Перегортай картки стрілками під поясненням. На картці про append можна випробувати «Крок», а після останньої відкриється практика.';get('hint-next').disabled=true;return;}
-  get('hint-text').textContent=P.tasks[index].hints[hint];get('hint-next').disabled=hint===P.tasks[index].hints.length-1;
+ const view=window.CyfroVisual;
+ const sharedBip=document.createElement('template');
+ sharedBip.innerHTML=view.bipMarkup({context:{title:'Практична робота № 4',text:''},open:true,mode:'navigation'});
+ const bar=sharedBip.content.querySelector('.live-bip-bar');
+ get('bip-bar').append(bar);bar.querySelector('[data-bip-close]').addEventListener('click',()=>dialog.close());
+ for(const [id,icon] of [['line-check','check'],['download','download'],['run','play'],['check','check']]){
+  const visual=document.createElement('span');visual.setAttribute('aria-hidden','true');visual.innerHTML=view.icon(icon);
+  get(id).prepend(visual);
  }
- help.forEach(b=>{b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','bip-dialog');b.addEventListener('click',()=>{hint=0;revealHint();dialog.showModal();help.forEach(x=>x.setAttribute('aria-expanded','true'));});});
- get('hint-next').addEventListener('click',()=>{hint++;revealHint();if(get('hint-next').disabled)dialog.querySelector('form button').focus();});
+ function revealHint(){
+  const step=work.hidden?null:currentStep(), sample=get('line-example');
+  get('hint-text').textContent=step?step.hint:work.hidden
+   ?theory.hidden?'Повернися до практики, щоб перевірити ще одне завдання.':'Перегорни картки теорії. Після останньої картки відкриється робота з кодом.'
+   :'Усі рядки вже перевірено. Запусти програму на інших даних і порівняй вивід.';
+  sample.hidden=true;sample.textContent='';
+  get('hint-next').hidden=!step;
+ }
+ help.forEach(b=>{b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','bip-dialog');b.addEventListener('click',()=>{revealHint();dialog.showModal();help.forEach(x=>x.setAttribute('aria-expanded','true'));});});
+ get('hint-next').addEventListener('click',()=>{
+  const step=currentStep();if(!step)return;
+  const sample=get('line-example');sample.textContent=step.line;sample.hidden=!sample.hidden;
+  get('hint-next').textContent=sample.hidden?'Показати зразок цього рядка':'Сховати зразок рядка';
+ });
  dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});
- dialog.addEventListener('close',()=>help.forEach(x=>x.setAttribute('aria-expanded','false')));
+ dialog.addEventListener('close',()=>{help.forEach(x=>x.setAttribute('aria-expanded','false'));get('hint-next').textContent='Показати зразок цього рядка';});
  const fetchText=async url=>{const r=await fetch(url);if(!r.ok)throw Error('Середовище Python не завантажилось. Онови сторінку й спробуй ще раз.');return r.text();};
  const srcdoc='<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'unsafe-eval\'; worker-src blob:; connect-src \'none\'; base-uri \'none\'; form-action \'none\'"><script>'+String.raw`
  onmessage=e=>{
@@ -176,13 +242,13 @@
    worker=new Worker(u);
    worker.onmessage=ev=>finish({runs:ev.data});
    worker.onerror=()=>finish({error:'Не вдалося запустити Python. Онови сторінку й спробуй ще раз.'});
-   worker.postMessage({code:e.data.code,inputs:e.data.inputs});
+   worker.postMessage({code:e.data.code,inputs:e.data.inputs,syntaxOnly:e.data.syntaxOnly});
    p.onmessage=()=>finish({error:'Запуск зупинено.'});
   }catch(_){finish({error:'У цьому браузері не вдалося відкрити середовище Python.'});}
  };
  `+'</script>';
  // Each run has a fresh opaque frame, no network and one message port. Code stays in this browser.
- function runSandbox(task,engine,runner,code,inputs) {
+ function runSandbox(task,engine,runner,code,inputs,syntaxOnly=false) {
   return new Promise((resolve,reject)=>{
    const frame=el('iframe',''), {port1,port2}=new MessageChannel();
    frame.hidden=true;frame.title='Ізольоване середовище Python';frame.setAttribute('sandbox','allow-scripts');
@@ -191,21 +257,88 @@
    const timer=setTimeout(()=>fail('Програма працює занадто довго. Перевір умову циклу.'),10000);
    task.cancel=()=>fail('Запуск зупинено.');
    port1.onmessage=e=>{cleanup();if(e.data.error)reject(Error(e.data.error));else resolve(e.data.runs);};
-   frame.addEventListener('load',()=>{try{frame.contentWindow.postMessage({engine,runner,code,inputs},'*',[port2]);}catch{fail('Не вдалося запустити середовище Python.');}},{once:true});
+   frame.addEventListener('load',()=>{try{frame.contentWindow.postMessage({engine,runner,code,inputs,syntaxOnly},'*',[port2]);}catch{fail('Не вдалося запустити середовище Python.');}},{once:true});
    frame.srcdoc=srcdoc;document.body.append(frame);
   });
  }
  const run=get('run'), check=get('check'), stop=get('stop'), stopCheck=get('stop-check');
- function busy(on,grading=false){
-  [run,check,get('indent'),get('unindent'),...taskButtons].forEach(b=>b.setAttribute('aria-disabled',String(on)));
+ function busy(on,grading=false,syntaxOnly=false){
+  [run,check,checkLine,get('indent'),get('unindent'),get('new-attempt'),get('restore-attempt'),...taskButtons].forEach(b=>b.setAttribute('aria-disabled',String(on)));
   editor.readOnly=on; values.readOnly=on;
-  stop.hidden=!on||grading;stopCheck.hidden=!on||!grading;
+  stop.hidden=!on||grading||syntaxOnly;stopCheck.hidden=!on||!grading||syntaxOnly;
   work.setAttribute('aria-busy',String(on));
  }
+ const loadRunner=()=>{
+  assets??=Promise.all([fetchText(document.body.dataset.pythonEngine),fetchText(document.body.dataset.pythonRunner)]).catch(e=>{assets=null;throw e;});
+  return assets;
+ };
+ async function verifyLine(){
+  if(active||index<0)return;
+  const d=drafts[index],step=currentStep();
+  if(!step)return;
+  const lines=G.lines(editor.value),line=lines[d.verified];
+  if(!line){feedback('error','Напиши рядок для цього кроку в редакторі.');return;}
+  const leading=/^[ \t]*/.exec(line.text)[0];
+  if(leading.length!==step.indent||leading.includes('\t')){
+   feedback('error','Рядок '+line.number+': неправильний відступ. '+G.indentNote(step.indent));
+   focusLine(line.number,true);return;
+  }
+  const currentCode=editor.value.split('\n').slice(0,line.number).join('\n')+'\n';
+  // A control header can be checked before its first body line is written.
+  const source=currentCode+(step.block?' '.repeat(step.indent+4)+'pass\n':'');
+  const task=active={cancelled:false,cancel:null};
+  busy(true,false,true);
+  feedback('progress','Перевіряю рядок '+line.number+'…');
+  let accepted=false;
+  try{
+   const [engine,runner]=await loadRunner();
+   const [checkedLine]=await runSandbox(task,engine,runner,source,[],true);
+   if(checkedLine.error){
+    feedback('error','Рядок '+line.number+': Python не прийняв синтаксис. Перевір двокрапку, лапки й дужки. '+checkedLine.error.replace(/ on line \d+$/,''));
+    focusLine(line.number,true);
+   }else if(!G.matches(step,line.text)){
+    feedback('error','Рядок '+line.number+' має правильний синтаксис, але ще не виконує цей крок. '+step.hint);
+    focusLine(line.number,true);
+   }else{
+    d.verified++;store();guideView();accepted=true;
+    feedback('success','Рядок '+line.number+' перевірено. '+(currentStep()?'Тепер переходь до наступного кроку.':'Запускаю всю програму.'));
+   }
+  }catch(e){feedback('error',e.message||'Не вдалося перевірити рядок. Спробуй ще раз.');}
+  finally{active=null;busy(false);}
+  if(!accepted)return;
+  if(!currentStep()){
+   await execute(true);
+   if(!get('output').hidden){consoleBox.scrollIntoView({block:'center'});consoleBox.focus({preventScroll:true});}
+  }else {
+   stepHeading.focus({preventScroll:true});
+   if(stepHeading.getBoundingClientRect().top<100)stepHeading.scrollIntoView({block:'start'});
+  }
+ }
+ function applyAttempt(code,verified,preview){
+  const d=drafts[index];Object.assign(d,{code,verified,preview});
+  editor.value=code;editor.scrollTop=0;consoleBox.textContent=preview||'Ще не запускали.';
+  runs[index]=null;attempts[index]=null;message.textContent='';reports();guideView();store();
+ }
+ get('new-attempt').addEventListener('click',()=>{
+  if(active||!editor.value.trim())return;
+  const d=drafts[index];d.backup={code:d.code,verified:d.verified,preview:d.preview};
+  applyAttempt('',0,'');feedback('success','Відкрито порожній редактор. Найкращий результат і попередню чернетку збережено.');
+  stepHeading.focus({preventScroll:true});
+ });
+ get('restore-attempt').addEventListener('click',()=>{
+  const d=drafts[index];if(active||!d.backup)return;
+  const previous=d.backup;
+  d.backup=d.code.trim()?{code:d.code,verified:d.verified,preview:d.preview}:undefined;
+  applyAttempt(previous.code,previous.verified,previous.preview);feedback('success','Попередню чернетку відновлено.');
+  stepHeading.focus({preventScroll:true});
+ });
+ checkLine.addEventListener('click',verifyLine);
+ editor.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!checkLine.hidden){e.preventDefault();verifyLine();}});
  const noteProblem=(error)=>/TimeLimitError|TimeoutError/.test(error)?'Виконання зупинено: перевір, чи цикл має умову завершення. '+error:error;
  async function execute(grading){
-  if(active)return;
+  if(active||index<0||currentStep())return;
   const i=index,code=editor.value;
+  if(G.lines(code).length!==allSteps().length){message.textContent='Після останнього кроку залишився зайвий рядок коду. Прибери його або перетвори на коментар, а потім запусти програму.';return;}
   if(!code.replace(/^\s*#.*$/gm,'').trim()){message.textContent='Спочатку напиши або доповни програму в редакторі.';return;}
   let inputs;
   try{inputs=grading?P.tasks[i].cases.map(x=>x.map(String)):[P.readInputs(i,values.value)];}
@@ -213,15 +346,14 @@
   const act=active={cancelled:false,cancel:null};
   busy(true,grading);message.textContent=grading?'Перевіряю програму на чотирьох наборах…':'Запускаю Python…';
   try{
-   assets??=Promise.all([fetchText(document.body.dataset.pythonEngine),fetchText(document.body.dataset.pythonRunner)]).catch(e=>{assets=null;throw e;});
-   const [engine,runner]=await assets;
+   const [engine,runner]=await loadRunner();
    if(act.cancelled)throw Error('Запуск зупинено.');
    const outputs=await runSandbox(act,engine,runner,code,inputs);
    const first=outputs[0];
-   runs[i]=consoleBox.textContent=[first.output,first.error?noteProblem(first.error):''].filter(Boolean).join('\n')||'Програма нічого не вивела. Перевір, чи є print().';
+   drafts[i].preview=runs[i]=consoleBox.textContent=[first.output,first.error?noteProblem(first.error):''].filter(Boolean).join('\n')||'Програма нічого не вивела. Перевір, чи є print().';
    if(!grading){
     message.textContent=first.error?'Є помилка. Подивись повідомлення у виводі.':('Запуск завершено. Зчитано '+first.read+' із '+inputs[0].length+' чисел.');
-    return;
+    store();return;
    }
    const criteria=P.tasks[i].rows.map((_,k)=>outputs.every((out,j)=>P.judge(i,P.tasks[i].cases[j],out)[k]));
    const score=criteria.reduce((sum,ok,j)=>sum+(ok?P.tasks[i].rows[j][1]:0),0);

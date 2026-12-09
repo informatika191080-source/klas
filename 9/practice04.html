@@ -8,12 +8,12 @@
 <link rel="stylesheet" href="shell-base.bundle.css?v=fd9ac81de86829d9">
 <link rel="stylesheet" href="../city-assets.css?v=e11d7cdde4abba33">
 <link rel="stylesheet" href="shell-adventure.bundle.css?v=1d174925d8979ed5">
-<link rel="stylesheet" href="lesson-ui.bundle.css?v=cab82d74de3c6da0"><link rel="stylesheet" href="python-list-step.css?v=64ab4f65eb1638fe"><link rel="stylesheet" href="practice04.css?v=d4858b38d8997129">
+<link rel="stylesheet" href="lesson-ui.bundle.css?v=cab82d74de3c6da0"><link rel="stylesheet" href="python-list-step.css?v=64ab4f65eb1638fe"><link rel="stylesheet" href="practice04.css?v=f6f00f95b1a0d527">
 <script src="../portal-ui.js?v=24189df662fe016d" defer></script>
 <script src="../shared/adventure.js?v=510a0a969eaac2a8" defer></script>
 <script src="grade9-shell.js?v=ab42b2d82308d37d" defer></script>
-<script src="python-list-step.js?v=986840d26d5556d5" defer></script><script src="practice04-core.js?v=777e57e68ae5f460" defer></script>
-<script src="practice04.js?v=80b9b2bbd02c33e0" defer></script>
+<script src="python-list-step.js?v=986840d26d5556d5" defer></script><script src="practice04-guide.js?v=e92cf7d8a3615d3a" defer></script><script src="practice04-core.js?v=8c8f91e890653331" defer></script>
+<script src="practice04.js?v=d0f81a751b60e4af" defer></script>
 </head>
 <body data-python-engine="vendor/skulpt-1.2.0.min.js?v=1a319d8eedf314db" data-python-runner="practice04-runner.js" data-city-preview="true" data-grade="9" class="play-mode practice04-page">
 <a class="skip-link" href="#main-content">Перейти до змісту</a>
@@ -83,26 +83,36 @@
 </details>
 <div class="pr4-theory-next"><a class="btn" id="pr4-to-practice" href="#4-1" hidden>Перейти до практики</a></div>
 </section>
-<section class="pupil-panel pr4-work" id="pr4-work" hidden aria-labelledby="pr4-task-title">
+<section class="pupil-panel lw-panel pr4-work" id="pr4-work" hidden aria-labelledby="pr4-task-title">
 <nav class="pr4-task-nav" aria-label="Завдання практичної роботи">
-<button class="btn secondary" type="button" data-pr4-task="0">4-1 · Оцінки</button>
-<button class="btn secondary" type="button" data-pr4-task="1">4-2 · Біг на 60 м</button>
+<button class="navbtn" type="button" data-pr4-task="0">Завдання 1 · Оцінки</button>
+<button class="navbtn" type="button" data-pr4-task="1">Завдання 2 · Біг на 60 м</button>
 </nav>
 <h2 id="pr4-task-title" tabindex="-1"></h2>
 <p id="pr4-instruction"></p>
-<ol id="pr4-plan"></ol>
-<details id="pr4-format"><summary>Формат виводу для самоперевірки</summary><pre id="pr4-example"></pre><p>Замість наведених значень програма має виводити свої обчислені результати. У пробному запуску можна використати й інші підписи.</p></details>
-<div class="pr4-grid">
+<details id="pr4-format"><summary>Формат виводу для самоперевірки</summary><pre id="pr4-example"></pre><p>Це зразок виводу, а не текст для редактора. Програма підставить у ці рядки свої обчислені значення.</p></details>
+<section class="lw-card pr4-guided-card" aria-labelledby="pr4-step-title">
+  <figure><div class="pr4-step-face" aria-hidden="true"></div><figcaption>БІП допомагає з поточним рядком</figcaption></figure>
+  <article>
+    <small id="pr4-step-count"></small>
+    <h3 id="pr4-step-title" tabindex="-1"></h3>
+    <p id="pr4-step-explain"></p>
+    <p class="pr4-indent-note" id="pr4-indent-note"></p>
+    <div class="pr4-actions"><button class="navbtn" type="button" id="pr4-hint"><span class="nav-icon adventure-icon-bip" aria-hidden="true"></span>Підказка БІПа</button><button class="navbtn" type="button" id="pr4-editor-jump">До редактора</button></div>
+  </article>
+</section>
+<div class="pr4-grid" id="pr4-grid" data-complete="false">
   <section class="pr4-box pr4-code-box" aria-labelledby="pr4-editor-title">
     <h3 id="pr4-editor-title"><label for="pr4-code">Код Python</label></h3>
-    <p id="pr4-code-help">Можеш дописати заготовку або написати свій варіант.</p>
+    <p id="pr4-code-help">Пиши код рядок за рядком. Коли завершиш поточний рядок, натисни «Перевірити рядок».</p>
     <div class="pr4-actions" aria-label="Відступ поточного рядка">
-      <button class="btn ghost" id="pr4-indent" type="button">+ 4 пробіли</button><button class="btn ghost" id="pr4-unindent" type="button">− 4 пробіли</button>
+      <button class="btn ghost" id="pr4-indent" type="button">+ 4 пробіли</button><button class="btn ghost" id="pr4-unindent" type="button">− 4 пробіли</button><button class="navbtn" id="pr4-new-attempt" type="button" hidden>Нова спроба</button><button class="navbtn" id="pr4-restore-attempt" type="button" hidden>Повернути чернетку</button>
     </div>
-    <textarea id="pr4-code" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="16000" rows="12" wrap="off" aria-describedby="pr4-code-help"></textarea>
-    <div class="pr4-actions"><button class="btn ghost" type="button" id="pr4-download">Завантажити .py</button><button class="btn ghost" type="button" id="pr4-hint"><span class="nav-icon adventure-icon-bip" aria-hidden="true"></span>Підказка БІПа</button></div>
+    <textarea id="pr4-code" spellcheck="false" placeholder="Напиши тут перший рядок" autocapitalize="off" autocomplete="off" maxlength="16000" rows="12" wrap="off" aria-describedby="pr4-code-help"></textarea>
+    <div class="pr4-actions"><button class="btn" type="button" id="pr4-line-check">Перевірити рядок</button><button class="navbtn" type="button" id="pr4-download" hidden>Завантажити .py</button></div>
+    <p class="guide-feedback" id="pr4-line-status" role="status" aria-atomic="true" hidden></p>
   </section>
-  <section class="pr4-box" aria-labelledby="pr4-data-title">
+  <section class="pr4-box" id="pr4-output" aria-labelledby="pr4-data-title" hidden>
     <h3 id="pr4-data-title"><label for="pr4-data">Вхідні дані</label></h3>
     <p id="pr4-data-help"></p>
     <textarea id="pr4-data" rows="4" maxlength="450" spellcheck="false" autocapitalize="off" aria-describedby="pr4-data-help"></textarea>
@@ -112,7 +122,7 @@
     <pre id="pr4-console" tabindex="0" aria-labelledby="pr4-console-title">Ще не запускали.</pre>
   </section>
 </div>
-<div class="pr4-actions pr4-check-actions"><button class="btn" type="button" id="pr4-check">Перевірити на наборах</button><button type="button" class="btn ghost" id="pr4-stop-check" hidden>Зупинити перевірку</button><a class="btn ghost" href="#pr4-results">До результату</a></div>
+<div class="pr4-actions pr4-check-actions" id="pr4-run-actions" hidden><button class="btn" type="button" id="pr4-check">Перевірити на наборах</button><button type="button" class="btn ghost" id="pr4-stop-check" hidden>Зупинити перевірку</button><a class="btn ghost" href="#pr4-results">До результату</a></div>
 <p id="pr4-message" role="status" aria-atomic="true"></p>
 <div class="pr4-check-report" id="pr4-check-report" hidden>
 <h3>Перевірка цієї спроби</h3><ul id="pr4-checks"></ul>
@@ -128,10 +138,14 @@
 </section>
 <noscript>Увімкни JavaScript, щоб запускати програми в браузері.</noscript>
 </main></div>
-<dialog class="pr4-bip" id="bip-dialog" aria-labelledby="pr4-bip-title">
-<h2 id="pr4-bip-title">Підказка БІПа</h2>
-<p id="pr4-hint-text"></p>
-<div class="pr4-actions"><button class="btn secondary" type="button" id="pr4-hint-next">Наступна підказка</button><form method="dialog"><button class="btn">Повернутися до коду</button></form></div>
+<dialog class="pr4-bip" id="bip-dialog" aria-label="Допомога БІПа">
+<div id="pr4-bip-bar"></div>
+<div class="live-bip-chat">
+ <p class="live-bip-message" id="pr4-hint-text" aria-live="polite"></p>
+ <pre id="pr4-line-example" hidden></pre>
+ <div class="live-bip-actions"><button class="navbtn" type="button" id="pr4-hint-next">Показати зразок цього рядка</button><form method="dialog"><button class="btn">Повернутися до коду</button></form></div>
+ <p class="live-bip-caption">За підказки бал не знімається.</p>
+</div>
 </dialog>
 </body>
 </html>

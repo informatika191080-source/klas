@@ -1,5 +1,6 @@
 'use strict';
 (() => {
+ const G=window.CyfroPracticeGuide;
  const KEY = 'cyfropomich/9/practice04-lists-v1';
  const tasks = [
   {
@@ -28,15 +29,22 @@
   }
  ];
  const showInput = (index, values) => index === 0 ? values.join(' ') : [values[0], values.slice(1,-1).join(' '), values.at(-1)].join('\n');
- const blank = (task,i) => ({code:task.start,data:showInput(i,task.cases[0]),best:null});
+ const blank = (task,i) => ({code:'',data:showInput(i,task.cases[0]),best:null,verified:0,preview:''});
  function load() {
   let s;
   try {s=JSON.parse(localStorage.getItem(KEY));} catch {}
   return tasks.map((t,i)=>{
    const q=s?.[i], d=blank(t,i);
-   if(typeof q?.code==='string')d.code=q.code.slice(0,16000);
+   if(typeof q?.code==='string'&&q.code!==t.start)d.code=q.code.slice(0,16000);
    if(typeof q?.data==='string')d.data=q.data.slice(0,450);
    if(Number.isInteger(q?.best)&&q.best>=0&&q.best<=6)d.best=q.best;
+   if(typeof q?.preview==='string')d.preview=q.preview.slice(0,6800);
+   if(typeof q?.backup?.code==='string'){
+    const code=q.backup.code.slice(0,16000);
+    d.backup={code,verified:Math.min(Math.max(Number(q.backup.verified)||0,0),G.prefix(i,code)),preview:typeof q.backup.preview==='string'?q.backup.preview.slice(0,6800):''};
+   }
+   const fitted=G.prefix(i,d.code);
+   d.verified=Number.isInteger(q?.verified)?Math.min(Math.max(q.verified,0),fitted):(d.best===6?fitted:0);
    return d;
   });
  }

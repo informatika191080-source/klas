@@ -60,7 +60,7 @@ else:
    const get=id=>p.locator('#pr4-'+id);
    const message=text=>get('message').filter({hasText:text}).waitFor({timeout:20000});
    await p.evaluate(()=>localStorage.setItem('cyfropomich/other-lesson-regression','unchanged'));
-   A.equal(await p.locator('#theory-position').textContent(),'Картка 1 із 8');
+   await p.locator('#theory-position').filter({hasText:'Картка 1 із 8'}).waitFor();
    A(await get('work').isHidden());
    A.match(await p.locator('#theory-content').textContent(),/Список зберігає кілька значень/);
    A.equal(await p.locator('#theory-content p').count(),3);
@@ -78,44 +78,71 @@ else:
     }
    }
    await get('to-practice').click();
-   await get('check').click();await message('Спочатку напиши');
-   await get('code').fill(marks);
-   await get('data').fill('6 1');
-   await get('run').click();await message('рівно 8');
+   await get('code').waitFor();
+   A.equal(await get('code').inputValue(),'');
+   A(await get('output').isHidden());
+   const checkLine=get('line-check'), status=get('line-status'), code=get('code');
+   const tryLine=async (wrong,fragment)=>{
+    await code.fill(wrong);await checkLine.click();await status.filter({hasText:fragment}).waitFor();
+   };
+   await tryLine('a = [','Python не прийняв синтаксис');
+   await tryLine('    a = []','неправильний відступ');
+   await tryLine('a = 0','має правильний синтаксис, але');
+   A.equal(await get('work').getAttribute('data-verified'),'0');
+   const writeProgram=async (program,part)=>{
+    const lines=program.split('\n').filter(x=>x.trim());
+    for(let i=0;i<lines.length;i++){
+     const chunk=lines.slice(0,i+1).join('\n');
+     if(part===0&&i===7)await tryLine(chunk.replace('x > 7:', 'x >= 7:'),'потрібен >, не >=');
+     await code.fill(chunk);await checkLine.click();
+     await p.waitForFunction(k=>document.getElementById('pr4-work').dataset.verified===String(k),i+1);
+     if(i===2 && part===0){
+      await p.reload();await get('code').waitFor();
+      A.equal(await code.inputValue(),chunk);
+      A.equal(await get('work').getAttribute('data-verified'),'3');
+     }
+    }
+    await message('6 із 6');
+   };
+   await get('hint').click();await get('hint-next').click();
+   A.equal(await get('line-example').textContent(),'a = []');
+   await p.keyboard.press('Escape');
+   await p.locator('#bip-dialog').waitFor({state:'hidden'});
+   A.equal(await p.evaluate(()=>document.activeElement.id),'pr4-hint');
+   await writeProgram(marks,0);
+   A.match(await get('console').textContent(),/Середня оцінка: 8/);
+   await get('data').fill('6 1');await get('run').click();await message('рівно 8');
    await get('cases').getByRole('button',{name:'Дробове середнє'}).click();
    await get('run').click();await message('Зчитано 8 із 8 чисел');
    A.match(await get('console').textContent(),/8\.88/);
-   await get('code').fill(marks.replace('x > 7:', 'x >= 7:'));
-   await get('check').click();await message('4 із 6');
-   await get('code').fill(marks);
-   await get('check').click();await message('6 із 6');
-   await get('hint').click();await get('hint-next').click();await p.keyboard.press('Escape');
-   A.equal(await p.evaluate(()=>document.activeElement.id),'pr4-hint');
    await p.locator('[data-pr4-task="1"]').click();
-   await get('code').fill(race);
+   A.equal(await code.inputValue(),'');
+   await writeProgram(race,1);
+   A.match(await get('console').textContent(),/оновлено/);
    await get('data').fill('3\n9,6 9,6 11,8\n9,6');
    await get('run').click();await message('Зчитано 5 із 5 чисел');
    A.match(await get('console').textContent(),/повторено/);
-   await get('check').click();await message('6 із 6');
    A.match(await get('total').textContent(),/12 із 12/);
+   const rawRace=race.split('\n').filter(x=>x.trim()).join('\n');
    await p.locator('[data-pr4-stage=theory]').click();
    await p.locator('[data-pr4-stage=work]').click();
-   A.equal(await get('code').inputValue(),race);
+   await code.waitFor();A.equal(await code.inputValue(),rawRace);
    const download=p.waitForEvent('download');await get('download').click();
    A.equal((await download).suggestedFilename(),'практична 4-2.py');
-   await p.reload();
-   A.equal(await get('code').inputValue(),race);
+   await p.reload();await code.waitFor();
+   A.equal(await code.inputValue(),rawRace);
+   A.equal(await get('work').getAttribute('data-verified'),'21');
+   A.match(await get('console').textContent(),/повторено/);
+   await code.fill(rawRace.replace(/^a =/,'b ='));
+   await status.filter({hasText:'повторну перевірку з кроку 1'}).waitFor();
+   A(await get('output').isHidden());
    A.match(await get('total').textContent(),/12 із 12/);
-   await get('code').fill('a.append(7)');
-   await get('check').click();await message('виправ помилку');
-   A.match(await get('console').textContent(),/NameError/);
+   await code.fill(rawRace.replace(/^a =/,'a ='));
+   await get('new-attempt').click();
+   A.equal(await code.inputValue(),'');
+   await get('restore-attempt').click();
+   A.equal(await code.inputValue(),rawRace);
    A.match(await get('total').textContent(),/12 із 12/);
-   if(width===390){
-    await get('code').fill('while True:\n    pass');
-    await get('run').click();
-    await message('Є помилка');
-    A.match(await get('console').textContent(),/зупинено/);
-   }
    A.equal(await p.evaluate(()=>localStorage.getItem('cyfropomich/other-lesson-regression')),'unchanged');
    A(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    if(width<940) A(await p.evaluate(()=>document.getElementById('adventure-header').getBoundingClientRect().bottom<document.querySelector('main').getBoundingClientRect().top+1));
@@ -127,7 +154,7 @@ else:
    A.equal(await p.locator('#pr4-catalog-meter').evaluate(m=>m.value),2);
    A.equal(await p.locator('#pr4-catalog-link').textContent(),'Повернутися до роботи');
    A.deepEqual(errors,[]);
-   console.log(width,'px → real runs, error recovery, score 12/12, .py, drafts and progress');
+   console.log(width,'px → theory, 33 checked lines, syntax/indent, backups, 12/12 and .py');
    await p.close();
   }
  }finally{await b.close();}
