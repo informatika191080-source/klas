@@ -19,9 +19,9 @@
   if(el!==first){
    [el,...el.querySelectorAll('[id]')].forEach(x=>x.removeAttribute('id'));
    const heading=el.querySelector('.mission-name');heading.id='adventure-'+lesson.world;
-   el.dataset.adventureCard=lesson.world;el.setAttribute('aria-labelledby',heading.id);
+   el.dataset.adventureCard=lesson.world;el.dataset.lessonNumber=lesson.number;el.setAttribute('aria-labelledby',heading.id);
    heading.textContent=lesson.title;
-   el.querySelector('.card-topic').textContent='Пригода '+lesson.number+' · Програмне забезпечення';
+   el.querySelector('.card-topic').textContent='Пригода '+lesson.number+' · '+(lesson.topic||'Програмне забезпечення');
    el.querySelector('.mission-description').textContent=lesson.description;
    const img=el.querySelector('.adventure-cover-img');img.src=lesson.cover;img.alt=lesson.alt;
    first.parentElement.append(el);

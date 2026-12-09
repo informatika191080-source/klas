@@ -236,3 +236,23 @@ html[data-grade9-lesson="03"] #sim{scroll-margin-top:5rem}
 [data-mission="accessibility"] .access-message:not(:empty),[data-mission="accessibility"] .access-preview{border:1px solid #9bb7cf;background:#eaf5ff;color:#132d48;border-radius:.65rem;padding:.62rem}
 [data-mission="accessibility"] .access-work [aria-pressed="true"],[data-mission="accessibility"] .access-practice [aria-pressed="true"]{background:#164a85;color:white}
 [data-mission="accessibility"] .access-diagram{max-width:100%}
+
+/* 9/lesson20.css */
+[data-grade9-lesson="20"] .sorting-example{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;padding:.75rem;border-radius:.65rem;background:#eaf3ff;color:#172b4a;font: .96rem/1.55 ui-monospace,monospace}
+[data-grade9-lesson="20"] .sorting-panel{margin:1rem 0}
+[data-grade9-lesson="20"] .sorting-strip-label{margin:.7rem 0 .3rem;font-weight:700}
+[data-grade9-lesson="20"] .sorting-strip{display:flex;flex-wrap:wrap;gap:.4rem}
+[data-grade9-lesson="20"] .sorting-cell{display:grid;place-items:center;align-content:start;min-width:2.6rem;min-height:3.8rem;padding:.25rem;border:1px solid #86aacb;border-radius:.65rem;background:#f6fbff;color:#19375a}
+[data-grade9-lesson="20"] .sorting-cell[data-fixed="true"]{background:#d8f5e6;border-color:#449273}
+[data-grade9-lesson="20"] .sorting-cell[data-pair="true"]{background:#fff2bd;border:2px solid #92640c}
+[data-grade9-lesson="20"] .sorting-cell .navbtn{min-width:2.45rem;padding:.35rem}
+[data-grade9-lesson="20"] .sorting-cell small{font-size:.7rem;color:#324b68}
+[data-grade9-lesson="20"] .sorting-tools{margin:.7rem 0;gap:.45rem;flex-wrap:wrap}
+[data-grade9-lesson="20"] .sorting-workspace,[data-grade9-lesson="20"] .sorting-options{display:grid;grid-template-columns:minmax(0,1fr);gap:.85rem;margin:.7rem 0}
+[data-grade9-lesson="20"] .sorting-workspace>section{min-width:0}
+[data-grade9-lesson="20"] .sorting-workspace label,[data-grade9-lesson="20"] .sorting-options label{display:grid;gap:.3rem;color:#17375a;font-weight:700}
+[data-grade9-lesson="20"] .sorting-workspace input,[data-grade9-lesson="20"] .sorting-options select,[data-grade9-lesson="20"] .sorting-editor{width:100%;min-width:0;box-sizing:border-box;border:1px solid #779abe;border-radius:.5rem;background:white;color:#172b4a;padding:.65rem;font-size:1rem}
+[data-grade9-lesson="20"] .sorting-editor{font-family:ui-monospace,monospace;line-height:1.5;resize:vertical;tab-size:4}
+[data-grade9-lesson="20"] .sorting-status:empty{display:none}
+[data-grade9-lesson="20"] .sorting-panel [hidden],[data-grade9-lesson="20"] .sorting-practice [hidden]{display:none!important}
+@media(min-width:850px){[data-grade9-lesson="20"] .sorting-workspace,[data-grade9-lesson="20"] .sorting-options{grid-template-columns:repeat(2,minmax(0,1fr))}}

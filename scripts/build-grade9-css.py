@@ -24,7 +24,7 @@ BUNDLES = {
     ),
     "9/lesson-ui.bundle.css": (
         "sim-finish.css", "success-card.css", "9/lesson02.css",
-        "9/lesson03-sim.css", "9/lesson03-practice.css", "9/lesson04.css",
+        "9/lesson03-sim.css", "9/lesson03-practice.css", "9/lesson04.css", "9/lesson20.css",
     ),
 }
 ROOT = Path(__file__).resolve().parent.parent

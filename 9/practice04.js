@@ -25,7 +25,10 @@
  const started=()=>drafts.some((d,i)=>d.code.trim()!==''||d.best!==null);
  if(card||progress){
   const article=card&&get('catalog-card');
-  if(article)article.parentElement.append(article);
+  if(article){
+   const next=[...article.parentElement.querySelectorAll('[data-lesson-number]')].find(el=>Number(el.dataset.lessonNumber)>19);
+   article.parentElement.insertBefore(article,next||null);
+  }
   const refresh=()=>{
    P.load().forEach((d,i)=>drafts[i]=d);
    const q=C.loadReady(started()),hasOpened=started()||q.begun;

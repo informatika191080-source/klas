@@ -18,7 +18,11 @@
   {id:'04',number:4,url:'game.html?lesson=04',world:'accessibility',title:window.CyfroLesson04.title,
    cover:'access-cover.svg',alt:'Програвач із субтитрами, лупа та клавіатура',
    description:'Налаштуй читабельний інтерфейс, перевір клавіатурну навігацію і зроби доступними два шкільні оголошення.',
-   config:window.CyfroLesson04,skills:s=>[s.sim[1],s.jobs.some(j=>j.best!==null),s.sim[0]||s.sim[2],false]}
+   config:window.CyfroLesson04,skills:s=>[s.sim[1],s.jobs.some(j=>j.best!==null),s.sim[0]||s.sim[2],false]},
+  {id:'20',number:20,url:'game.html?lesson=20',world:'sorting',title:window.CyfroLesson20.title,topic:'Алгоритми та програми',
+   cover:'sorting-cover.svg',alt:'Чотири стовпчики чисел від більшого до меншого',
+   description:'Упорядкуй числа методом вибору й методом обміну та запусти обидві програми Python.',
+   config:window.CyfroLesson20,skills:s=>[s.sim.every(Boolean),s.jobs.some(j=>j.best!==null),s.sim[0],false]}
  ];
  window.CyfroGrade9Lessons=lessons;
 })();

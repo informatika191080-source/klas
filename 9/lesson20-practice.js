@@ -1,0 +1,140 @@
+'use strict';
+window.CyfroSortingPractice=({A,app,s,score,save,dispatch,n,btn})=>{
+const $=id=>document.getElementById(id),host=$('practice'),footer=host.querySelector('.adventure-footer'),pagerHost=$('practice-pager');
+const tasks=[
+ {title:'3.3.1 · Метод вибору',size:6,file:'вправа 3.3.1.py',sample:'4 9 2.5 9 -1 6',
+  steps:['Зчитай шість дійсних чисел з одного рядка. Метод split() поділить текст; функції map(), float() та list() утворять список чисел.',
+   'Познач змінною first початок ще не впорядкованої частини. Для списку з n чисел зовнішньому циклу вистачить n − 1 проходів.',
+   'У кожному проході застосуй функцію max() до зрізу від first. Метод index() має шукати знайдений максимум від first, а не від нуля.',
+   'Поміняй максимум місцями з першим ще не впорядкованим елементом. Посунь first на одну позицію. Поза циклом виведи список.'],
+  method:'Метод вибору: потрібно явно знаходити найбільше значення в решті списку і переносити його на перше вільне місце.'},
+ {title:'3.3.2 · Метод обміну',size:10,file:'вправа 3.3.2.py',sample:'4 9 2.5 9 -1 6 4 -5 12 0',
+  steps:['Зчитай десять дійсних чисел, розділених пробілами. Збережи їх у списку та визнач його довжину.',
+   'Зовнішній цикл відлічує проходи, а внутрішній порівнює сусідів. На кожному наступному проході межа внутрішнього циклу зменшується на одиницю.',
+   'Порівняй лівий елемент з правим. У тілі умови, після відступу, міняй їх місцями лише якщо лівий менший. Збережи старе значення в тимчасовій змінній або використай одночасне присвоєння.',
+   'Виведи весь список після циклів. Перевір рівні, від’ємні та дробові числа.'],
+  method:'Метод обміну: порівнюй і переставляй сусідів у вкладених циклах.'}
+];
+host.querySelector('h2').textContent='Практика: дві програми Python';
+[...host.children].forEach(x=>{if(!['H2'].includes(x.tagName)&&!x.classList.contains('eyebrow')&&x!==footer&&x!==pagerHost)x.remove();});
+const directions=n('p','Почни з будь-якого завдання. Напиши дві програми, перевір їх на різних наборах і завантаж файли. Початкові числа вводь через пробіл, дробову частину відділяй крапкою.',null,{class:'note'});pagerHost.before(directions);
+const choices=n('div',null,null,{class:'practice-choices',role:'group','aria-label':'Обери практичне завдання'});pagerHost.before(choices);
+let active=s.practicePage;
+const panels=[];
+const tabs=tasks.map((_,i)=>btn(choices,'Практичне завдання '+(i+1),()=>pager.go(i)));
+function expected(values){return values.trim().split(/\s+/).map(Number).sort((a,b)=>b-a);}
+const feedback=(message,i,status)=>dispatch('feedback',{stage:'practice',item:i,status,message});
+function outputList(output){
+ const found=output?.trim().split(/\r?\n/).at(-1)?.match(/\[([^\[\]]*)\]\s*$/);
+ if(!found)return null;
+ const vals=found[1].split(',').map(x=>x.trim());return vals.every(isNumber)?vals.map(Number):null;
+}
+function isNumber(v){return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(v)&&Number.isFinite(Number(v));}
+function usesMethod(code,i){
+ const cleaned=code.replace(/(["'])(?:\\.|(?!\1)[^\\\n])*\1/g,'').replace(/#.*$/gm,'');
+ if(/\bsorted\s*\(|\.\s*sort\s*\(/.test(cleaned))return false;
+ if(i===0)return /\bmax\s*\(/.test(cleaned)||(/\bif\b[^\n]*[<>]/.test(cleaned)&&(cleaned.match(/\bfor\b|\bwhile\b/g)||[]).length>=2);
+ return (cleaned.match(/\bfor\b|\bwhile\b/g)||[]).length>=2&&/\bif\b[^\n]*[<>]/.test(cleaned);
+}
+tasks.forEach((t,i)=>{
+ const j=s.jobs[i],p=n('article',null,null,{class:'lw-panel city-practice-window sorting-practice','data-practice-card':i,id:'sorting-task-'+i});
+ pagerHost.before(p);p.hidden=i!==active;tabs[i].setAttribute('aria-controls',p.id);
+ n('small','Робота '+(i+1)+' із 2',p);
+ n('h3',t.title,p);
+ n('p','Напиши програму, яка зчитує '+t.size+' дійсних чисел, упорядковує їх за незростанням методом '+(i?'обміну':'вибору')+' і виводить впорядкований список. Однакові числа мають зберегтися. Вбудовані sort() і sorted() тут не використовуй.',p);
+ const grid=n('div',null,p,{class:'sorting-workspace'});
+ const left=n('section',null,grid);
+ n('h4','План роботи',left);
+ const list=n('ol',null,left);for(const step of t.steps)n('li',step,list);
+ n('h4','Зразок для самоперевірки',left);
+ n('pre','Вхідні дані: '+t.sample+'\nВідсортований список: ['+expected(t.sample).join(', ')+']',left,{class:'sorting-example'});
+ n('p','Це приклад виводу, а не код для редактора.',left);
+ const right=n('section',null,grid);
+ const label=n('label','Код Python',right);
+ const editor=n('textarea',null,label,{spellcheck:'false',rows:'12',maxlength:'10000',class:'sorting-editor','data-sort-code':String(i),placeholder:'# Напиши свою програму тут'});
+ const input=n('input',null,n('label','Вхідні числа',right),{type:'text',maxlength:'300',autocomplete:'off','data-sort-input':String(i)});
+ editor.value=typeof j.draft.code==='string'?j.draft.code.slice(0,10000):'';
+ input.value=typeof j.draft.values==='string'?j.draft.values.slice(0,300):t.sample;
+ const stash=()=>{j.draft={code:editor.value,values:input.value};save();};
+ editor.oninput=input.oninput=stash;
+ const tool=n('div',null,right,{class:'actions sorting-tools'});
+ const note=n('p',null,p,{class:'note sorting-status',role:'status'});
+ const out=n('pre',null,p,{class:'sorting-example','aria-label':'Вивід програми'});out.hidden=true;
+ const report=n('div',null,p,{'aria-live':'polite'});
+ let operation=null,allowTab=false;
+ function indent(remove){
+  const a=editor.selectionStart,b=editor.selectionEnd,start=editor.value.lastIndexOf('\n',a-1)+1;
+  if(remove){const size=editor.value.slice(start).match(/^ {1,4}/)?.[0].length||0;if(size){editor.setRangeText('',start,start+size);editor.setSelectionRange(Math.max(start,a-size),Math.max(start,b-size));}}
+  else {editor.setRangeText('    ',a,b,'end');}
+  stash();editor.focus();
+ }
+ editor.onkeydown=e=>{
+  if(e.key==='Escape'){allowTab=true;return;}
+  if(e.key==='Tab'&&!allowTab){e.preventDefault();indent(e.shiftKey);return;}
+  allowTab=false;
+  if(e.key==='Enter'&&!e.isComposing){
+   e.preventDefault();const a=editor.selectionStart,b=editor.selectionEnd,start=editor.value.lastIndexOf('\n',a-1)+1;
+   const line=editor.value.slice(start,a),spaces=line.match(/^ */)[0]+(line.trimEnd().endsWith(':')?'    ':'');
+   editor.setRangeText('\n'+spaces,a,b,'end');stash();
+  }
+ };
+ const plus=btn(tool,'+4 пробіли',()=>indent(false)),minus=btn(tool,'−4 пробіли',()=>indent(true));
+ n('small','Tab додає відступ. Щоб перейти з редактора до кнопок, натисни Esc, потім Tab.',right);
+ const actions=n('div',null,right,{class:'actions sorting-tools'});
+ const run=btn(actions,'Запустити',()=>execute(false),true);
+ const check=btn(actions,'Перевірити й зарахувати',()=>execute(true));
+ const stop=btn(actions,'Зупинити',()=>{if(operation){operation.stopped=true;operation.cancel?.();}});
+ const dl=btn(actions,'Завантажити .py',()=>{
+  if(!editor.value.trim()){note.textContent='Спочатку напиши код.';return;}
+  const url=URL.createObjectURL(new Blob([editor.value],{type:'text/x-python;charset=utf-8'}));
+  const a=n('a',null,document.body,{href:url,download:t.file});a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });
+ const paint=()=>{
+  run.disabled=plus.disabled=minus.disabled=dl.disabled=!!operation;editor.readOnly=input.readOnly=!!operation;
+  check.disabled=!!operation||j.best===100||j.attempts>=3;stop.hidden=!operation;
+  report.replaceChildren();n('p','Залікові спроби: '+j.attempts+' із 3. Найкращий результат: '+A.value(j.best)+'.',report);
+  if(j.feedback.length){const ul=n('ul',null,report);j.feedback.forEach(x=>n('li',x,ul));}
+ };
+ async function execute(grade){
+  if(operation||!editor.value.trim()){if(!operation)note.textContent='Спочатку введи код.';return;}
+  const sample=input.value.trim(),values=sample.split(/\s+/);
+  if(values.length!==t.size||!values.every(isNumber)){note.textContent='Введи рівно '+t.size+' дійсних чисел. Для дробів використовуй крапку.';return;}
+  const code=editor.value;
+  const checks=[sample,
+   (i?'12 2 10 2 -4 -10 0 3.5 3.5 11':'12 2 10 2 -4 3.5'),
+   (i?'11 9 7 7 5 2 0 -1 -2 -4':'9 7 7 5 0 -4'),
+   (i?'-5 -2 -2 0 1.5 3 6 8 8 20':'-5 -2 -2 0 1.5 3')];
+  const job={};operation=job;paint();note.textContent='Python працює…';out.hidden=true;
+  try{
+   const results=await window.CyfroSortingPython(job,code,(grade?checks:[sample]).map(x=>[x]));
+   if(job.stopped)return;
+   const first=results[0];
+   out.textContent=first.output||'';out.hidden=!first.output;
+   if(first.error){note.textContent='Python: '+first.error+' Спробу не витрачено.';feedback(note.textContent,i,'error');return;}
+   if(!grade){note.textContent='Запуск завершено. Звір вивід зі зразком. Бал не змінено.';return;}
+   const correct=(result,k)=>{const a=outputList(result.output),expectedValues=expected(checks[k]);return !result.error&&result.read===1&&a?.length===t.size&&a.every((v,j)=>v===expectedValues[j]);};
+   const method=usesMethod(code,i);
+   const criteria=[
+    {ok:correct(results[0],0),label:'Правильний список для введених чисел',fix:'Виведи весь впорядкований список останнім рядком.'},
+    {ok:correct(results[1],1),label:'Правильний список із повторами й дробами',fix:'Збережи всі повтори та порівнюй числа, а не рядки.'},
+    {ok:correct(results[2],2)&&correct(results[3],3),label:'Правильна робота з упорядкованим і зворотним порядком',fix:'Перевір межі циклів на впорядкованому та зворотному наборі.'},
+    {ok:method,label:'У коді є дії потрібного методу',fix:t.method}
+   ];
+   if(!method){note.textContent=t.method+' Не використовуй sort() чи sorted(). Спробу не витрачено.';feedback(note.textContent,i,'error');return;}
+   if(app.job(i,criteria)){
+    const ok=criteria.every(x=>x.ok);note.textContent=ok?'Код пройшов усі перевірки. Результат зараховано.':'Перевірку завершено. Прочитай, що потрібно виправити.';
+    feedback(ok?note.textContent:criteria.find(x=>!x.ok).fix,i,ok?'success':'error');score();
+   }
+  }catch(e){note.textContent=e.message;feedback(e.message,i,'error');}
+  finally{operation=null;if(job.stopped)note.textContent='Запуск зупинено. Спробу не витрачено.';paint();}
+ }
+ window.addEventListener('pagehide',()=>{if(operation){operation.stopped=true;operation.cancel?.();}});
+ paint();panels.push({p,editor});
+});
+const pager=A.pager(pagerHost,{count:2,index:active,previousLabel:'Попереднє практичне завдання',nextLabel:'Наступне практичне завдання',change(i){
+ active=i;s.practicePage=i;panels.forEach(({p},k)=>p.hidden=k!==i);
+ tabs.forEach((b,k)=>{b.classList.toggle('active',k===i);b.setAttribute('aria-pressed',String(k===i));});
+ save();dispatch('rental',0);
+}});
+window.CyfroSortingPracticeHelp=()=>[tasks[active].method,tasks[active].steps[1],panels[active].editor];
+};

@@ -9,12 +9,12 @@ const opts=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,a
    const p=await browser.newPage({viewport:{width,height:850},hasTouch:width<700,ignoreHTTPSErrors:true,...(process.env.PLAYWRIGHT_PROXY?{proxy:{server:process.env.PLAYWRIGHT_PROXY}}:{})});
    const errors=[];
    p.on('pageerror',e=>errors.push(e.message));
-   for(const id of ['01','02','03','04']){
+   for(const id of ['01','02','03','04','20']){
     const url=base+'/9/game.html?lesson='+id;
     await p.goto(url+'#progress');
     await p.locator('#reset-adventure').waitFor();
     const expected=await p.evaluate(id=>{
-     const all=window.CyfroGrade9Lessons.map(l=>l.config),c=all[Number(id)-1];
+     const all=window.CyfroGrade9Lessons.map(l=>l.config),c=window.CyfroGrade9Lessons.find(l=>l.id===id).config;
      const program='cyfropomich/9/practice04-lists-v1';
      for(const lesson of all){
       localStorage.setItem(lesson.key,JSON.stringify({schema:2,opened:true,theory:true,sim:Array(lesson.length).fill(true),simBest:100,begun:true,answers:lesson.quiz.map(x=>x.answer),jobs:[{best:100,attempts:1,draft:{answer:'A'}},{best:100,attempts:1,draft:{answer:'B'}}]}));
@@ -46,12 +46,12 @@ const opts=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,a
     A.equal(actual.saved.answers.length,0);
     A(actual.saved.jobs.every(j=>j.best===null&&j.attempts===0&&Object.keys(j.draft).length===0));
     await p.goto(base+'/9/progress.html');
-    const result=p.locator('#g9LessonResults article').nth(Number(id)-1);
+    const result=p.locator('#g9LessonResults article').filter({has:p.locator('details[data-lesson="'+id+'"]')});
     await result.getByText('Ще без оцінки').waitFor();
-    A.equal(await p.locator('#g9Completed').textContent(),'3 із 4');
+    A.equal(await p.locator('#g9Completed').textContent(),'4 із 5');
    }
    A.deepEqual(errors,[]);
-   console.log(width+' px → all 4 adventures reset separately, cancel preserves grades, practical and other adventures untouched');
+   console.log(width+' px → all 5 adventures reset separately, cancel preserves grades, practical and other adventures untouched');
    await p.close();
   }
  }finally{await browser.close();}
