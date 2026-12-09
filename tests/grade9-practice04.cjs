@@ -245,7 +245,8 @@ else:
    await get('data').fill('3\n9,6 9,6 11,8\n9,6');
    await get('run').click();await message('Зчитано 5 із 5 чисел');
    A.match(await get('console').textContent(),/повторено/);
-   A.match(await get('total').textContent(),/завершити контрольні питання/);
+   A.equal(await get('total').textContent(),'Поточна оцінка: 8 із 12');
+   A.match(await get('result-pending').textContent(),/завершити контрольні питання/);
    A.match(await get('live-work').textContent(),/12 із 12 за дві програми/);
    await press(get('work-next'));
    await p.getByRole('status').filter({hasText:'Ще не так'}).waitFor();
@@ -303,7 +304,8 @@ else:
    A(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    if(width<940) A(await p.evaluate(()=>document.getElementById('adventure-header').getBoundingClientRect().bottom<document.querySelector('main').getBoundingClientRect().top+1));
    await p.goto(base+'/9/progress.html#pr4-progress');
-   A.match(await get('progress-status').textContent(),/2\/2.*12\/12.*Підсумкова оцінка: 12 із 12/);
+   A.equal(await get('progress-mark').textContent(),'Підсумкова оцінка: 12 із 12');
+   A.match(await get('progress-status').textContent(),/2 із 2.*12 із 12.*6 із 6/);
    A.equal(await p.locator('#g9Completed').textContent(),'0 із 4');
    await p.goto(base+'/9/');
    await p.locator('#pr4-catalog-badge').filter({hasText:'Роботу виконано'}).waitFor();

@@ -5,20 +5,36 @@
  const card=get('catalog'), progress=get('progress-status'), taskKey=P.KEY+':task';
  const total=()=>drafts.reduce((sum,d)=>sum+(d.best??0),0);
  const checked=()=>drafts.filter(d=>d.best!==null).length;
- const finalMark=q=>checked()===2&&q.best!==null
-  ?Math.max(1,Math.round((7*total()+3*12*q.best/C.quiz.length)/10)):null;
- const markText=mark=>'Підсумкова оцінка: '+mark+' із 12';
+ // Keep the 12-point denominator and show earned contributions before every part is finished.
+ const assessment=q=>{
+  const n=checked(),raw=total(),hasControl=q.best!==null;
+  const practice=7*raw,control=36*(q.best??0)/C.quiz.length; // tenths of a mark
+  const final=n===2&&hasControl;
+  const mark=n>0||hasControl?Math.max(1,Math.round((practice+control)/10)):null;
+  const label=mark===null?'Ще немає оцінки':(final?'Підсумкова':'Поточна')+' оцінка: '+mark+' із 12';
+  const missing=[...(n===2?[]:[n===0?'перевірити обидві програми':'перевірити ще одну програму']),...(hasControl?[]:['завершити контрольні питання'])];
+  const pending=final?'Обидві програми й контрольні питання зараховано.':'Щоб отримати підсумкову оцінку, потрібно '+missing.join(' та ')+'.';
+  return {n,raw,hasControl,practice:practice/10,control:control/10,final,mark,label,pending};
+ };
+ const fmt=new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2});
+ const contribution=(earned,max)=>fmt.format(earned)+' із '+fmt.format(max)+' до оцінки';
+ const breakdown=(a,q)=>[
+  'Програми · 70%: '+a.n+' із 2 перевірено'+(a.n?'; '+a.raw+' із 12 за код, '+contribution(a.practice,8.4):'')+'.',
+  'Контрольні питання · 30%: '+(a.hasControl?q.best+' із '+C.quiz.length+' правильних; '+contribution(a.control,3.6):q.answers.length+' із '+C.quiz.length+' відповідей, ще не зараховано')+'.'
+ ];
  const started=()=>drafts.some((d,i)=>d.code.trim()!==''||d.best!==null);
  if(card||progress){
   const article=card&&get('catalog-card');
   if(article)article.parentElement.append(article);
   const refresh=()=>{
    P.load().forEach((d,i)=>drafts[i]=d);
-   const n=checked(), q=C.loadReady(started()), hasOpened=started()||q.begun;
-   const label=n===0?(started()?'Є чернетка · ще не перевірено':'Ще не виконано'):n+'/2 завдання перевірено · '+total()+'/12 за самоперевірку';
-   const mark=finalMark(q);
-   if(progress)progress.textContent=label+(q.best!==null?' · Контрольні: '+q.best+' із '+C.quiz.length:'')+
-     ' · '+(mark===null?'Підсумок після двох програм і контрольних питань':markText(mark));
+   const q=C.loadReady(started()),hasOpened=started()||q.begun;
+   if(progress){
+    const a=assessment(q);
+    get('progress-mark').textContent=a.label;
+    progress.replaceChildren(...breakdown(a,q).map(part=>el('li',part)));
+    get('progress-pending').textContent=a.pending;
+   }
    if(article){
     const completed=drafts.filter(d=>d.best===6).length;
     const replaying=drafts.some((d,i)=>d.backup&&d.verified<G.sets[i].length);
@@ -141,33 +157,30 @@
  get('editor-jump').addEventListener('click',()=>{if(!active)focusNextStep();});
 
  function result(){
-  const n=checked();
-  const T=total(),A=window.CyfroAdventure,record=control.s,mark=finalMark(record);
-  const level=mark===null?null:A.levels[Math.min(3,Math.floor((mark-1)/3))];
-  const missing=[...(n===2?[]:[n===0?'перевірити обидві програми':'перевірити решту програм']),...(record.best===null?['завершити контрольні питання']:[])];
-  const pending='Для підсумкової оцінки потрібно '+missing.join(' та ')+'.';
-  get('results-title').textContent=mark===null?'Підсумкова оцінка ще не визначена':markText(mark);
-  get('total').textContent=mark===null?pending:markText(mark)+'. Рівень: '+level+'.';
-  const fmt=new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2});
-  const contribution=(earned,max)=>fmt.format(earned)+' із '+fmt.format(max)+' бала до підсумку';
-  const title=record.best!==null?'Контрольні питання: '+record.best+' із '+C.quiz.length+' правильних (найкращий результат).':'Контрольні питання: '+record.answers.length+' із '+C.quiz.length+' відповідей.';
+  const A=window.CyfroAdventure,record=control.s,a=assessment(record);
+  const {n,raw,mark,final,hasControl}=a;
+  const level=final?A.levels[Math.min(3,Math.floor((mark-1)/3))]:null;
+  get('total').textContent=a.label+(level?'. Рівень: '+level+'.':'');
+  get('result-pending').textContent=a.pending;
+  const [programs,questions]=breakdown(a,record);
   get('scores').replaceChildren(
-   el('li','Практична робота · 70%: '+(n===2?T+' із 12 за дві програми; '+contribution(T*.7,8.4)+'.':n+' із 2 програм перевірено.')),
+   el('li',programs),
    ...drafts.map((d,i)=>el('li',P.tasks[i].title+': '+(d.best===null?'ще не перевірено':d.best+' із 6 балів'))),
-   el('li','Контрольні питання · 30%: '+(record.best!==null?record.best+' із '+C.quiz.length+' правильних; '+contribution(record.best/C.quiz.length*3.6,3.6)+'.':'ще не завершено.')));
+   el('li',questions));
+  const title=hasControl?'Контрольні питання: '+record.best+' із '+C.quiz.length+' правильних (найкращий результат).':'Контрольні питання: '+record.answers.length+' із '+C.quiz.length+' відповідей.';
   get('achieved').replaceChildren(el('li',n+' із 2 практичних завдань перевірено.'),el('li',title));
-  const complete={theory:theoryReady,work:n===2,control:record.best!==null,results:mark!==null};
+  const complete={theory:theoryReady,work:n===2,control:hasControl,results:final};
   const labels=['1. Теорія','2. Практична робота № 4','3. Контрольні питання','4. Результат'];
   stageLinks.forEach((button,i)=>button.textContent=(complete[button.dataset.pr4Stage]?'✓ ':'')+labels[i]);
   const count=Object.values(complete).filter(Boolean).length;
   get('section-count').textContent='9 клас · Практична робота № 4 · '+count+' із 4 розділів';
-  get('live-mark').textContent=mark===null?'Підсумкова оцінка ще не визначена':markText(mark);
+  get('live-mark').textContent=a.label;
   get('live-control').textContent=record.best!==null?record.best+' із '+C.quiz.length+' правильних':record.answers.length+' із '+C.quiz.length+' відповідей';
-  get('live-work').textContent=n===2?T+' із 12 за дві програми':n+' із 2 завдань перевірено';
+  get('live-work').textContent=n===2?raw+' із 12 за дві програми':n+' із 2 завдань перевірено';
   const left=[];if(!complete.theory)left.push('теорія');if(!complete.work)left.push('практична робота');if(!complete.control)left.push('контрольні питання');
   get('live-pending').textContent=left.length?'Залишилося виконати: '+left.join(', ')+'.':'Усі розділи завершено.';
   get('rubric').replaceChildren(...A.levels.map((level,i)=>el('li',(i*3+1)+'–'+(i*3+3)+', '+level+': '+A.rubrics[i])));
-  get('medal').hidden=mark===null||mark<10;
+  get('medal').hidden=!final||mark<10;
   get('restore-all').hidden=!drafts.some(d=>d.backup);
  }
  function store(){
