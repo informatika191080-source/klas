@@ -11,7 +11,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, unquote_plus, urljoin, urlsplit, urlunsplit
 
-PAGES = ('index.html', 'game.html', 'progress.html', 'guide.html', 'python-list-step.html')
+PAGES = ('index.html', 'game.html', 'progress.html', 'guide.html', 'python-list-step.html', 'practice04.html')
 MOUNT = '/klas/'
 # Parse complete attribute tokens so text in quoted attribute values is never mistaken for another attribute.
 ATTR = re.compile(r'''\s+([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]*)))?''')
@@ -47,14 +47,14 @@ class Assets(HTMLParser):
         self.patches: list[tuple[int, int, str]] = []
 
     def handle_starttag(self, tag, attrs):
-        key = {'script': 'src', 'link': 'href'}.get(tag)
-        if not key:
+        keys = {'script': {'src'}, 'link': {'href'}, 'body': {'data-python-engine', 'data-python-runner'}}.get(tag)
+        if not keys:
             return
         if tag == 'link' and 'stylesheet' not in (next((v for k, v in attrs if k == 'rel'), '') or '').lower().split():
             return
         original = self.get_starttag_text()
         for attr in ATTR.finditer(original, len(tag) + 1):
-            if attr.group(1).lower() != key:
+            if attr.group(1).lower() not in keys:
                 continue
             value_group = next((i for i in (2, 3, 4) if attr.group(i) is not None), None)
             if value_group is None:
