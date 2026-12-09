@@ -15,7 +15,9 @@
    const label=n===0?(started()?'Є чернетка · ще не перевірено':'Ще не виконано'):n+'/2 завдання перевірено · '+total()+'/12 за самоперевірку';
    if(progress)progress.textContent=label;
    if(article){
-    const completed=drafts.filter(d=>d.best===6).length, done=completed===2;
+    const completed=drafts.filter(d=>d.best===6).length;
+    const replaying=drafts.some((d,i)=>d.backup&&d.verified<G.sets[i].length);
+    const done=completed===2&&!replaying;
     const state=done?'complete':started()?'active':'new';
     article.dataset.status=state;
     article.classList.toggle('is-complete',done);
@@ -52,16 +54,16 @@
   stageLinks.find(link=>link.dataset.pr4Stage==='work').setAttribute('aria-disabled',String(!theoryReady));
   get('theory-intro').textContent=theoryReady?'Можеш перейти до практики або повернутися до потрібної картки.':'Спочатку пригадай, як працювати зі списками. Після останньої картки відкриється практична робота.';
  }
- window.CyfroAdventure.theory(theory,{index:theoryPage,onPage(i){
+ const theoryPager=window.CyfroAdventure.theory(theory,{index:theoryPage,onPage(i){
   theoryPage=i;theoryControls();
   try{sessionStorage.setItem(pageKey,String(i));}catch{}
  }});
- for(const [i,a] of stageLinks.entries()){
-  const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.innerHTML=window.CyfroVisual.icon(['book','work','trophy'][i]);a.prepend(icon);
+ for(const a of stageLinks){
+  const icon=document.createElement('span');icon.className='pr4-stage-icon';icon.setAttribute('aria-hidden','true');a.prepend(icon);
  }
  const taskButtons=[...document.querySelectorAll('[data-pr4-task]')];
  const editor=get('code'), values=get('data'), message=get('message'), consoleBox=get('console');
- const dialog=document.getElementById('bip-dialog'), help=[get('hint'),...document.querySelectorAll('[data-header-help]')];
+ const bipRoot=document.getElementById('live-bip-root'), help=[get('hint'),document.getElementById('python-help'),...document.querySelectorAll('[data-header-help]')];
  const attempts=[null,null];
  const runs=[null,null];
  let index=-1, active=null, assets=null;
@@ -77,7 +79,7 @@
   work.dataset.verified=String(d.verified);
   get('step-count').textContent='Перевірено '+d.verified+' із '+steps.length+' рядків';
   checkLine.hidden=done;
-  get('new-attempt').hidden=!d.code.trim();
+  get('new-attempt').textContent=done?'Пройти завдання ще раз':'Почати спочатку';
   get('restore-attempt').hidden=!d.backup;
   get('grid').dataset.complete=String(done);
   for(const name of ['output','run-actions','download'])get(name).hidden=!done;
@@ -113,7 +115,12 @@
  function result(){
   const n=checked();
   get('total').textContent=n===0?'Ще немає перевірених завдань.':(n===2?'Найкращий результат самоперевірки: ':'Наразі: ')+total()+' із 12. '+n+' із 2 завдань перевірено.';
-  get('scores').replaceChildren(...drafts.map((d,i)=>el('li',P.tasks[i].title+': '+(d.best===null?'ще не перевірено':d.best+' із 6 балів'))));
+  get('scores').replaceChildren(...drafts.map((d,i)=>{
+   const card=el('div','');card.append(el('strong',P.tasks[i].title),el('span',d.best===null?'ще не перевірено':d.best+' із 6 балів'));return card;
+  }));
+  get('medal').hidden=drafts.some(d=>d.best!==6);
+  get('restore-all').hidden=!drafts.some(d=>d.backup);
+  get('result-back').href=index===1?'#4-2':'#4-1';
  }
  function store(){
   const saved=P.save(drafts,index);
@@ -140,7 +147,8 @@
   if(index===i)return;
   index=i;try{localStorage.setItem(taskKey,String(i));}catch{}
   const task=P.tasks[i],d=drafts[i];
-  taskButtons.forEach((button,j)=>button.setAttribute('aria-current',String(j===i)));
+  taskButtons.forEach((button,j)=>button.setAttribute('aria-pressed',String(j===i)));
+  taskPager.go(i);
   get('task-title').textContent=task.title;
   get('instruction').textContent=task.instruction;
   get('example').textContent=task.example;
@@ -155,6 +163,7 @@
   consoleBox.textContent=d.preview||runs[i]||'Ще не запускали.';
   message.textContent=attempts[i]?'Перевірено на чотирьох наборах.': '';
   reports();
+  updateBip();
   if(focus)get('task-title').focus();
  }
  function fromHash(scroll=false){
@@ -168,13 +177,23 @@
    a.classList.toggle('active',selected);
    if(selected)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');
   }
+  if(bipOpen&&bipDemo&&view!=='theory')closeBip(false);
   if(view==='work')activate(hash==='#4-2'?1:0);
+  updateBip();
   if(scroll){
    const h=views[view].querySelector('h2');h.tabIndex=-1;
    document.querySelector('.pr4-stage-nav').scrollIntoView({block:'start'});h.focus({preventScroll:true});
   }
  }
- taskButtons.forEach((button,i)=>button.addEventListener('click',()=>{if(active)return;history.replaceState(null,'',i?'#4-2':'#4-1');activate(i,true);}));
+ function selectTask(i){
+  if(active||i===index)return;
+  history.replaceState(null,'',i?'#4-2':'#4-1');activate(i,true);
+ }
+ const taskPager=window.CyfroAdventure.pager(get('task-pager'),{
+  count:taskButtons.length,previousLabel:'Попереднє завдання',nextLabel:'Наступне завдання',
+  change(i){if(index>=0&&i!==index)selectTask(i);}
+ });
+ taskButtons.forEach((button,i)=>button.addEventListener('click',()=>selectTask(i)));
  stageLinks.forEach(a=>a.addEventListener('click',e=>{
   if(active){e.preventDefault();return;}
   if(a.dataset.pr4Stage==='work'){
@@ -184,6 +203,7 @@
  }));
  addEventListener('hashchange',()=>{if(!active)fromHash(true);});
  get('theory-intro').tabIndex=-1;
+ let bipOpen=false,bipOrigin=null,bipDemo=null;
  fromHash(location.hash==='#pr4-results'||(theoryReady&&['#4-1','#4-2'].includes(location.hash)));
  result();
  editor.addEventListener('input',()=>{
@@ -196,7 +216,7 @@
    feedback('error','Змінився перевірений рядок. Почни повторну перевірку з кроку '+(prefix+1)+'.');
   }else if(lineStatus.dataset.state!=='error')lineStatus.hidden=true;
   if(attempts[index])message.textContent='Код змінено. Перевір нову версію.';
-  attempts[index]=null;reports();guideView();store();
+  attempts[index]=null;reports();guideView();store();if(bipOpen)updateBip();
  });
  values.addEventListener('input',()=>{drafts[index].data=values.value;store();});
  function indent(add){
@@ -213,30 +233,64 @@
   setTimeout(()=>URL.revokeObjectURL(url),3000);
  });
  const view=window.CyfroVisual;
- const sharedBip=document.createElement('template');
- sharedBip.innerHTML=view.bipMarkup({context:{title:'Практична робота № 4',text:''},open:true,mode:'navigation'});
- const bar=sharedBip.content.querySelector('.live-bip-bar');
- get('bip-bar').append(bar);bar.querySelector('[data-bip-close]').addEventListener('click',()=>dialog.close());
+ function helpContext(){
+  if(bipDemo)return {title:'Крок · Список Python',text:bipDemo.text,target:bipDemo.target};
+  if(!theory.hidden)return {title:'Теорія',text:'Прочитай пояснення і перегортай картки кнопками під ним. Після останньої відкриється практика.',target:theory.querySelector('#theory-title')};
+  if(!resultPanel.hidden)return {title:'Результат',text:'Тут зберігається твій найкращий результат. «Пройти ще раз» повертає на початок, не стираючи бал.',target:get('replay')};
+  const step=currentStep();
+  return step?{title:'Практика · крок '+(drafts[index].verified+1),text:step.hint,target:editor,step}
+    :{title:'Практика · перевірка',text:'Зміни вхідні дані й запусти свою програму ще раз. Потім збережи файл .py.',target:get('run')};
+ }
+ function updateBip(focus=false){
+  const context=helpContext();
+  const extra=context.step?'<div class="live-bip-actions live-bip-extra"><button type="button" data-bip-action="error">Поясни помилку</button><button type="button" id="pr4-hint-next" data-bip-action="sample">Показати зразок цього рядка</button></div><pre class="pr4-bip-example" id="pr4-line-example" hidden></pre>':'';
+  bipRoot.innerHTML=window.CyfroVisual.bipMarkup({context,open:bipOpen,branches:extra,locate:true,mode:context.step?'mission':'navigation'});
+  bipRoot.querySelector('.live-bip-caption').textContent='За підказки в цій роботі бал не знімається.';
+  bipRoot.querySelector('[data-bip-open]').setAttribute('aria-label','БІП: допомога');
+  help.forEach(b=>b?.setAttribute('aria-expanded',String(bipOpen)));
+  if(focus&&bipOpen)bipRoot.querySelector('[data-bip-close]').focus({preventScroll:true});
+ }
+ function closeBip(restore=true){
+  const origin=bipOrigin;bipOpen=false;bipDemo=null;updateBip();
+  if(restore)(origin?.isConnected?origin:bipRoot.querySelector('[data-bip-open]')).focus({preventScroll:true});
+ }
+ function toggleBip(origin,demo=null){
+  if(bipOpen&&bipOrigin===origin){closeBip();return;}
+  bipOrigin=origin;bipDemo=demo;bipOpen=true;updateBip(true);
+ }
+ for(const b of help.filter(x=>x&&x.id!=='python-help'))b.addEventListener('click',e=>toggleBip(e.currentTarget));
+ document.addEventListener('practice04:demo-hint',e=>toggleBip(e.detail.origin,e.detail));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bipOpen){e.stopImmediatePropagation();closeBip();}},true);
+ bipRoot.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-bip-open')){if(bipOpen)closeBip();else toggleBip(b);return;}
+  if(b.hasAttribute('data-bip-close')){closeBip();return;}
+  const act=b.dataset.bipAction,context=helpContext();
+  if(act==='locate'){
+   closeBip(false);const target=context.target;if(!target)return;
+   target.focus({preventScroll:true});target.scrollIntoView({block:'center'});target.classList.add('bip-highlight9');
+   setTimeout(()=>target.classList.remove('bip-highlight9'),4000);return;
+  }
+  if(act==='sample'&&context.step){
+   const pre=get('line-example');pre.textContent=context.step.line;pre.hidden=!pre.hidden;
+   b.textContent=pre.hidden?'Показати зразок цього рядка':'Сховати зразок рядка';return;
+  }
+  const error=lineStatus.dataset.state==='error'&&!lineStatus.hidden?lineStatus.textContent:'';
+  const explanation={
+   context:context.step?.explain,
+   hint:context.step?.hint,
+   error:error||'Поки немає нової помилки. Введи поточний рядок і натисни «Перевірити рядок».',
+   risk:error||(context.step?G.indentNote(context.step.indent):context.text),
+   steps:'Спочатку прочитай теорію, обери завдання й перевіряй код по одному рядку. Після останнього рядка програма запуститься.',
+   consequences:'Якщо змінити вже перевірений рядок, перевірка повернеться до цього кроку. Найкращий бал від цього не зменшиться.'
+  };
+  bipRoot.querySelector('.live-bip-message').textContent=explanation[act]||context.text;
+ });
+ window.CyfroBip9={isOpen:()=>bipOpen};
  for(const [id,icon] of [['line-check','check'],['download','download'],['run','play'],['check','check']]){
-  const visual=document.createElement('span');visual.setAttribute('aria-hidden','true');visual.innerHTML=view.icon(icon);
+  const visual=document.createElement('span');visual.setAttribute('aria-hidden','true');visual.innerHTML=window.CyfroVisual.icon(icon);
   get(id).prepend(visual);
  }
- function revealHint(){
-  const step=work.hidden?null:currentStep(), sample=get('line-example');
-  get('hint-text').textContent=step?step.hint:work.hidden
-   ?theory.hidden?'Повернися до практики, щоб перевірити ще одне завдання.':'Перегорни картки теорії. Після останньої картки відкриється робота з кодом.'
-   :'Усі рядки вже перевірено. Запусти програму на інших даних і порівняй вивід.';
-  sample.hidden=true;sample.textContent='';
-  get('hint-next').hidden=!step;
- }
- help.forEach(b=>{b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','bip-dialog');b.addEventListener('click',()=>{revealHint();dialog.showModal();help.forEach(x=>x.setAttribute('aria-expanded','true'));});});
- get('hint-next').addEventListener('click',()=>{
-  const step=currentStep();if(!step)return;
-  const sample=get('line-example');sample.textContent=step.line;sample.hidden=!sample.hidden;
-  get('hint-next').textContent=sample.hidden?'Показати зразок цього рядка':'Сховати зразок рядка';
- });
- dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});
- dialog.addEventListener('close',()=>{help.forEach(x=>x.setAttribute('aria-expanded','false'));get('hint-next').textContent='Показати зразок цього рядка';});
  const fetchText=async url=>{const r=await fetch(url);if(!r.ok)throw Error('Середовище Python не завантажилось. Онови сторінку й спробуй ще раз.');return r.text();};
  const srcdoc='<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\' \'unsafe-eval\'; worker-src blob:; connect-src \'none\'; base-uri \'none\'; form-action \'none\'"><script>'+String.raw`
  onmessage=e=>{
@@ -306,7 +360,7 @@
     feedback('error','Рядок '+line.number+' має правильний синтаксис, але ще не виконує цей крок. '+step.hint);
     focusLine(line.number,true);
    }else{
-    d.verified++;store();guideView();accepted=true;
+    d.verified++;store();guideView();accepted=true;if(bipOpen)updateBip();
     feedback('success','Рядок '+line.number+' перевірено. '+(currentStep()?'Тепер переходь до наступного кроку.':'Запускаю всю програму.'));
    }
   }catch(e){feedback('error',e.message||'Не вдалося перевірити рядок. Спробуй ще раз.');}
@@ -326,10 +380,11 @@
   runs[index]=null;attempts[index]=null;message.textContent='';reports();guideView();store();
  }
  get('new-attempt').addEventListener('click',()=>{
-  if(active||!editor.value.trim())return;
+  if(active)return;
+  if(!editor.value.trim()){feedback('success','Редактор уже порожній. Починай із першого рядка.');return;}
   const d=drafts[index];d.backup={code:d.code,verified:d.verified,preview:d.preview};
   applyAttempt('',0,'');feedback('success','Відкрито порожній редактор. Найкращий результат і попередню чернетку збережено.');
-  stepHeading.focus({preventScroll:true});
+  stepHeading.focus({preventScroll:true});stepHeading.scrollIntoView({block:'start'});
  });
  get('restore-attempt').addEventListener('click',()=>{
   const d=drafts[index];if(active||!d.backup)return;
@@ -337,6 +392,26 @@
   d.backup=d.code.trim()?{code:d.code,verified:d.verified,preview:d.preview}:undefined;
   applyAttempt(previous.code,previous.verified,previous.preview);feedback('success','Попередню чернетку відновлено.');
   stepHeading.focus({preventScroll:true});
+ });
+ get('replay').addEventListener('click',()=>{
+  if(active)return;
+  for(const [i,d] of drafts.entries()){
+   if(d.code.trim())d.backup={code:d.code,verified:d.verified,preview:d.preview};
+   Object.assign(d,{code:'',verified:0,preview:'',data:P.showInput(i,P.tasks[i].cases[0])});
+   attempts[i]=null;runs[i]=null;P.save(drafts,i);
+  }
+  index=-1;try{localStorage.setItem(taskKey,'0');}catch{}
+  theoryPager.go(0);history.replaceState(null,'','#pr4-theory');fromHash(true);result();
+ });
+ get('restore-all').addEventListener('click',()=>{
+  if(active)return;
+  for(const [i,d] of drafts.entries()){
+   if(!d.backup)continue;const previous=d.backup;
+   d.backup=d.code.trim()?{code:d.code,verified:d.verified,preview:d.preview}:undefined;
+   Object.assign(d,previous);attempts[i]=null;runs[i]=null;P.save(drafts,i);
+  }
+  index=-1;result();history.replaceState(null,'','#4-1');fromHash(true);
+  feedback('success','Попередні чернетки відновлено.');
  });
  checkLine.addEventListener('click',verifyLine);
  editor.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!checkLine.hidden){e.preventDefault();verifyLine();}});

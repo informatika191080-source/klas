@@ -2,10 +2,6 @@
 #root .pr4-overview ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;padding-inline-start:1.4rem}
 #root .pr4-overview li{padding-inline-end:.45rem}
 .pr4-work,.pr4-results{scroll-margin-top:110px}
-#root .pr4-task-nav,#root .pr4-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-block:.55rem}
-#root .pr4-task-nav button,#root .pr4-actions :is(button,a){min-height:44px;white-space:normal;max-width:100%;overflow-wrap:anywhere}
-#root .pr4-task-nav button[aria-current="true"]{background:#084eb0;color:#fff;border-color:#103c82}
-#root .pr4-task-nav + h2{margin-top:1rem}
 #root .pr4-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1rem;margin-top:1rem}
 #root .pr4-box{min-width:0;padding:clamp(.65rem,2vw,1.25rem);border:1px solid #becfe8;border-radius:1rem;background:#f4f8ff;color:#162747}
 #root .pr4-box h3{margin:.25rem 0 .5rem}
@@ -25,10 +21,6 @@
 #root .pr4-curriculum .pupil-panel{padding:clamp(.8rem,2vw,1.4rem)}
 #root .pr4-curriculum h2{margin:0 0 .5rem}
 #root .pr4-progress-note{font-weight:700}
-.pr4-bip{box-sizing:border-box;width:min(32rem,calc(100% - 1.5rem));background:#fff;color:#162747;border:1px solid #9cb6da;border-radius:1rem;padding:1.25rem;box-shadow:0 1rem 3rem #12346455}
-.pr4-bip::backdrop{background:#122c5b88}
-.pr4-bip h2{margin:0}
-.pr4-bip .pr4-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
 .practice04-page [hidden]{display:none!important}
 @media(max-width:939px){
  body.practice04-page[data-city-preview][data-grade="9"] #root > #adventure-header{position:relative!important;inset:auto!important}
@@ -36,10 +28,7 @@
 @media(max-width:720px){
  #root .pr4-grid,#root .pr4-overview ol{grid-template-columns:minmax(0,1fr)}
  #root .pr4-hero-art{display:none}
- #root .pr4-task-nav button{flex:1 1 8rem}
 }
-#root .pr4-task-nav{align-items:stretch}
-#root .pr4-task-nav button[aria-current="true"]{background:#084eb0!important;color:#fff!important;border-color:#103c82!important}
 #root #pr4-progress{scroll-margin-top:110px}
 #root .pr4-stage-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-block:1rem;scroll-margin-top:110px}
 #root .pr4-stage-nav [aria-current="step"]{background:#124c98!important;color:#fff!important;box-shadow:inset 0 -3px #ffde6b}
@@ -52,7 +41,6 @@
 #root #pr4-step-demo{margin-top:1rem;border:1px solid #becfe8;border-radius:.75rem;background:#f4f8ff;padding:.65rem}
 #root #pr4-step-demo > summary{padding:.25rem;font-weight:700}
 #root #pr4-step-demo .python-step{margin-top:.55rem}
-#root #python-inline-hint{padding:.7rem;background:#dbeeff;color:#173463;border-radius:.6rem}
 #root .pr4-theory-next{display:flex;justify-content:flex-end;margin-top:1rem}
 @media(max-width:720px){#root .pr4-theory .lw-card{grid-template-columns:minmax(0,1fr)}}
 
@@ -63,8 +51,6 @@
 #root .pr4-step-face{width:4.4rem;height:4.4rem;background:var(--city-logo) center/contain no-repeat}
 #root .pr4-guided-card figcaption{font-size:.92rem}
 #root .pr4-indent-note{font-weight:750;color:#234879}
-#root .pr4-task-nav button:is(.navbtn){flex:1 1 11rem}
-#root .pr4-task-nav button[aria-current="true"]{box-shadow:inset 0 -3px #ffde6b}
 #root .pr4-grid[data-complete="false"]{grid-template-columns:minmax(0,1fr)}
 #root #pr4-code{min-height:10rem}
 #root #pr4-line-status{padding:.75rem;border-radius:.65rem;scroll-margin-top:110px}
@@ -72,11 +58,6 @@
 #root #pr4-line-status[data-state="success"]{background:#e5f7ef;color:#164b38;border:1px solid #8ec8a9}
 #root #pr4-step-title{scroll-margin-top:110px}
 #root .pr4-work button .portal-svg-icon{vertical-align:-.12rem;margin-inline-end:.3rem}
-.pr4-bip{padding:0;background:#102846;color:#f4f9ff;border:1px solid #90e8ed}
-.pr4-bip .live-bip-bar{display:flex;align-items:center}
-.pr4-bip .live-bip-chat{padding:1rem}
-.pr4-bip #pr4-line-example{padding:.65rem .75rem;background:#edf7ff;color:#142746;border-radius:.5rem;white-space:pre-wrap;overflow-wrap:anywhere}
-.pr4-bip .live-bip-actions form{margin:0}
 @media(max-width:480px){
  #root .pr4-guided-card figure{display:flex;align-items:center;justify-content:center;gap:.6rem;padding:.4rem .65rem}
  #root .pr4-step-face{width:2.2rem;height:2.2rem;flex:none}
@@ -86,3 +67,15 @@
 #root .pr4-spell ol{margin:0;padding-inline-start:1.35rem}
 #root .pr4-spell li{margin:.36rem 0;line-height:1.5;overflow-wrap:anywhere}
 #root .pr4-spell code{padding:.06rem .22rem;border-radius:.25rem;background:#deecfb;color:#143777;font:.95em/1.5 ui-monospace,Consolas,monospace;font-weight:700}
+
+#root .pr4-stage-nav .pr4-stage-icon{width:24px;height:24px;flex:none;background:var(--pr4-icon) center/contain no-repeat}
+#root .pr4-stage-nav [data-pr4-stage=theory]{--pr4-icon:var(--city-theory)}
+#root .pr4-stage-nav [data-pr4-stage=work]{--pr4-icon:var(--city-practice)}
+#root .pr4-stage-nav [data-pr4-stage=results]{--pr4-icon:var(--city-result)}
+#root .pr4-work .adventure-footer{justify-content:space-between;gap:.6rem}
+#root #pr4-task-pager{margin-block:1rem}
+#root .pr4-attempt-actions{margin-top:1rem;gap:.6rem}
+#root #pr4-result-card .foot{gap:.55rem}
+#root #pr4-medal[hidden]{display:none!important}
+#live-bip-root .pr4-bip-example{margin:.65rem 0;padding:.65rem;background:#eaf6ff;color:#153769;border-radius:.6rem;white-space:pre-wrap;overflow-wrap:anywhere}
+#root .pr4-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-block:.55rem}

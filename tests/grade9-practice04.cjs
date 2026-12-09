@@ -75,12 +75,22 @@ else:
      await p.locator('#python-next').click();await p.locator('#python-next').click();
      A.equal(await p.locator('#python-list').textContent(),'[3, 5, 7]');
      A.equal(p.context().pages().length,1);
+     await p.locator('#python-help').click();
+     await p.locator('#live-bip-root .live-bip-panel').waitFor();
+     A.match(await p.locator('#live-bip-root .live-bip-message').textContent(),/відлік індексів/);
+     await p.keyboard.press('Escape');
     }
    }
    await get('to-practice').click();
    await get('code').waitFor();
    A.equal(await get('code').inputValue(),'');
    A(await get('output').isHidden());
+   A.equal(await p.locator('.practice-choices button[aria-pressed=true]').textContent(),'Практичне завдання 1');
+   A.equal(await get('new-attempt').textContent(),'Почати спочатку');
+   await get('task-pager').getByRole('button',{name:'Наступне завдання'}).click();
+   A.equal(await p.locator('.practice-choices button[aria-pressed=true]').textContent(),'Практичне завдання 2');
+   await get('task-pager').getByRole('button',{name:'Попереднє завдання'}).click();
+
    const checkLine=get('line-check'), status=get('line-status'), code=get('code');
    const tryLine=async (wrong,fragment)=>{
     await code.fill(wrong);await checkLine.click();await status.filter({hasText:fragment}).waitFor();
@@ -128,7 +138,9 @@ else:
     }
     await message('6 із 6');
    };
-   await get('hint').click();await get('hint-next').click();
+   await get('hint').click();
+   await p.locator('#live-bip-root .live-bip-panel').waitFor();
+   await get('hint-next').click();
    A.equal(await get('line-example').textContent(),'a = []');
    await p.keyboard.press('Escape');
    await p.locator('#bip-dialog').waitFor({state:'hidden'});
@@ -166,6 +178,17 @@ else:
    A.equal(await code.inputValue(),'');
    await get('restore-attempt').click();
    A.equal(await code.inputValue(),rawRace);
+   A.match(await get('total').textContent(),/12 із 12/);
+   await p.locator('[data-pr4-stage=results]').click();
+   await get('replay').waitFor();
+   A(await get('result-card').evaluate(c=>c.classList.contains('sim-finish')));
+   A(await get('medal').isVisible());
+   await get('replay').click();
+   A.equal(await p.locator('#theory-position').textContent(),'Картка 1 із 8');
+   await p.locator('[data-pr4-stage=work]').click();await code.waitFor();
+   A.equal(await code.inputValue(),'');
+   await p.locator('[data-pr4-stage=results]').click();await get('restore-all').click();
+   await code.waitFor();A.equal(await code.inputValue(),marks.split('\n').filter(x=>x.trim()).join('\n'));
    A.match(await get('total').textContent(),/12 із 12/);
    A.equal(await p.evaluate(()=>localStorage.getItem('cyfropomich/other-lesson-regression')),'unchanged');
    A(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

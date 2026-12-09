@@ -3,7 +3,7 @@
   const get = id => document.getElementById('python-' + id);
   const seed = get('value');
   if(!seed)return;
-  const inlineHint=get('inline-hint');
+  const embedded=seed.closest('[data-python-embedded]');
   const list = get('list');
   const length = get('length');
   const output = get('output');
@@ -57,7 +57,6 @@
     length.textContent = values === null ? 'Ще невідома' : String(values.length);
     output.textContent = printed === null ? 'Ще нічого' : String(printed);
     get('counter').textContent = 'Виконано ' + step + ' із ' + operations.length + ' рядків';
-    if(inlineHint&&!inlineHint.hidden)inlineHint.textContent=hints[step];
     explanation.textContent = all ? 'Готово. Список: ' + format(values) + '. Його довжина й виведене число: ' + printed + '.' : message;
     next.setAttribute('aria-disabled', String(done));
     run.setAttribute('aria-disabled', String(done));
@@ -81,13 +80,8 @@
   });
   get('reset').addEventListener('click', reset);
   seed.addEventListener('change', reset);
-  if(inlineHint){
-    const button=get('help');
-    button.addEventListener('click',()=>{
-      inlineHint.hidden=!inlineHint.hidden;
-      inlineHint.textContent=hints[step];
-      button.setAttribute('aria-expanded', String(!inlineHint.hidden));
-    });
+  if(embedded){
+    get('help').addEventListener('click',event=>document.dispatchEvent(new CustomEvent('practice04:demo-hint',{detail:{text:hints[step],origin:event.currentTarget,target:next}})));
     reset();
     return;
   }
