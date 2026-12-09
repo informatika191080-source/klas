@@ -55,7 +55,7 @@
   container.replaceChildren();
   data.forEach(l=>{
    const p=make('article',null,container,'pupil-lesson');
-   const h=make('h3',null,p);const a=make('a','Пригода '+l.number+' · '+l.title,h,'navbtn');a.href=links(l);
+   const h=make('h3',null,p);const a=make('a','Пригода '+l.number+' · '+l.title,h,'pupil-lesson-link');a.href=links(l);
    const mark=make('p',!l.g.has?'Ще без оцінки':(l.g.final?'Підсумок: ':'Поки що: ')+l.g.mark+' із 12',p,'pupil-mark');
    mark.classList.toggle('is-final',l.g.final);
    make('p',l.n+' із 3 оцінюваних розділів',p);

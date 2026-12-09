@@ -1199,6 +1199,40 @@ body[data-city-preview][data-grade="9"] #root .grade9-mission :is(.grade9-stage,
 #root :is(.adventure-footer a,#theory-next)[href="#practice"]{--stage-link-icon:var(--city-practice)}
 #root :is(.adventure-footer a,#theory-next)[href="#progress"]{--stage-link-icon:var(--city-result)}
 
+@media(max-width:939px){
+ body[data-city-preview][data-grade="9"] #root > .shared-adventure-header{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;
+  gap:clamp(4px,1.5vw,10px);padding-inline:clamp(6px,2vw,14px);
+  align-items:center;justify-content:stretch;
+ }
+ body[data-city-preview][data-grade="9"] #root > .shared-adventure-header .logo{
+  gap:clamp(4px,1.5vw,9px);min-width:0;font-size:clamp(1rem,4.4vw,1.25rem);line-height:1.18;
+ }
+ body[data-city-preview][data-grade="9"] #root > .shared-adventure-header .logo>span{
+  min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;
+ }
+ body[data-city-preview][data-grade="9"] #root > .shared-adventure-header .logo small{
+  display:block;font-size:clamp(.65rem,2.4vw,.8rem);letter-spacing:0;line-height:1.2;
+ }
+ body[data-city-preview][data-grade="9"] #root > .shared-adventure-header .logo-icon{
+  inline-size:clamp(26px,8vw,42px);block-size:clamp(26px,8vw,42px);flex:none;
+ }
+ body[data-city-preview][data-grade="9"] #root > .shared-adventure-header #g9MenuToggle{
+  gap:4px;padding-inline:clamp(6px,1.8vw,12px);min-inline-size:44px;font-size:clamp(.875rem,3.65vw,1.05rem);
+ }
+ body[data-city-preview][data-grade="9"] #root > .shared-adventure-header #g9MenuToggle svg{
+  inline-size:16px;block-size:16px;display:block;
+ }
+}
+
 /* shared/adventure-report.css */
 .grade9-report .pupil-lesson{margin:.75rem 0;padding:.75rem;border:1px solid #b9cee2;border-radius:12px}
 .grade9-report .pupil-lesson h3{margin:0 0 .45rem}
+
+
+#root .grade9-report .pupil-lesson h3{min-width:0;line-height:1.4}
+#root .grade9-report .pupil-lesson .pupil-lesson-link{
+ display:block;min-width:0;max-width:100%;padding:.18em 0 .28em;
+ color:#124477;line-height:inherit;white-space:normal;overflow-wrap:anywhere;
+ text-decoration:underline;text-underline-offset:.14em;
+}
