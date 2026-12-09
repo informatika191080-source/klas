@@ -39,7 +39,7 @@ else:
  const b=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}:undefined);
  try{
   for(const width of [320,390,768,1440]){
-   const p=await b.newPage({viewport:{width,height:900},ignoreHTTPSErrors:true,acceptDownloads:true,...(process.env.PLAYWRIGHT_PROXY?{proxy:{server:process.env.PLAYWRIGHT_PROXY}}:{})});
+   const p=await b.newPage({viewport:{width,height:900},hasTouch:width<768,ignoreHTTPSErrors:true,acceptDownloads:true,...(process.env.PLAYWRIGHT_PROXY?{proxy:{server:process.env.PLAYWRIGHT_PROXY}}:{})});
    const errors=[];
    p.on('pageerror',e=>errors.push(e.message));
    p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
@@ -98,34 +98,34 @@ else:
     }
    }
    const stages=p.locator('[data-pr4-stage]');
-   A.deepEqual((await stages.allTextContents()).map(name=>name.replace(/^✓ /,'')),['1. Теорія','2. Контрольні питання','3. Практична робота № 4','4. Результат']);
-   await get('to-practice').click();
+   A.deepEqual((await stages.allTextContents()).map(name=>name.replace(/^✓ /,'')),['1. Теорія','2. Практична робота № 4','3. Контрольні питання','4. Результат']);
+   const workTab=p.locator('[data-pr4-stage=work]');
+   const controlTab=p.locator('[data-pr4-stage=control]');
+   const press=locator=>width<768?locator.tap():locator.click();
+   await press(get('to-practice'));
+   await get('code').waitFor();
+   A(await get('control').isHidden());
+   A.notEqual(await workTab.getAttribute('aria-disabled'),'true');
+   await press(get('work-next'));
    await get('control').waitFor();
-   A(await get('work').isHidden());
-   A.equal(await p.locator('[data-pr4-stage=work]').getAttribute('aria-disabled'),'true');
-   const answerAll=async (wrongFirst,reloadFirst=false)=>{
-    const choices=await p.evaluate(()=>window.CyfroPractice04Control.quiz.map(q=>q.answer));
-    await p.locator('#quiz-begin').click();
-    for(const [i,a] of choices.entries()){
-     await p.locator('[data-quiz-answer="'+(i===0&&wrongFirst?0:a)+'"]').click();
-     if(i===0&&wrongFirst){
-      await p.getByRole('status').filter({hasText:'Ще не так'}).waitFor();
-      if(reloadFirst){
-       await p.reload();
-       await p.getByRole('status').filter({hasText:'Ще не так'}).waitFor();
-       A(await get('control-next').isHidden());
-      }
-     }
+   await press(get('control-back'));
+   await get('code').waitFor();
+   await press(get('work-next'));
+   await p.locator('#quiz-begin').click();
+   await p.locator('[data-quiz-answer="0"]').click();
+   await p.getByRole('status').filter({hasText:'Ще не так'}).waitFor();
+   await press(workTab);
+   await get('code').waitFor();
+   await p.reload();
+   await get('code').waitFor();
+   const choices=await p.evaluate(()=>window.CyfroPractice04Control.quiz.map(q=>q.answer));
+   const answerRemaining=async (start)=>{
+    for(const a of choices.slice(start)){
+     await p.locator('[data-quiz-answer="'+a+'"]').click();
      await p.locator('[data-quiz-next]').click();
     }
-    await get('quiz-body').getByText('Контрольні питання пройдено · '+(wrongFirst?5:6)+' із 6',{exact:true}).waitFor();
+    await get('quiz-body').getByText('Контрольні питання пройдено · '+(start===1?5:6)+' із 6',{exact:true}).waitFor();
    };
-   await answerAll(true,true);
-   const answersFile=p.waitForEvent('download');await get('control-download').click();
-   A.equal((await answersFile).suggestedFilename(),'Практична 4. Контрольні питання.txt');
-   A.match(await fs.readFile(await (await answersFile).path(),'utf8'),/5 із 6 правильних/);
-   await get('control-next').click();
-   await get('code').waitFor();
    A.equal(await get('code').inputValue(),'');
    A(await get('output').isHidden());
    const workspaceBoxes=await get('workspace').evaluate(w=>{
@@ -245,7 +245,21 @@ else:
    await get('data').fill('3\n9,6 9,6 11,8\n9,6');
    await get('run').click();await message('Зчитано 5 із 5 чисел');
    A.match(await get('console').textContent(),/повторено/);
-   A.match(await get('total').textContent(),/12 із 12/);
+   A.match(await get('total').textContent(),/завершити контрольні питання/);
+   A.match(await get('live-work').textContent(),/12 із 12 за дві програми/);
+   await press(get('work-next'));
+   await p.getByRole('status').filter({hasText:'Ще не так'}).waitFor();
+   await p.locator('[data-quiz-next]').click();
+   await answerRemaining(1);
+   const answersFile=p.waitForEvent('download');await get('control-download').click();
+   A.equal((await answersFile).suggestedFilename(),'Практична 4. Контрольні питання.txt');
+   A.match(await fs.readFile(await (await answersFile).path(),'utf8'),/5 із 6 правильних/);
+   await press(get('control-next'));
+   await get('results').waitFor();
+   A.match(await get('total').textContent(),/Підсумкова оцінка: 11 із 12/);
+   A.match(await get('scores').textContent(),/8,4 із 8,4.*3 із 3,6/);
+   await press(workTab);
+   await code.waitFor();
    const rawRace=race.split('\n').filter(x=>x.trim()).join('\n');
    await p.locator('[data-pr4-stage=theory]').click();
    await p.locator('[data-pr4-stage=work]').click();
@@ -259,13 +273,13 @@ else:
    await code.fill(rawRace.replace(/^a =/,'b ='));
    await status.filter({hasText:'повторну перевірку з кроку 1'}).waitFor();
    A(await get('output').isHidden());
-   A.match(await get('total').textContent(),/12 із 12/);
+   A.match(await get('total').textContent(),/11 із 12/);
    await code.fill(rawRace.replace(/^a =/,'a ='));
    await get('new-attempt').click();
    A.equal(await code.inputValue(),'');
    await get('restore-attempt').click();
    A.equal(await code.inputValue(),rawRace);
-   A.match(await get('total').textContent(),/12 із 12/);
+   A.match(await get('total').textContent(),/11 із 12/);
    await p.locator('[data-pr4-stage=results]').click();
    await get('replay').waitFor();
    A(await get('results').evaluate(c=>c.classList.contains('grade9-stage')&&c.classList.contains('lw-panel')));
@@ -274,9 +288,13 @@ else:
    A(await get('medal').isVisible());
    await get('replay').click();
    A.equal(await p.locator('#theory-position').textContent(),'Картка 1 із 8');
-   A.equal(await p.locator('[data-pr4-stage=work]').getAttribute('aria-disabled'),'true');
+   A.notEqual(await workTab.getAttribute('aria-disabled'),'true');
    await p.locator('[data-pr4-stage=control]').click();await get('control').waitFor();
-   await answerAll(false);await get('control-next').click();await code.waitFor();
+   await p.locator('#quiz-begin').click();
+   await answerRemaining(0);
+   await press(get('control-next'));await get('results').waitFor();
+   A.match(await get('total').textContent(),/Підсумкова оцінка: 12 із 12/);
+   await press(workTab);await code.waitFor();
    A.equal(await code.inputValue(),'');
    await p.locator('[data-pr4-stage=results]').click();await get('restore-all').click();
    await code.waitFor();A.equal(await code.inputValue(),marks.split('\n').filter(x=>x.trim()).join('\n'));
@@ -285,14 +303,14 @@ else:
    A(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    if(width<940) A(await p.evaluate(()=>document.getElementById('adventure-header').getBoundingClientRect().bottom<document.querySelector('main').getBoundingClientRect().top+1));
    await p.goto(base+'/9/progress.html#pr4-progress');
-   A.match(await get('progress-status').textContent(),/2\/2.*12\/12/);
+   A.match(await get('progress-status').textContent(),/2\/2.*12\/12.*Підсумкова оцінка: 12 із 12/);
    A.equal(await p.locator('#g9Completed').textContent(),'0 із 4');
    await p.goto(base+'/9/');
    await p.locator('#pr4-catalog-badge').filter({hasText:'Роботу виконано'}).waitFor();
    A.equal(await p.locator('#pr4-catalog-meter').evaluate(m=>m.value),2);
    A.equal(await p.locator('#pr4-catalog-link').textContent(),'Повернутися до роботи');
    A.deepEqual(errors,[]);
-   console.log(width,'px → theory, 33 checked lines, syntax/indent, backups, 12/12 and .py');
+   console.log(width,'px → theory, 33 checked lines, syntax/indent, backups, 70/30 scoring and .py');
    await p.close();
   }
  }finally{await b.close();}

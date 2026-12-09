@@ -5,6 +5,9 @@
  const card=get('catalog'), progress=get('progress-status'), taskKey=P.KEY+':task';
  const total=()=>drafts.reduce((sum,d)=>sum+(d.best??0),0);
  const checked=()=>drafts.filter(d=>d.best!==null).length;
+ const finalMark=q=>checked()===2&&q.best!==null
+  ?Math.max(1,Math.round((7*total()+3*12*q.best/C.quiz.length)/10)):null;
+ const markText=mark=>'Підсумкова оцінка: '+mark+' із 12';
  const started=()=>drafts.some((d,i)=>d.code.trim()!==''||d.best!==null);
  if(card||progress){
   const article=card&&get('catalog-card');
@@ -13,11 +16,13 @@
    P.load().forEach((d,i)=>drafts[i]=d);
    const n=checked(), q=C.loadReady(started()), hasOpened=started()||q.begun;
    const label=n===0?(started()?'Є чернетка · ще не перевірено':'Ще не виконано'):n+'/2 завдання перевірено · '+total()+'/12 за самоперевірку';
-   if(progress)progress.textContent=label+(q.best!==null?' · Контрольні: '+q.best+' із '+C.quiz.length:'');
+   const mark=finalMark(q);
+   if(progress)progress.textContent=label+(q.best!==null?' · Контрольні: '+q.best+' із '+C.quiz.length:'')+
+     ' · '+(mark===null?'Підсумок після двох програм і контрольних питань':markText(mark));
    if(article){
     const completed=drafts.filter(d=>d.best===6).length;
     const replaying=drafts.some((d,i)=>d.backup&&d.verified<G.sets[i].length);
-    const done=completed===2&&!replaying;
+    const done=completed===2&&q.best!==null&&!replaying;
     const state=done?'complete':hasOpened?'active':'new';
     article.dataset.status=state;
     article.classList.toggle('is-complete',done);
@@ -28,7 +33,7 @@
       (done?' Роботу виконано':hasOpened?' Робота триває':' Нова робота');
     article.querySelector('.world-mission-token').innerHTML=view.icon(done?'check':'spark');
     let last=0;try{last=Number(localStorage.getItem(taskKey)||0);}catch{}
-    get('catalog-link').href=done?'practice04.html#pr4-results':started()?'practice04.html#'+(last===1?'4-2':'4-1'):q.begun?'practice04.html#pr4-control':'practice04.html';
+    get('catalog-link').href=done?'practice04.html#pr4-results':completed===2&&!replaying?'practice04.html#pr4-control':started()?'practice04.html#'+(last===1?'4-2':'4-1'):q.begun?'practice04.html#pr4-control':'practice04.html';
     get('catalog-link').textContent=done?'Повернутися до роботи':hasOpened?'Продовжити практичну':'Розпочати практичну';
    }
   };
@@ -43,11 +48,9 @@
  let theoryReady=started(), theoryPage=0;
  try{theoryReady ||= localStorage.getItem(readKey)==='1';theoryPage=Number(sessionStorage.getItem(pageKey)||0);}catch{}
  const control=C.connected(get('quiz-body'),started(),()=>{syncControl();result();});
- const controlReady=()=>control.s.legacyOpen||C.complete(control.s);
  function syncControl(){
   stageLinks.find(link=>link.dataset.pr4Stage==='control').setAttribute('aria-disabled',String(!theoryReady));
-  stageLinks.find(link=>link.dataset.pr4Stage==='work').setAttribute('aria-disabled',String(!theoryReady||!controlReady()));
-  get('control-next').hidden=!controlReady();
+  stageLinks.find(link=>link.dataset.pr4Stage==='work').setAttribute('aria-disabled',String(!theoryReady));
   get('control-download').hidden=!C.complete(control.s);
  }
  get('control-download').addEventListener('click',control.download);
@@ -61,7 +64,7 @@
    try{localStorage.setItem(readKey,'1');}catch{}
   }
   syncControl();
-  get('theory-intro').textContent=theoryReady?'Можеш перейти до контрольних питань або повернутися до потрібної картки.':'Спочатку пригадай, як працювати зі списками. Після останньої картки відкриються контрольні питання.';
+  get('theory-intro').textContent=theoryReady?'Можеш перейти до практичної або повернутися до потрібної картки.':'Спочатку пригадай, як працювати зі списками. Після останньої картки відкриється практична.';
  }
  const theoryPager=window.CyfroAdventure.theory(theory,{index:theoryPage,onPage(i){
   theoryPage=i;theoryControls();
@@ -139,27 +142,33 @@
 
  function result(){
   const n=checked();
-  const T=total(),A=window.CyfroAdventure,record=control.s;
-  const level=T>0?A.levels[Math.min(3,Math.floor((T-1)/3))]:null;
-  get('results-title').textContent=n===0?'Результат практичної роботи: ще не оцінено':(n===2?'Підсумкова':'Поточна')+' оцінка за практичну: '+T+' із 12';
-  get('total').textContent=n===0?'Ще немає перевірених програм.':T+' із 12 за практичну роботу. '+(level?'Рівень: '+level+'. ':'')+(n===2?'Обидві програми перевірено.':'Друга оцінка з’явиться після перевірки обох програм.');
-  get('scores').replaceChildren(...drafts.map((d,i)=>el('li',P.tasks[i].title+': '+(d.best===null?'ще не перевірено':d.best+' із 6 балів'))));
+  const T=total(),A=window.CyfroAdventure,record=control.s,mark=finalMark(record);
+  const level=mark===null?null:A.levels[Math.min(3,Math.floor((mark-1)/3))];
+  const missing=[...(n===2?[]:[n===0?'перевірити обидві програми':'перевірити решту програм']),...(record.best===null?['завершити контрольні питання']:[])];
+  const pending='Для підсумкової оцінки потрібно '+missing.join(' та ')+'.';
+  get('results-title').textContent=mark===null?'Підсумкова оцінка ще не визначена':markText(mark);
+  get('total').textContent=mark===null?pending:markText(mark)+'. Рівень: '+level+'.';
+  const fmt=new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2});
+  const contribution=(earned,max)=>fmt.format(earned)+' із '+fmt.format(max)+' бала до підсумку';
   const title=record.best!==null?'Контрольні питання: '+record.best+' із '+C.quiz.length+' правильних (найкращий результат).':'Контрольні питання: '+record.answers.length+' із '+C.quiz.length+' відповідей.';
-  get('achieved').replaceChildren(el('li',n+' із 2 практичних завдань перевірено.'),el('li',title+' Ця самоперевірка не змінює бал за програми.'));
-  const complete={theory:theoryReady,control:record.best!==null,work:n===2,results:n===2&&record.best!==null};
-  const labels=['1. Теорія','2. Контрольні питання','3. Практична робота № 4','4. Результат'];
+  get('scores').replaceChildren(
+   el('li','Практична робота · 70%: '+(n===2?T+' із 12 за дві програми; '+contribution(T*.7,8.4)+'.':n+' із 2 програм перевірено.')),
+   ...drafts.map((d,i)=>el('li',P.tasks[i].title+': '+(d.best===null?'ще не перевірено':d.best+' із 6 балів'))),
+   el('li','Контрольні питання · 30%: '+(record.best!==null?record.best+' із '+C.quiz.length+' правильних; '+contribution(record.best/C.quiz.length*3.6,3.6)+'.':'ще не завершено.')));
+  get('achieved').replaceChildren(el('li',n+' із 2 практичних завдань перевірено.'),el('li',title));
+  const complete={theory:theoryReady,work:n===2,control:record.best!==null,results:mark!==null};
+  const labels=['1. Теорія','2. Практична робота № 4','3. Контрольні питання','4. Результат'];
   stageLinks.forEach((button,i)=>button.textContent=(complete[button.dataset.pr4Stage]?'✓ ':'')+labels[i]);
   const count=Object.values(complete).filter(Boolean).length;
   get('section-count').textContent='9 клас · Практична робота № 4 · '+count+' із 4 розділів';
-  get('live-mark').textContent=n===0?'Ще не оцінено':(n===2?'Підсумкова':'Поточна')+' оцінка за практичну: '+T+' із 12';
+  get('live-mark').textContent=mark===null?'Підсумкова оцінка ще не визначена':markText(mark);
   get('live-control').textContent=record.best!==null?record.best+' із '+C.quiz.length+' правильних':record.answers.length+' із '+C.quiz.length+' відповідей';
-  get('live-work').textContent=n+' із 2 завдань перевірено';
-  const left=[];if(!complete.theory)left.push('теорія');if(!complete.control)left.push('контрольні питання');if(!complete.work)left.push('практична робота');
+  get('live-work').textContent=n===2?T+' із 12 за дві програми':n+' із 2 завдань перевірено';
+  const left=[];if(!complete.theory)left.push('теорія');if(!complete.work)left.push('практична робота');if(!complete.control)left.push('контрольні питання');
   get('live-pending').textContent=left.length?'Залишилося виконати: '+left.join(', ')+'.':'Усі розділи завершено.';
   get('rubric').replaceChildren(...A.levels.map((level,i)=>el('li',(i*3+1)+'–'+(i*3+3)+', '+level+': '+A.rubrics[i])));
-  get('medal').hidden=n!==2||T<10;
+  get('medal').hidden=mark===null||mark<10;
   get('restore-all').hidden=!drafts.some(d=>d.backup);
-  get('result-back').href=index===1?'#4-2':'#4-1';
  }
  function store(){
   const saved=P.save(drafts,index);
@@ -208,7 +217,7 @@
  function fromHash(scroll=false){
   const hash=location.hash;
   const isWork=['#pr4-work','#4-1','#4-2'].includes(hash);
-  const view=hash==='#pr4-results'?'results':!theoryReady?'theory':isWork?(controlReady()?'work':'control'):hash==='#pr4-control'?'control':'theory';
+  const view=hash==='#pr4-results'?'results':!theoryReady?'theory':isWork?'work':hash==='#pr4-control'?'control':'theory';
   const views={theory,control:controlPanel,work,results:resultPanel};
   for(const [name,section] of Object.entries(views))section.hidden=name!==view;
   for(const a of stageLinks){
@@ -217,7 +226,11 @@
    if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
   if(bipOpen&&bipDemo&&view!=='theory')closeBip(false);
-  if(view==='work')activate(hash==='#4-2'?1:0);
+  if(view==='work'){
+    let saved=0;try{saved=Number(localStorage.getItem(taskKey));}catch{}
+    const last=index===-1?saved:index;
+    activate(hash==='#4-2'||(hash==='#pr4-work'&&last===1)?1:0);
+   }
   updateBip();
   if(scroll){
    const h=views[view].querySelector('h2');h.tabIndex=-1;
@@ -236,14 +249,14 @@
  stageLinks.forEach(a=>a.addEventListener('click',()=>{
   const stage=a.dataset.pr4Stage;
   if(active||a.getAttribute('aria-disabled')==='true')return;
-  const next=stage==='work'?(index===1?'#4-2':'#4-1'):{theory:'#pr4-theory',control:'#pr4-control',results:'#pr4-results'}[stage];
+  const next={theory:'#pr4-theory',control:'#pr4-control',work:'#pr4-work',results:'#pr4-results'}[stage];
   if(location.hash===next)fromHash(true);else location.hash=next;
  }));
  addEventListener('hashchange',()=>{if(!active)fromHash(true);});
  get('theory-intro').tabIndex=-1;
  let bipOpen=false,bipOrigin=null,bipDemo=null;
  stageLinks[0].dataset.ready='true';
- fromHash(location.hash==='#pr4-results'||(theoryReady&&['#4-1','#4-2'].includes(location.hash)));
+ fromHash(location.hash==='#pr4-results'||(theoryReady&&['#pr4-work','#4-1','#4-2'].includes(location.hash)));
  result();
  editor.addEventListener('input',()=>{
   if(active)return;
@@ -293,8 +306,8 @@
  const view=window.CyfroVisual;
  function helpContext(){
   if(bipDemo)return {title:'Крок · Список Python',text:bipDemo.text,target:bipDemo.target};
-  if(!theory.hidden)return {title:'Теорія',text:'Прочитай пояснення і перегортай картки кнопками під ним. Після останньої відкриються контрольні питання.',target:theory.querySelector('#theory-title')};
-  if(!controlPanel.hidden)return {title:'Контрольні питання',text:'Обери відповідь самостійно. Пояснення з’явиться після відповіді, а після шостого запитання можна перейти до практичної.',target:controlPanel.querySelector('[data-quiz-answer]:not(:disabled),#quiz-begin,[data-quiz-next]')||get('control-title')};
+  if(!theory.hidden)return {title:'Теорія',text:'Прочитай пояснення і перегортай картки кнопками під ним. Після останньої відкриється практична.',target:theory.querySelector('#theory-title')};
+  if(!controlPanel.hidden)return {title:'Контрольні питання',text:'Обери відповідь самостійно. Після кожної відповіді буде пояснення. Шість контрольних питань дають 30% підсумкової оцінки; незавершені відповіді збережуться.',target:controlPanel.querySelector('[data-quiz-answer]:not(:disabled),#quiz-begin,[data-quiz-next]')||get('control-title')};
   if(!resultPanel.hidden)return {title:'Результат',text:'Тут зберігається твій найкращий результат. «Пройти ще раз» повертає на початок, не стираючи бал.',target:get('replay')};
   const step=currentStep();
   return step?{title:'Практика · крок '+(drafts[index].verified+1),text:step.hint,target:editor,step}
@@ -340,7 +353,7 @@
    hint:context.step?.hint,
    error:error||'Поки немає нової помилки. Введи поточний рядок і натисни «Перевірити рядок».',
    risk:error||(context.step?G.indentNote(context.step.indent):context.text),
-   steps:'Спочатку прочитай теорію й дай відповіді на контрольні питання. Далі обери завдання й перевіряй код по одному рядку. Після останнього рядка програма запуститься.',
+   steps:'Спочатку прочитай теорію. Потім напиши дві програми й дай відповіді на контрольні питання. У редакторі перевіряй код по одному рядку. Після останнього рядка програма запуститься.',
    consequences:'Якщо змінити вже перевірений рядок, перевірка повернеться до цього кроку. Найкращий бал від цього не зменшиться.'
   };
   bipRoot.querySelector('.live-bip-message').textContent=explanation[act]||context.text;

@@ -13,7 +13,7 @@
 <script src="../shared/adventure.js?v=014939c03f47e017" defer></script>
 <script src="grade9-shell.js?v=ab42b2d82308d37d" defer></script>
 <script src="python-list-step.js?v=48065a9c7f05b9dd" defer></script><script src="practice04-guide.js?v=7cb62811d7a76e17" defer></script><script src="practice04-core.js?v=8c8f91e890653331" defer></script>
-<script src="practice04-control.js?v=22bd724f2a89a429" defer></script><script src="practice04.js?v=bde6c32ed7a3d3ae" defer></script>
+<script src="practice04-control.js?v=ab0c2aafef88786a" defer></script><script src="practice04.js?v=3540df74ed5d5ffd" defer></script>
 </head>
 <body data-python-engine="vendor/skulpt-1.2.0.min.js?v=1a319d8eedf314db" data-python-runner="practice04-runner.js" data-city-preview="true" data-grade="9" class="play-mode practice04-page">
 <a class="skip-link" href="#main-content">Перейти до змісту</a>
@@ -30,19 +30,19 @@
 </div>
 <div data-lw-score><div class="lw-score pr4-live-score" aria-live="polite">
 <strong id="pr4-live-mark">Ще не оцінено</strong>
-<div class="city-score-part test"><i class="city-score-icon" aria-hidden="true"></i><div><b>Контрольні питання</b><em id="pr4-live-control">0 із 6 відповідей</em></div></div>
-<div class="city-score-part practice"><i class="city-score-icon" aria-hidden="true"></i><div><b>Практична робота № 4</b><em id="pr4-live-work">0 із 2 завдань перевірено</em></div></div>
+<div class="city-score-part practice"><i class="city-score-icon" aria-hidden="true"></i><div><b>Практична робота № 4 · 70%</b><em id="pr4-live-work">0 із 2 завдань перевірено</em></div></div>
+<div class="city-score-part test"><i class="city-score-icon" aria-hidden="true"></i><div><b>Контрольні питання · 30%</b><em id="pr4-live-control">0 із 6 відповідей</em></div></div>
 <small id="pr4-live-pending"></small>
 </div></div>
 <nav class="lw-tabs pr4-stage-nav" aria-label="Розділи практичної роботи">
 <button type="button" class="navbtn active" data-pr4-stage="theory" data-lw="tab0" data-route="theory" aria-current="page">1. Теорія</button>
-<button type="button" class="navbtn" data-pr4-stage="control" data-lw="tab3" data-route="quiz">2. Контрольні питання</button>
-<button type="button" class="navbtn" data-pr4-stage="work" data-lw="tab2" data-route="practice">3. Практична робота № 4</button>
+<button type="button" class="navbtn" data-pr4-stage="work" data-lw="tab2" data-route="practice">2. Практична робота № 4</button>
+<button type="button" class="navbtn" data-pr4-stage="control" data-lw="tab3" data-route="quiz">3. Контрольні питання</button>
 <button type="button" class="navbtn" data-pr4-stage="results" data-lw="tab4" data-route="progress">4. Результат</button>
 </nav>
 </section>
 <section id="pr4-theory" class="grade9-stage lw-panel pr4-theory" aria-label="Теорія про списки">
-<p class="pr4-theory-intro" id="pr4-theory-intro">Спочатку пригадай, як працювати зі списками. Після останньої картки відкриються контрольні питання.</p>
+<p class="pr4-theory-intro" id="pr4-theory-intro">Спочатку пригадай, як працювати зі списками. Після останньої картки відкриється практична.</p>
 <section class="lw-card"><figure id="theory-art"></figure><article><small id="theory-position"></small><h2 id="theory-title" tabindex="-1"></h2><div id="theory-content"></div><div id="theory-pager" role="group" aria-label="Картки теорії"></div></article></section>
 <template data-theory-card><h2>Список: багато значень під одним ім’ям</h2><figure><span class="pr4-theory-figure"><strong>Температури</strong><span>0  ·  1  ·  2</span><span>[12, 15, 18]</span></span></figure><div><p>Список зберігає кілька значень у певному порядку. Запис <code>temperatures = [12, 15, 18]</code> створює список із трьох елементів. Однакові значення теж дозволені: наприклад, температура може повторитися два дні поспіль.</p><p><strong>Індекс</strong> показує позицію елемента. Python починає відлік із 0: <code>temperatures[0]</code> дає 12, а <code>temperatures[-1]</code> дає останнє число, 18.</p><p>Якщо чисел ще немає, створюємо порожній список: <code>temperatures = []</code>. Це робимо <strong>один раз, перед циклом</strong>. Інакше кожне повторення починатиме список заново.</p></div></template>
 <template data-theory-card><h2>Введення чисел: int чи float?</h2><figure><span class="pr4-theory-figure"><strong>Введення → перетворення</strong><span>input()  →  int()</span><span>input()  →  float()</span></span></figure><div><p><code>input()</code> повертає текст, навіть якщо введено число. Для кількості предметів або цілої оцінки використовуємо <code>int(input())</code>. Для часу чи довжини з дробовою частиною використовуємо <code>float(input())</code>.</p><p>У самому Python дробова частина записується через крапку: <code>float("9.6")</code> дає число 9.6. Поле даних у цій практичній приймає й кому: перед запуском воно замінює її на крапку.</p><p>Коли відомо, що треба зчитати <strong>n</strong> значень, <code>for i in range(n):</code> повторює введення n разів. Команди, які належать циклу, мають відступ.</p></div></template>
@@ -93,20 +93,10 @@
         <p class="python-step-followup">Після запуску зміни число з 7 на 12. Перевір, що зміниться: значення в списку чи його довжина?</p>
       </section>
 </details>
-<nav class="lw-foot pr4-theory-next" aria-label="Перехід між розділами"><span aria-hidden="true"></span><a class="navbtn" id="pr4-to-practice" data-pr4-link-icon="control" href="#pr4-control" hidden>Контрольні питання →</a></nav>
-</section>
-<section class="grade9-stage lw-panel pr4-control" id="pr4-control" hidden aria-labelledby="pr4-control-title">
-<p class="eyebrow">02 / Самоперевірка</p>
-<h2 id="pr4-control-title" tabindex="-1">Контрольні питання</h2>
-<div id="pr4-quiz-body"></div>
-<nav class="adventure-footer actions" aria-label="Переходи після контрольних питань">
-<a class="navbtn" href="#pr4-theory" data-pr4-link-icon="theory">← Теорія</a>
-<button class="navbtn" type="button" id="pr4-control-download" hidden>Завантажити відповіді</button>
-<a class="btn" id="pr4-control-next" href="#4-1" data-pr4-link-icon="work" hidden>Практична робота № 4 →</a>
-</nav>
+<nav class="lw-foot pr4-theory-next" aria-label="Перехід між розділами"><span aria-hidden="true"></span><a class="navbtn" id="pr4-to-practice" data-pr4-link-icon="work" href="#pr4-work" hidden>Практична робота № 4 →</a></nav>
 </section>
 <section class="grade9-stage lw-panel pr4-work" id="pr4-work" hidden aria-labelledby="pr4-task-title">
-<p class="eyebrow">03 / Самостійна робота</p><h2 id="pr4-practice-heading" tabindex="-1">Практична робота № 4</h2>
+<p class="eyebrow">02 / Самостійна робота</p><h2 id="pr4-practice-heading" tabindex="-1">Практична робота № 4</h2>
 <p class="note g9-practice-directions">Тут два практичні завдання. Почни з будь-якого. Для повного результату виконай обидва.</p>
 <div class="practice-choices" role="group" aria-label="Обери практичне завдання">
 <button class="navbtn" type="button" data-pr4-task="0" aria-pressed="true" aria-controls="pr4-task-panel">Практичне завдання 1</button>
@@ -165,7 +155,18 @@
 </nav>
 </article>
 <div id="pr4-task-pager" role="group" aria-label="Перемикання практичних завдань"></div>
-<nav class="adventure-footer actions" aria-label="Переходи практичної"><a class="navbtn" href="#pr4-control" data-pr4-link-icon="control">← Контрольні питання</a><a class="btn" href="#pr4-results" data-pr4-link-icon="results">Результат →</a></nav>
+<nav class="adventure-footer actions" aria-label="Переходи практичної"><a class="navbtn" href="#pr4-theory" data-pr4-link-icon="theory">← Теорія</a><a class="btn" id="pr4-work-next" href="#pr4-control" data-pr4-link-icon="control">Контрольні питання →</a></nav>
+</section>
+<section class="grade9-stage lw-panel pr4-control" id="pr4-control" hidden aria-labelledby="pr4-control-title">
+<p class="eyebrow">03 / Контрольні питання</p>
+<h2 id="pr4-control-title" tabindex="-1">Контрольні питання</h2>
+ <p class="note">Можеш повернутися до практичної в будь-який момент. Уже вибрані відповіді збережуться.</p>
+<div id="pr4-quiz-body"></div>
+<nav class="adventure-footer actions" aria-label="Переходи після контрольних питань">
+<a class="navbtn" id="pr4-control-back" href="#pr4-work" data-pr4-link-icon="work">← Практична робота № 4</a>
+<button class="navbtn" type="button" id="pr4-control-download" hidden>Завантажити відповіді</button>
+<a class="btn" id="pr4-control-next" href="#pr4-results" data-pr4-link-icon="results">Результат →</a>
+</nav>
 </section>
 <section class="grade9-stage lw-panel pr4-results" id="pr4-results" hidden aria-labelledby="pr4-results-title">
 <p class="eyebrow">04 / Підсумок</p>
@@ -176,11 +177,12 @@
 <h3>Що вже вдалося</h3>
 <ul id="pr4-achieved"></ul>
 <h3>Складники оцінки</h3>
+<p>Практична робота дає 70%, контрольні питання — 30%. Додаємо обидва внески й округлюємо лише підсумок.</p>
 <ul id="pr4-scores"></ul>
 <details><summary>Орієнтири 12-бальної шкали</summary><ul id="pr4-rubric"></ul></details>
 </div>
 <nav class="adventure-footer actions" aria-label="Після практичної">
-<a class="navbtn" id="pr4-result-back" href="#4-1" data-pr4-link-icon="work">← Практична робота № 4</a>
+<a class="navbtn" id="pr4-result-back" href="#pr4-control" data-pr4-link-icon="control">← Контрольні питання</a>
 <button class="btn secondary" type="button" id="pr4-replay">Пройти ще раз</button>
 <button class="navbtn" type="button" id="pr4-restore-all" hidden>Повернути чернетки</button>
 <a class="btn" href="./">До пригод →</a>
