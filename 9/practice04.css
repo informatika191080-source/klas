@@ -81,3 +81,9 @@
  #root .pr4-guided-card figure{display:flex;align-items:center;justify-content:center;gap:.6rem;padding:.4rem .65rem}
  #root .pr4-step-face{width:2.2rem;height:2.2rem;flex:none}
 }
+
+#root .pr4-spell{margin:.9rem 0 1rem;padding:clamp(.7rem,1.6vw,1rem);border:1px solid #bad0e9;border-radius:.75rem;background:#f7fbff;color:#173455}
+#root .pr4-spell h4{margin:0 0 .4rem;color:#173663;font-size:1rem}
+#root .pr4-spell ol{margin:0;padding-inline-start:1.35rem}
+#root .pr4-spell li{margin:.36rem 0;line-height:1.5;overflow-wrap:anywhere}
+#root .pr4-spell code{padding:.06rem .22rem;border-radius:.25rem;background:#deecfb;color:#143777;font:.95em/1.5 ui-monospace,Consolas,monospace;font-weight:700}

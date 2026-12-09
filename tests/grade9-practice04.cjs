@@ -89,10 +89,27 @@ else:
    await tryLine('    a = []','неправильний відступ');
    await tryLine('a = 0','має правильний синтаксис, але');
    A.equal(await get('work').getAttribute('data-verified'),'0');
+   const fullBreakdown=await p.evaluate(()=>window.CyfroPracticeGuide.sets.map(steps=>steps.map(step=>{
+    const parts=window.CyfroPracticeGuide.spell(step);
+    return parts.length>1&&parts.map(p=>p[0]).join('')===step.line.trim();
+   })));
+   A.deepEqual(fullBreakdown.map(x=>x.length),[12,21]);
+   A(fullBreakdown.flat().every(Boolean));
    const writeProgram=async (program,part)=>{
     const lines=program.split('\n').filter(x=>x.trim());
     for(let i=0;i<lines.length;i++){
      const chunk=lines.slice(0,i+1).join('\n');
+     A((await get('pieces').locator('li').count())>1);
+     A(await get('spell').isVisible());
+     if(part===1&&i===1){
+      const explanation=await get('pieces').textContent();
+      for(const fragment of ['Кількість учасників:', 'закривальної лапки', 'закрий input', 'закрий int']) A(explanation.includes(fragment));
+      await tryLine('a = []\nn = int(input("Кількість учасників: ")','Python не прийняв синтаксис');
+     }
+     if(part===1&&i===2){
+      const explanation=await get('pieces').textContent();
+      for(const fragment of ['відкрий круглу дужку', 'аргумент n без лапок', 'Закрий круглу дужку', 'Після дужки постав двокрапку']) A(explanation.includes(fragment));
+     }
      if(part===0&&i===7)await tryLine(chunk.replace('x > 7:', 'x >= 7:'),'потрібен >, не >=');
      await code.fill(chunk);await checkLine.click();
      await p.waitForFunction(k=>document.getElementById('pr4-work').dataset.verified===String(k),i+1);

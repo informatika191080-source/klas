@@ -84,6 +84,12 @@
   stepHeading.textContent=done?'Усі рядки перевірено':'Крок '+(d.verified+1)+'. '+step.title;
   get('step-explain').textContent=done?'Подивись вивід своєї програми. Випробуй її на інших даних або збережи файл .py.':step.explain;
   get('indent-note').textContent=done?'':G.indentNote(step.indent);
+  get('spell').hidden=done;
+  get('pieces').replaceChildren(...(done?[]:G.spell(step)).map(([token,detail])=>{
+   const li=el('li',''),snippet=el('code',token.trim());
+   li.append(snippet,document.createTextNode(' '+detail));
+   return li;
+  }));
   get('code-help').textContent=done?'Це твоя програма. Якщо зміниш перевірений рядок, БІП запропонує перевірити його ще раз.':'Напиши поточний рядок у редакторі й натисни «Перевірити рядок». Коментарі та порожні рядки не рахуються як кроки.';
  }
  function focusLine(number,select=false){
