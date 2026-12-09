@@ -89,6 +89,7 @@ else:
    await tryLine('    a = []','неправильний відступ');
    await tryLine('a = 0','має правильний синтаксис, але');
    A.equal(await get('work').getAttribute('data-verified'),'0');
+   A.equal(await p.getByText('Як набрати рядок зліва направо',{exact:true}).count(),0);
    const fullBreakdown=await p.evaluate(()=>window.CyfroPracticeGuide.sets.map(steps=>steps.map(step=>{
     const parts=window.CyfroPracticeGuide.spell(step);
     return parts.length>1&&parts.map(p=>p[0]).join('')===step.line.trim();
@@ -109,6 +110,12 @@ else:
      if(part===1&&i===2){
       const explanation=await get('pieces').textContent();
       for(const fragment of ['відкрий круглу дужку', 'аргумент n без лапок', 'Закрий круглу дужку', 'Після дужки постав двокрапку']) A(explanation.includes(fragment));
+     }
+     if(part===1&&i===3){
+      const step=await get('step-explain').textContent(), pieces=await get('pieces').textContent();
+      for(const text of ['ім’я змінної x','постав знак присвоєння =','виклик функції float()','функцію input()']) A(step.includes(text));
+      A(pieces.includes('ім’я функції float'));
+      A(pieces.includes('ім’я функції input'));
      }
      if(part===0&&i===7)await tryLine(chunk.replace('x > 7:', 'x >= 7:'),'потрібен >, не >=');
      await code.fill(chunk);await checkLine.click();
