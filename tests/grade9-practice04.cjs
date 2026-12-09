@@ -155,6 +155,10 @@ else:
       A.match(explanation,/змінну x: у ній щойно введене число/);
       A(!explanation.includes('Почни з a'));
      }
+     if(part===0&&i===4){
+      const explanation=await get('step-explain').textContent();
+      for(const text of ['ім’я змінної s','знак присвоєння =','функції sum()','оператор ділення /','функції len() з аргументом a']) A(explanation.includes(text));
+     }
      if(part===0&&i===7)await tryLine(chunk.replace('x > 7:', 'x >= 7:'),'потрібен >, не >=');
      await code.fill(chunk);
      if(part===0&&i===1){
