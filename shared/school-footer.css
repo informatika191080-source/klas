@@ -1,6 +1,11 @@
+/* Shared horizontal rail for the portal header, class shells and footer. */
+:root {
+  --portal-rail-width: 72rem;
+  --portal-rail-gutter: clamp(10px, 2.5vw, 24px);
+}
 .school-footer {
   box-sizing: border-box;
-  width: min(100% - 2rem, 1080px);
+  width: min(calc(100% - 2 * var(--portal-rail-gutter)), var(--portal-rail-width));
   margin: 2rem auto 1rem;
   padding: clamp(1rem, 3vw, 1.6rem);
   border: 1px solid #2f5989;
@@ -58,3 +63,7 @@
   .school-footer .school-footer-grid { grid-template-columns: minmax(0,1fr); }
   .school-footer { margin-bottom: 4.25rem; }
 }
+
+/* Resource documents have no top menu; use their reading width. */
+body:has(> main.container) > .school-footer { width: min(100%, 850px); }
+@media print { .school-footer { display: none !important; } }

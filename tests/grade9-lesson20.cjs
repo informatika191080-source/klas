@@ -54,6 +54,9 @@ const source=["a = list(map(float, input(\"Уведіть 6 чисел чере�
    assert.equal(await points.count(),6);
    const highlighted=await points.locator('strong code').allTextContents();
    for(const value of ['a','=','list','map','float','input','split()'])assert(highlighted.includes(value),value+' should be emphasized');
+   assert.match(await points.nth(1).innerText(),/вбудованого типу даних list \(список\)/);
+   assert.match(await points.nth(1).innerText(),/відкривальну круглу дужку \( виклику list\(\)/);
+   assert.match(await points.nth(1).innerText(),/початок аргументу/);
    assert.match(await points.nth(2).innerText(),/тип ітератора/);
    assert.match(await points.nth(3).innerText(),/функції input.*лапках/);
 

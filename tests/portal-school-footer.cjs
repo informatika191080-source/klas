@@ -21,6 +21,15 @@ const paths=['/','/portal.html','/5/game.html','/5/materials/forest.html','/5/ma
    await p.waitForFunction(()=>document.querySelector('.school-footer img')?.naturalWidth===2047,undefined,{timeout:10000});
    assert.equal(await f.getByText('Усі права захищено.',{exact:false}).count(),Number(['/', '/portal.html'].includes(route)));
    assert(await f.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&el.clientWidth>=el.scrollWidth;}),'footer overflow on '+route);
+   const header=p.locator('.container > header.header, body > main.container').first();
+   await header.waitFor({state:'visible'});
+   const [top,bottom]=await Promise.all([
+    header.evaluate(e=>{const {left,right}=e.getBoundingClientRect();return {left,right};}),
+    f.evaluate(e=>{const {left,right}=e.getBoundingClientRect();return {left,right};})
+   ]);
+   assert(Math.abs(top.left-bottom.left)<1&&Math.abs(top.right-bottom.right)<1,
+    route+' at '+width+' px: '+JSON.stringify({top,bottom}));
+
   }
   await p.goto(base+'/preview/9/game.html?lesson=20#progress');await p.waitForURL(base+'/9/game.html?lesson=20#progress');await p.locator('.school-footer').waitFor();
   await p.close();console.log(paths.length+' pages share one verified school footer at '+width+' px.');

@@ -39,8 +39,8 @@ body[data-city-preview][data-grade="9"] #root > .game-layout > main.academy-miss
 }
 /* 5/site-shell.css: grade-specific selectors only. */
 body[data-city-preview][data-grade="9"] #root{
-  --site-width:72rem;
-  --site-gutter:clamp(10px,2.5vw,24px);
+  --site-width:var(--portal-rail-width,72rem);
+  --site-gutter:var(--portal-rail-gutter,clamp(10px,2.5vw,24px));
   --site-card-padding:clamp(14px,3vw,30px);
   display:block;
   width:min(100%,calc(var(--site-width) + 2 * var(--site-gutter)));

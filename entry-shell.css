@@ -3,9 +3,9 @@
 body[data-portal-entry] > .container {
   box-sizing: content-box;
   width: auto;
-  max-width: 72rem;
+  max-width: var(--portal-rail-width, 72rem);
   margin-inline: auto;
-  padding: 14px clamp(10px, 2.5vw, 24px) 76px;
+  padding: 14px var(--portal-rail-gutter, clamp(10px, 2.5vw, 24px)) 76px;
 }
 body[data-portal-entry] > .container > .header {
   display: flex;
