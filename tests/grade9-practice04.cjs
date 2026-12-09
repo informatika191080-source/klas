@@ -44,11 +44,40 @@ else:
    p.on('pageerror',e=>errors.push(e.message));
    p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
    await p.goto(base+'/9/');
-   await p.locator('#pr4-catalog-link').click();
+   const card=p.locator('.curriculum-grid > #pr4-catalog-card');
+   A.equal(await p.locator('.curriculum-grid > .curriculum-card').count(),5);
+   A.equal(await p.locator('.curriculum-grid > .curriculum-card').last().getAttribute('id'),'pr4-catalog-card');
+   A(await card.locator('img').evaluate(img=>img.decode().then(()=>img.naturalWidth>0)));
+   const boxes=await p.locator('.curriculum-grid > .curriculum-card').evaluateAll(cards=>cards.map(c=>{
+    const a=c.getBoundingClientRect(),cover=c.querySelector('.mission-cover').getBoundingClientRect(),b=c.querySelector('.adventure-card-button').getBoundingClientRect();
+    return {card:a.width,cover:cover.height,button:b.width};
+   }));
+   for(const k of ['card','cover','button']) A(Math.abs(boxes[0][k]-boxes.at(-1)[k])<1,k+' uses common geometry');
+   A.equal(await card.locator('meter').getAttribute('max'),'2');
+   const click=p.locator('#pr4-catalog-link');
+   await click.click();
    A(p.url().includes('practice04.html'));
    const get=id=>p.locator('#pr4-'+id);
    const message=text=>get('message').filter({hasText:text}).waitFor({timeout:20000});
    await p.evaluate(()=>localStorage.setItem('cyfropomich/other-lesson-regression','unchanged'));
+   A.equal(await p.locator('#theory-position').textContent(),'Картка 1 із 8');
+   A(await get('work').isHidden());
+   A.match(await p.locator('#theory-content').textContent(),/Список зберігає кілька значень/);
+   A.equal(await p.locator('#theory-content p').count(),3);
+   const next=p.getByRole('button',{name:'Наступна картка'});
+   for(let i=0;i<7;i++){
+    await next.click();
+    A.equal(await p.locator('#theory-position').textContent(),'Картка '+(i+2)+' із 8');
+    A.equal(await p.locator('#theory-content p').count(),3);
+    A(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    if(i===1){
+     await get('step-demo').locator('summary').click();
+     await p.locator('#python-next').click();await p.locator('#python-next').click();
+     A.equal(await p.locator('#python-list').textContent(),'[3, 5, 7]');
+     A.equal(p.context().pages().length,1);
+    }
+   }
+   await get('to-practice').click();
    await get('check').click();await message('Спочатку напиши');
    await get('code').fill(marks);
    await get('data').fill('6 1');
@@ -69,6 +98,9 @@ else:
    A.match(await get('console').textContent(),/повторено/);
    await get('check').click();await message('6 із 6');
    A.match(await get('total').textContent(),/12 із 12/);
+   await p.locator('[data-pr4-stage=theory]').click();
+   await p.locator('[data-pr4-stage=work]').click();
+   A.equal(await get('code').inputValue(),race);
    const download=p.waitForEvent('download');await get('download').click();
    A.equal((await download).suggestedFilename(),'практична 4-2.py');
    await p.reload();
@@ -90,6 +122,10 @@ else:
    await p.goto(base+'/9/progress.html#pr4-progress');
    A.match(await get('progress-status').textContent(),/2\/2.*12\/12/);
    A.equal(await p.locator('#g9Completed').textContent(),'0 із 4');
+   await p.goto(base+'/9/');
+   await p.locator('#pr4-catalog-badge').filter({hasText:'Роботу виконано'}).waitFor();
+   A.equal(await p.locator('#pr4-catalog-meter').evaluate(m=>m.value),2);
+   A.equal(await p.locator('#pr4-catalog-link').textContent(),'Повернутися до роботи');
    A.deepEqual(errors,[]);
    console.log(width,'px → real runs, error recovery, score 12/12, .py, drafts and progress');
    await p.close();

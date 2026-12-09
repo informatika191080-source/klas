@@ -2,23 +2,63 @@
 (() => {
  const P=window.CyfroPractice04, drafts=P.load(), get=id=>document.getElementById('pr4-'+id);
  const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n;};
- const card=get('catalog'), progress=get('progress-status');
+ const card=get('catalog'), progress=get('progress-status'), taskKey=P.KEY+':task';
  const total=()=>drafts.reduce((sum,d)=>sum+(d.best??0),0);
  const checked=()=>drafts.filter(d=>d.best!==null).length;
  const started=()=>drafts.some((d,i)=>d.code!==P.tasks[i].start||d.best!==null);
  if(card||progress){
+  const article=card&&get('catalog-card');
+  if(article)article.parentElement.append(article);
   const refresh=()=>{
    P.load().forEach((d,i)=>drafts[i]=d);
    const n=checked();
    const label=n===0?(started()?'Є чернетка · ще не перевірено':'Ще не виконано'):n+'/2 завдання перевірено · '+total()+'/12 за самоперевірку';
-   (card||progress).textContent=label;
-   if(card)get('catalog-link').textContent=started()?'Відкрити свою роботу':'Розпочати практичну';
+   if(progress)progress.textContent=label;
+   if(article){
+    const completed=drafts.filter(d=>d.best===6).length, done=completed===2;
+    const state=done?'complete':started()?'active':'new';
+    article.dataset.status=state;
+    article.classList.toggle('is-complete',done);
+    get('catalog-meter').value=completed;
+    card.textContent=completed+' із 2 завдань виконано';
+    const view=window.CyfroVisual;
+    get('catalog-badge').innerHTML=view.icon(done?'check':started()?'progress':'spark')+
+      (done?' Роботу виконано':started()?' Робота триває':' Нова робота');
+    article.querySelector('.world-mission-token').innerHTML=view.icon(done?'check':'spark');
+    let last=0;try{last=Number(localStorage.getItem(taskKey)||0);}catch{}
+    get('catalog-link').href=done?'practice04.html#pr4-results':started()?'practice04.html#'+(last===1?'4-2':'4-1'):'practice04.html';
+    get('catalog-link').textContent=done?'Повернутися до роботи':started()?'Продовжити практичну':'Розпочати практичну';
+   }
   };
   refresh();window.addEventListener('pageshow',refresh);
   window.addEventListener('storage',e=>{if(e.key===P.KEY||!e.key)refresh();});
  }
  const work=get('work');
  if(!work)return;
+ const theory=get('theory'), resultPanel=get('results'), go=get('to-practice');
+ const stageLinks=[...document.querySelectorAll('[data-pr4-stage]')];
+ const readKey=P.KEY+':theory', pageKey=readKey+':page';
+ let theoryReady=started(), theoryPage=0;
+ try{theoryReady ||= localStorage.getItem(readKey)==='1';theoryPage=Number(sessionStorage.getItem(pageKey)||0);}catch{}
+ function theoryControls(){
+  const cardCount=theory.querySelectorAll('[data-theory-card]').length;
+  const atEnd=theoryPage===cardCount-1;
+  go.hidden=!atEnd;
+  get('step-demo').hidden=theoryPage!==2;
+  if(atEnd){
+   theoryReady=true;
+   try{localStorage.setItem(readKey,'1');}catch{}
+  }
+  stageLinks.find(link=>link.dataset.pr4Stage==='work').setAttribute('aria-disabled',String(!theoryReady));
+  get('theory-intro').textContent=theoryReady?'Можеш перейти до практики або повернутися до потрібної картки.':'Спочатку пригадай, як працювати зі списками. Після останньої картки відкриється практична робота.';
+ }
+ window.CyfroAdventure.theory(theory,{index:theoryPage,onPage(i){
+  theoryPage=i;theoryControls();
+  try{sessionStorage.setItem(pageKey,String(i));}catch{}
+ }});
+ for(const [i,a] of stageLinks.entries()){
+  const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.innerHTML=window.CyfroVisual.icon(['book','work','trophy'][i]);a.prepend(icon);
+ }
  const taskButtons=[...document.querySelectorAll('[data-pr4-task]')];
  const editor=get('code'), values=get('data'), message=get('message'), consoleBox=get('console');
  const dialog=document.getElementById('bip-dialog'), help=[get('hint'),...document.querySelectorAll('[data-header-help]')];
@@ -53,7 +93,7 @@
  }
  function activate(i,focus=false) {
   if(index===i)return;
-  index=i;hint=0;
+  index=i;hint=0;try{localStorage.setItem(taskKey,String(i));}catch{}
   const task=P.tasks[i],d=drafts[i];
   taskButtons.forEach((button,j)=>button.setAttribute('aria-current',String(j===i)));
   get('task-title').textContent=task.title;
@@ -73,10 +113,34 @@
   reports();
   if(focus)get('task-title').focus();
  }
- function fromHash(focus=false){const hash=location.hash;if(hash==='#4-2')activate(1,focus);else if(hash==='#4-1')activate(0,focus);}
+ function fromHash(scroll=false){
+  const hash=location.hash;
+  const isWork=['#pr4-work','#4-1','#4-2'].includes(hash);
+  const view=isWork&&theoryReady?'work':hash==='#pr4-results'?'results':'theory';
+  const views={theory,work,results:resultPanel};
+  for(const [name,section] of Object.entries(views))section.hidden=name!==view;
+  for(const a of stageLinks){
+   const selected=a.dataset.pr4Stage===view;
+   a.classList.toggle('active',selected);
+   if(selected)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');
+  }
+  if(view==='work')activate(hash==='#4-2'?1:0);
+  if(scroll){
+   const h=views[view].querySelector('h2');h.tabIndex=-1;
+   document.querySelector('.pr4-stage-nav').scrollIntoView({block:'start'});h.focus({preventScroll:true});
+  }
+ }
  taskButtons.forEach((button,i)=>button.addEventListener('click',()=>{if(active)return;history.replaceState(null,'',i?'#4-2':'#4-1');activate(i,true);}));
+ stageLinks.forEach(a=>a.addEventListener('click',e=>{
+  if(active){e.preventDefault();return;}
+  if(a.dataset.pr4Stage==='work'){
+   if(!theoryReady){e.preventDefault();get('theory-intro').focus();return;}
+   a.href=index===1?'#4-2':'#4-1';
+  }
+ }));
  addEventListener('hashchange',()=>{if(!active)fromHash(true);});
- activate(location.hash==='#4-2'?1:0);
+ get('theory-intro').tabIndex=-1;
+ fromHash(location.hash==='#pr4-results'||(theoryReady&&['#4-1','#4-2'].includes(location.hash)));
  result();
  editor.addEventListener('input',()=>{drafts[index].code=editor.value;if(!active){if(attempts[index])message.textContent='Код змінено. Перевір нову версію.';attempts[index]=null;reports();}store();});
  values.addEventListener('input',()=>{drafts[index].data=values.value;store();});
@@ -93,7 +157,10 @@
   const a=el('a','');a.href=url;a.download='практична 4-'+(index+1)+'.py';document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),3000);
  });
- function revealHint(){get('hint-text').textContent=P.tasks[index].hints[hint];get('hint-next').disabled=hint===P.tasks[index].hints.length-1;}
+ function revealHint(){
+  if(work.hidden){get('hint-text').textContent=theory.hidden?'Повернися до практики, щоб перевірити ще одне завдання.':'Перегортай картки стрілками під поясненням. На картці про append можна випробувати «Крок», а після останньої відкриється практика.';get('hint-next').disabled=true;return;}
+  get('hint-text').textContent=P.tasks[index].hints[hint];get('hint-next').disabled=hint===P.tasks[index].hints.length-1;
+ }
  help.forEach(b=>{b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','bip-dialog');b.addEventListener('click',()=>{hint=0;revealHint();dialog.showModal();help.forEach(x=>x.setAttribute('aria-expanded','true'));});});
  get('hint-next').addEventListener('click',()=>{hint++;revealHint();if(get('hint-next').disabled)dialog.querySelector('form button').focus();});
  dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});

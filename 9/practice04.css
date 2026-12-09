@@ -1,4 +1,4 @@
-.pr4-hero-art{width:min(25%,240px);height:auto;margin-inline-start:1rem;flex:none}
+#root .pr4-hero-art{width:min(85%,240px);height:auto;margin-inline:auto;flex:none}
 #root .pr4-overview ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;padding-inline-start:1.4rem}
 #root .pr4-overview li{padding-inline-end:.45rem}
 .pr4-work,.pr4-results{scroll-margin-top:110px}
@@ -35,9 +35,25 @@
 }
 @media(max-width:720px){
  #root .pr4-grid,#root .pr4-overview ol{grid-template-columns:minmax(0,1fr)}
- .pr4-hero-art{display:none}
+ #root .pr4-hero-art{display:none}
  #root .pr4-task-nav button{flex:1 1 8rem}
 }
 #root .pr4-task-nav{align-items:stretch}
 #root .pr4-task-nav button[aria-current="true"]{background:#084eb0!important;color:#fff!important;border-color:#103c82!important}
 #root #pr4-progress{scroll-margin-top:110px}
+#root .pr4-stage-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-block:1rem;scroll-margin-top:110px}
+#root .pr4-stage-nav [aria-current="step"]{background:#124c98!important;color:#fff!important;box-shadow:inset 0 -3px #ffde6b}
+#root .pr4-stage-nav a{display:flex;align-items:center;justify-content:center;gap:.35rem;text-decoration:none;min-width:0;min-height:44px;text-align:center}
+#root .pr4-theory{padding-inline:clamp(.7rem,2vw,1.5rem);scroll-margin-top:110px}
+#root .pr4-theory-intro{margin:0 0 .8rem;font-weight:700}
+#root .pr4-theory .lw-card > article,#root .pr4-theory .lw-card > figure{min-width:0}
+#root .pr4-theory-figure{width:min(100%,25rem);display:grid;gap:.6rem;padding:clamp(.65rem,2vw,1.1rem);background:#d9eff9;border:1px solid #89bad7;border-radius:1rem;color:#183a63;font-size:clamp(.88rem,2vw,1.1rem);overflow-wrap:anywhere}
+#root .pr4-theory-figure span{display:block;padding:.55rem;background:#fff;border-radius:.5rem;font-weight:700}
+#root #pr4-step-demo{margin-top:1rem;border:1px solid #becfe8;border-radius:.75rem;background:#f4f8ff;padding:.65rem}
+#root #pr4-step-demo > summary{padding:.25rem;font-weight:700}
+#root #pr4-step-demo .python-step{margin-top:.55rem}
+#root #python-inline-hint{padding:.7rem;background:#dbeeff;color:#173463;border-radius:.6rem}
+#root .pr4-theory-next{display:flex;justify-content:flex-end;margin-top:1rem}
+@media(max-width:720px){#root .pr4-theory .lw-card{grid-template-columns:minmax(0,1fr)}}
+
+@media(max-width:450px){#root .pr4-stage-nav a{flex-direction:column;font-size:.85rem;padding:.3rem .15rem;gap:.2rem}}

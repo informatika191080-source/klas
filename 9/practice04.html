@@ -8,35 +8,82 @@
 <link rel="stylesheet" href="shell-base.bundle.css?v=fd9ac81de86829d9">
 <link rel="stylesheet" href="../city-assets.css?v=e11d7cdde4abba33">
 <link rel="stylesheet" href="shell-adventure.bundle.css?v=1d174925d8979ed5">
-<link rel="stylesheet" href="practice04.css?v=ce1f0e343a070820">
+<link rel="stylesheet" href="lesson-ui.bundle.css?v=cab82d74de3c6da0"><link rel="stylesheet" href="python-list-step.css?v=64ab4f65eb1638fe"><link rel="stylesheet" href="practice04.css?v=d4858b38d8997129">
 <script src="../portal-ui.js?v=24189df662fe016d" defer></script>
 <script src="../shared/adventure.js?v=510a0a969eaac2a8" defer></script>
 <script src="grade9-shell.js?v=ab42b2d82308d37d" defer></script>
-<script src="practice04-core.js?v=777e57e68ae5f460" defer></script>
-<script src="practice04.js?v=ffda8d9dbe93d3c1" defer></script>
+<script src="python-list-step.js?v=986840d26d5556d5" defer></script><script src="practice04-core.js?v=777e57e68ae5f460" defer></script>
+<script src="practice04.js?v=80b9b2bbd02c33e0" defer></script>
 </head>
 <body data-python-engine="vendor/skulpt-1.2.0.min.js?v=1a319d8eedf314db" data-python-runner="practice04-runner.js" data-city-preview="true" data-grade="9" class="play-mode practice04-page">
-<a class="skip-link" href="#pr4-work">Перейти до завдань</a>
+<a class="skip-link" href="#main-content">Перейти до змісту</a>
 <div id="root" class="container">
 <header class="header student-header no-print shared-adventure-header" id="adventure-header" data-page="adventure" data-portal="../"></header>
-<main class="guide-page panel" id="main-content">
+<main class="guide-page panel" id="main-content" tabindex="-1">
 <header class="lw-hero city-topic-hero student-page-hero">
 <div><small>9 клас · Python · Практична робота № 4</small><h1>Опрацювання списків</h1>
 <p>Напиши дві програми, випробуй їх на різних даних і збережи обидва файли Python.</p></div>
-<svg class="pr4-hero-art" viewBox="0 0 260 134" fill="none" aria-hidden="true">
-<rect x="12" y="13" width="236" height="108" rx="24" fill="#e0f3ff" stroke="#c5ecff" stroke-width="3"/>
-<path d="M41 43h-8v47h8m178-47h8v47h-8" stroke="#164b94" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="51" y="47" width="45" height="39" rx="10" fill="#bcddff"/><rect x="107" y="47" width="45" height="39" rx="10" fill="#bcddff"/><rect x="163" y="47" width="45" height="39" rx="10" fill="#ffdf77"/>
-<path d="M66 70l6 6 10-13m40 7 6 6 10-13m41 5h14m-7-7v14" stroke="#154278" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></header>
-<section class="pupil-panel pr4-overview" aria-labelledby="pr4-overview-title">
-<h2 id="pr4-overview-title">Як виконати роботу</h2>
-<ol><li><strong>Напиши код.</strong> Дві задачі, по одному файлу на кожну.</li><li><strong>Випробуй.</strong> Запусти з прикладом або своїми числами. Виправ помилки.</li><li><strong>Перевір і збережи.</strong> До 6 балів за кожну задачу. За підказки бал не знімається.</li></ol>
-<details><summary>Пригадати списки перед початком</summary>
-<p>Для прикладу візьми список температур <code>[12, 15, 15, 18]</code>. <code>len</code> дає кількість чисел, <code>sum</code> їхню суму. <code>min</code> і <code>max</code> знаходять крайні значення, а цикл <code>for</code> дає змогу перевірити кожне число окремо.</p>
-<a class="navbtn" href="python-list-step.html" target="_blank" rel="noopener">Подивитися, як працює append (нова вкладка)</a></details>
+<img class="pr4-hero-art" src="practice04-cover.svg" width="640" height="360" alt=""></header>
+<nav class="lw-tabs pr4-stage-nav" aria-label="Розділи практичної роботи">
+<a class="navbtn active" href="#pr4-theory" data-pr4-stage="theory" aria-current="step">1. Теорія</a>
+<a class="navbtn" href="#4-1" data-pr4-stage="work">2. Практика</a>
+<a class="navbtn" href="#pr4-results" data-pr4-stage="results">3. Результат</a>
+</nav>
+<section id="pr4-theory" class="lw-panel pr4-theory" aria-label="Теорія про списки">
+<p class="pr4-theory-intro" id="pr4-theory-intro">Спочатку пригадай, як працювати зі списками. Після останньої картки відкриється практична робота.</p>
+<section class="lw-card"><figure id="theory-art"></figure><article><small id="theory-position"></small><h2 id="theory-title" tabindex="-1"></h2><div id="theory-content"></div><div id="theory-pager" role="group" aria-label="Картки теорії"></div></article></section>
+<template data-theory-card><h2>Список: багато значень під одним ім’ям</h2><figure><span class="pr4-theory-figure"><strong>Температури</strong><span>0  ·  1  ·  2</span><span>[12, 15, 18]</span></span></figure><div><p>Список зберігає кілька значень у певному порядку. Запис <code>temperatures = [12, 15, 18]</code> створює список із трьох елементів. Однакові значення теж дозволені: наприклад, температура може повторитися два дні поспіль.</p><p><strong>Індекс</strong> показує позицію елемента. Python починає відлік із 0: <code>temperatures[0]</code> дає 12, а <code>temperatures[-1]</code> дає останнє число, 18.</p><p>Якщо чисел ще немає, створюємо порожній список: <code>temperatures = []</code>. Це робимо <strong>один раз, перед циклом</strong>. Інакше кожне повторення починатиме список заново.</p></div></template>
+<template data-theory-card><h2>Введення чисел: int чи float?</h2><figure><span class="pr4-theory-figure"><strong>Введення → перетворення</strong><span>input()  →  int()</span><span>input()  →  float()</span></span></figure><div><p><code>input()</code> повертає текст, навіть якщо введено число. Для кількості предметів або цілої оцінки використовуємо <code>int(input())</code>. Для часу чи довжини з дробовою частиною використовуємо <code>float(input())</code>.</p><p>У самому Python дробова частина записується через крапку: <code>float("9.6")</code> дає число 9.6. Поле даних у цій практичній приймає й кому: перед запуском воно замінює її на крапку.</p><p>Коли відомо, що треба зчитати <strong>n</strong> значень, <code>for i in range(n):</code> повторює введення n разів. Команди, які належать циклу, мають відступ.</p></div></template>
+<template data-theory-card><h2>Додавання, заміна і довжина списку</h2><figure><span class="pr4-theory-figure"><strong>До дії</strong><span>[3, 5] → append(7)</span><span>[3, 5, 7]</span></span></figure><div><p><code>numbers.append(7)</code> додає число 7 у кінець списку. Було два елементи, стало три. Перевірити кількість можна через <code>len(numbers)</code>.</p><p>Запис <code>numbers[0] = 4</code> діє інакше: він <strong>замінює</strong> перший елемент. Тепер це <code>[4, 5, 7]</code>, але довжина й далі дорівнює 3.</p><p>У прикладі «Крок» нижче перед натисканням передбач, що зміниться: сам список, його довжина чи лише вивід.</p></div></template>
+<template data-theory-card><h2>Як знайти середнє арифметичне</h2><figure><span class="pr4-theory-figure"><strong>Сума та кількість</strong><span>12 + 15 + 18 = 45</span><span>45 ÷ 3 = 15</span></span></figure><div><p><code>sum(temperatures)</code> додає всі числа, а <code>len(temperatures)</code> рахує, скільки їх. Для непорожнього списку середнє дорівнює <strong>сумі, поділеній на кількість</strong>.</p><p>Для <code>[12, 15, 18]</code> сума дорівнює 45, а кількість дорівнює 3. Вираз <code>sum(temperatures) / len(temperatures)</code> дає 15.0: оператор <code>/</code> виконує звичайне ділення.</p><p>Щоб обмежити точність виводу двома десятковими знаками, можна використати <code>round(average, 2)</code>. Округлення змінює число, яке показуємо, але не змінює елементів списку.</p></div></template>
+<template data-theory-card><h2>Підрахунок за умовою</h2><figure><span class="pr4-theory-figure"><strong>Кількість сторінок</strong><span>[3, 5, 3, 7]</span><span>Більше за 3: 2 значення</span></span></figure><div><p>Щоб порахувати значення за умовою, спершу встанови лічильник у 0. Потім переглянь кожний елемент циклом <code>for value in pages:</code>. Збільшуй лічильник тільки в тілі <code>if</code>, коли умова істинна.</p><p>Для <code>[3, 5, 3, 7]</code> умові <code>value &gt; 3</code> відповідають 5 і 7. Вираз <code>value &gt;= 3</code> включив би й обидві трійки. Це різні задачі.</p><p><strong>Перевір відступи:</strong> умова стоїть усередині циклу, а збільшення лічильника ще на один рівень глибше. Якщо збільшувати його поза умовою, програма порахує всі елементи.</p></div></template>
+<template data-theory-card><h2>Найменше, найбільше і збіги</h2><figure><span class="pr4-theory-figure"><strong>Час у дорозі</strong><span>[14, 11, 16, 11]</span><span>min: 11 · max: 16</span></span></figure><div><p><code>min(values)</code> знаходить найменше число, <code>max(values)</code> — найбільше. У прикладі з часом у дорозі найкоротша поїздка тривала 11 хвилин, а найдовша — 16 хвилин.</p><p>Мінімум може зустрітися кілька разів. Спочатку знайди його. Потім пройди циклом по всьому списку й порахуй, скільки елементів дорівнюють мінімуму. У прикладі 11 з’являється <strong>двічі</strong>.</p><p>Не викликай <code>min()</code> або <code>max()</code> для порожнього списку без додаткової перевірки. У завданні з бігу вводиться щонайменше один результат.</p></div></template>
+<template data-theory-card><h2>Три варіанти порівняння з рекордом</h2><figure><span class="pr4-theory-figure"><strong>Чинний рекорд: 10 с</strong><span>9.8 с → менше · 10 с → рівно</span><span>10.2 с → більше</span></span></figure><div><p>У бігу кращий результат означає <strong>менше секунд</strong>. Якщо час менший за чинний рекорд, його оновлено; якщо дорівнює, рекорд повторено; якщо більший, рекорд не оновлено.</p><p>Для цих трьох взаємовиключних випадків зручно використати <code>if</code>, <code>elif</code> і <code>else</code>. Оператор <code>==</code> порівнює значення, а <code>=</code> присвоює значення змінній.</p><p>Ретельно перевір випадок рівності: 10.0 і 10.00 як числа рівні. Такий результат не слід називати новим рекордом.</p></div></template>
+<template data-theory-card><h2>Перевірка програми на різних даних</h2><figure><span class="pr4-theory-figure"><strong>Перед запуском</strong><span>Спрогнозуй → запусти</span><span>Зістав → виправ</span></span></figure><div><p>Перед запуском вручну передбач результат хоча б для одного набору. Потім порівняй очікуване з тим, що надрукувала програма. За потреби виправ код і запусти знову.</p><p>Звичайного прикладу мало. Для підрахунку випробуй значення, яке <strong>дорівнює порогу</strong>, а також значення вище й нижче нього. Для бігу випробуй нічию, одного учасника й усі три варіанти порівняння з рекордом.</p><p>У практиці є свої й готові вхідні дані. Наприкінці «Перевірити на наборах» запускає твою програму з різними числами. Після цього зможеш завантажити власний файл <code>.py</code> для кожного завдання.</p></div></template>
+<details id="pr4-step-demo" hidden><summary>Спробувати «Крок» на прикладі зі списком</summary>
+<section class="pupil-panel python-step" data-python-embedded aria-labelledby="python-step-title">
+        <div class="python-step-head">
+          <h2 id="python-step-title">Список під лупою</h2>
+          <label for="python-value">Яке число додати?
+            <select id="python-value"><option value="7">7</option><option value="12">12</option></select>
+          </label>
+        </div>
+        <div class="python-step-grid">
+          <section class="python-step-pane" aria-labelledby="python-code-title">
+            <h3 id="python-code-title">Код Python</h3>
+            <ol id="python-code" class="python-code">
+              <li><code>numbers = [3, 5]</code><span></span></li>
+              <li><code>numbers.append(7)</code><span></span></li>
+              <li><code>numbers[0] = 4</code><span></span></li>
+              <li><code>print(len(numbers))</code><span></span></li>
+            </ol>
+          </section>
+          <section class="python-step-pane" aria-labelledby="python-state-title">
+            <h3 id="python-state-title">Стан після виконання</h3>
+            <dl class="python-values">
+              <div><dt>Список <code>numbers</code></dt><dd id="python-list">Ще не створено</dd></div>
+              <div><dt>Довжина списку</dt><dd id="python-length">Ще невідома</dd></div>
+              <div><dt>Що вивела програма</dt><dd id="python-output">Ще нічого</dd></div>
+            </dl>
+          </section>
+        </div>
+        <div class="python-step-controls">
+          <button type="button" class="btn" id="python-next">Крок</button>
+          <button type="button" class="btn secondary" id="python-run">Запустити все</button>
+          <button type="button" class="btn ghost" id="python-reset">Спочатку</button>
+          <button type="button" class="navbtn" id="python-help" aria-controls="python-inline-hint" aria-expanded="false"><span class="nav-icon adventure-icon-bip" aria-hidden="true"></span>Підказка БІПа</button>
+        </div>
+        <p id="python-inline-hint" role="status" hidden></p>
+        <div class="python-feedback" role="status" aria-atomic="true">
+          <strong id="python-counter">Виконано 0 із 4 рядків</strong>
+          <p id="python-explanation">Почни з першого рядка. Що має з’явитися після нього?</p>
+        </div>
+        <p class="python-step-followup">Після запуску зміни число з 7 на 12. Перевір, що зміниться: значення в списку чи його довжина?</p>
+      </section>
+</details>
+<div class="pr4-theory-next"><a class="btn" id="pr4-to-practice" href="#4-1" hidden>Перейти до практики</a></div>
 </section>
-<section class="pupil-panel pr4-work" id="pr4-work" aria-labelledby="pr4-task-title">
+<section class="pupil-panel pr4-work" id="pr4-work" hidden aria-labelledby="pr4-task-title">
 <nav class="pr4-task-nav" aria-label="Завдання практичної роботи">
 <button class="btn secondary" type="button" data-pr4-task="0">4-1 · Оцінки</button>
 <button class="btn secondary" type="button" data-pr4-task="1">4-2 · Біг на 60 м</button>
@@ -72,7 +119,7 @@
 <details><summary>Що сталося на кожному наборі?</summary><div id="pr4-reports"></div></details>
 </div>
 </section>
-<section class="pupil-panel pr4-results" id="pr4-results" aria-labelledby="pr4-results-title">
+<section class="pupil-panel pr4-results" id="pr4-results" hidden aria-labelledby="pr4-results-title">
 <h2 id="pr4-results-title">Мій результат</h2>
 <p id="pr4-total"></p><ul id="pr4-scores"></ul>
 <p>Це бал самоперевірки. Щоб здати роботу, завантаж обидва файли та передай учителю у звичний для вашого класу спосіб.</p>
