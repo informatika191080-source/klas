@@ -151,7 +151,7 @@
   local.querySelectorAll('a').forEach(a=>a.addEventListener('click',close));
  }
 const node=(tag,txt,parent,cls)=>{const el=document.createElement(tag);if(txt)el.textContent=txt;if(cls)el.className=cls;if(parent)parent.append(el);return el;};
-function quiz(app,c,host,score,save){
+function quiz(app,c,host,score,save,presentation={}){
  const s=app.s;
  function quizView(focus=false){
  host.replaceChildren();
@@ -160,12 +160,12 @@ function quiz(app,c,host,score,save){
  const n=s.answers.length-Number(reviewing);
  const action=(label,cls='btn')=>{const b=node('button',label,p,cls);b.type='button';return b;};
  if(!s.begun){
-  node('h3','Тест · '+c.quiz.length+' запитань',p);
-  node('p','Тест дає 30% оцінки за пригоду. Зараховується перша відповідь на кожне запитання.',p);
-  const begin=action('Почати тест →');begin.id='quiz-begin';begin.onclick=()=>{s.begun=true;save();quizView(true);};return;
+  node('h3',(presentation.title||'Тест')+' · '+c.quiz.length+' запитань',p);
+  node('p',presentation.intro||'Тест дає 30% оцінки за пригоду. Зараховується перша відповідь на кожне запитання.',p);
+  const begin=action(presentation.begin||'Почати тест →');begin.id='quiz-begin';begin.onclick=()=>{s.begun=true;save();quizView(true);};return;
  }
  if(n===c.quiz.length){
-  node('h3','Тест завершено · '+app.grade().correct+' із '+c.quiz.length,p);
+  node('h3',(presentation.completed||'Тест завершено')+' · '+app.grade().correct+' із '+c.quiz.length,p);
   const d=node('details',null,p);node('summary','Розібрати відповіді',d);
   c.quiz.forEach((q,i)=>{const box=node('div',null,d,'quiz-review');node('b',(s.answers[i]===q.answer?'✓ ':'✗ ')+q.prompt,box);node('p','Твоя відповідь: '+q.choices[s.answers[i]]+'. Правильна відповідь: '+q.choices[q.answer]+'. '+q.explain,box);});
   if(focus){p.tabIndex=-1;p.focus();}return;
@@ -183,7 +183,7 @@ function quiz(app,c,host,score,save){
   const ok=s.answers[n]===q.answer;
   const message=ok?'Правильно!':'Ще не так. Правильна відповідь: '+q.choices[q.answer]+'.';
   const feedback=node('p',message+' '+q.explain,p,'note');feedback.setAttribute('role','status');feedback.id='quiz-feedback';
-  const next=action(n===c.quiz.length-1?'Переглянути підсумок тесту →':'Далі →');
+  const next=action(n===c.quiz.length-1?(presentation.finish||'Переглянути підсумок тесту →'):'Далі →');
   next.dataset.quizNext='';next.setAttribute('aria-describedby',feedback.id);
   next.onclick=()=>{delete s.quizReview;save();quizView(true);};
   if(focus)next.focus();

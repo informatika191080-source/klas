@@ -30,9 +30,9 @@
  #root .pr4-hero-art{display:none}
 }
 #root #pr4-progress{scroll-margin-top:110px}
-#root .pr4-stage-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-block:1rem;scroll-margin-top:110px}
+#root .pr4-stage-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-block:1rem;scroll-margin-top:110px}
 #root .pr4-stage-nav [aria-current="step"]{background:#124c98!important;color:#fff!important;box-shadow:inset 0 -3px #ffde6b}
-#root .pr4-stage-nav a{display:flex;align-items:center;justify-content:center;gap:.35rem;text-decoration:none;min-width:0;min-height:44px;text-align:center}
+#root .pr4-stage-nav button{display:flex;align-items:center;justify-content:center;gap:.35rem;text-decoration:none;min-width:0;min-height:44px;text-align:center}
 #root .pr4-theory{padding-inline:clamp(.7rem,2vw,1.5rem);scroll-margin-top:110px}
 #root .pr4-theory-intro{margin:0 0 .8rem;font-weight:700}
 #root .pr4-theory .lw-card > article,#root .pr4-theory .lw-card > figure{min-width:0}
@@ -44,7 +44,8 @@
 #root .pr4-theory-next{display:flex;justify-content:flex-end;margin-top:1rem}
 @media(max-width:720px){#root .pr4-theory .lw-card{grid-template-columns:minmax(0,1fr)}}
 
-@media(max-width:450px){#root .pr4-stage-nav a{flex-direction:column;font-size:.85rem;padding:.3rem .15rem;gap:.2rem}}
+@media(max-width:740px){#root .pr4-stage-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:450px){#root .pr4-stage-nav button{flex-direction:column;font-size:.85rem;padding:.3rem .15rem;gap:.2rem}}
 #root .pr4-guided-card{margin-block:1rem}
 #root .pr4-guided-card article{min-width:0}
 #root .pr4-guided-card h3{margin:.35rem 0 .55rem;color:#173663}
@@ -66,12 +67,14 @@
 
 #root .pr4-stage-nav .pr4-stage-icon{width:24px;height:24px;flex:none;background:var(--pr4-icon) center/contain no-repeat}
 #root .pr4-stage-nav [data-pr4-stage=theory]{--pr4-icon:var(--city-theory)}
+#root .pr4-stage-nav [data-pr4-stage=control]{--pr4-icon:var(--city-test)}
 #root .pr4-stage-nav [data-pr4-stage=work]{--pr4-icon:var(--city-practice)}
 #root .pr4-stage-nav [data-pr4-stage=results]{--pr4-icon:var(--city-result)}
-#root .pr4-work .adventure-footer{justify-content:space-between;gap:.6rem}
+#root :is(.pr4-work,.pr4-control,.pr4-results) .adventure-footer{justify-content:space-between;gap:.6rem}
 #root #pr4-task-pager{margin-block:1rem}
 #root .pr4-attempt-actions{margin-top:1rem;gap:.6rem}
 #root #pr4-result-card .foot{gap:.55rem}
+#root #pr4-medal{max-width:min(100%,470px);height:auto}
 #root #pr4-medal[hidden]{display:none!important}
 #live-bip-root .pr4-bip-example{margin:.65rem 0;padding:.65rem;background:#eaf6ff;color:#153769;border-radius:.6rem;white-space:pre-wrap;overflow-wrap:anywhere}
 #root .pr4-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-block:.55rem}
@@ -92,3 +95,6 @@
 @media(min-width:950px) and (min-height:720px){
  #root .pr4-workspace .pr4-grid[data-complete="false"]{position:sticky;top:105px}
 }
+
+#root .pr4-stage-nav button[aria-disabled="true"]{opacity:.7;cursor:default}
+#root #pr4-quiz-body > .lw-panel{margin-block:.7rem}
