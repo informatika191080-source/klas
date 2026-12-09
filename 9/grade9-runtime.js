@@ -16,6 +16,20 @@ function score(){
  document.querySelectorAll('[data-route]').forEach((b,i)=>{b.textContent=(done[b.dataset.route]?'✓ ':'')+(i+1)+'. '+A.labels[b.dataset.route];});
 }
 function boot(){
+$('reset-adventure').addEventListener('click',()=>{
+ const title=c.title||document.querySelector('main h1')?.textContent.trim()||'ця пригода';
+ if(!window.confirm('Скинути результат пригоди «'+title+'»? Бали, відповіді, чернетки й поступ цієї пригоди буде стерто. Інші пригоди не зміняться.'))return;
+ const before=new Map();
+ try{
+  for(const key of new Set([c.key,c.oldKey].filter(Boolean)))before.set(key,localStorage.getItem(key));
+  for(const key of before.keys())localStorage.removeItem(key);
+ }catch{
+  for(const [key,value] of before)try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);}catch{}
+  const out=$('reset-adventure-error');out.textContent='Не вдалося скинути результат. Спробуй ще раз.';out.hidden=false;
+  return;
+ }
+ history.replaceState(null,'','#theory');location.reload();
+});
 function route(focus=false){
  const hash=location.hash.slice(1),id=A.routes.includes(hash)?hash:'theory';
  for(const r of A.routes)$(r).hidden=r!==id;

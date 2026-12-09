@@ -186,7 +186,47 @@ function quiz(id){const s=get(id),u=unitFor(id),n=s.answers.length;
  if(n===12)return '<section class="lw-panel"><h2>Тест завершено · '+grade(id).correct+' із 12</h2><details><summary>Розібрати відповіді</summary>'+s.answers.map((v,i)=>{const q=quizQuestion(id,i,s);return '<p><b>'+(v===q.answer?'✓':'✗')+' '+esc(q.prompt)+'</b><br>Твоя відповідь: '+esc(q.choices[v])+'. Правильна відповідь: '+esc(q.choices[q.answer])+'.'+(!isMain(id)&&q.explain?'<br>'+esc(q.explain):'')+'</p>';}).join('')+'</details></section>';
  const q=quizQuestion(id,n,s);return '<section class="lw-panel"><small>Запитання '+(n+1)+' із 12</small><h2>'+esc(q.prompt)+'</h2><div class="lw-answers">'+q.choices.map((v,i)=>btn('answer'+n+'-'+i,esc(v),'navbtn','data-choice-letter="'+['А','Б','В','Г'][i]+'"')).join('')+'</div></section>';
 }
-function outcome(id){const g=grade(id),s=get(id),u=unitFor(id),level=g.mark<=3?'початковий':g.mark<=6?'середній':g.mark<=9?'достатній':'високий';const labels=['Працює з інформацією, даними, моделями','Створює інформаційні продукти','Працює в цифровому середовищі','Безпечно та відповідально працює з інформаційними технологіями'];return '<section class="lw-panel">'+(g.final?'<img class="city-success-art" src="../assets/scenes/success.png" alt="" decoding="async">':'')+'<h2>Результат пригоди: '+(!hasGrade(g)?'ще не оцінено':(g.final?'':'поточний ')+g.mark+' із 12 балів')+'</h2><p>'+(!hasGrade(g)?'':'Рівень: <b>'+level+'</b>. ')+(g.final?'Усі три складники виконано.':'Для підсумкової оцінки залишилося виконати: '+esc(remaining(id,s).join(', '))+'.')+'</p><p>Практика: '+(g.p===null?'не виконано':Math.round(g.p)+'%')+' × 50%; симулятор: '+(g.s===null?'не виконано':Math.round(g.s)+'%')+' × 20%; тест: '+(g.t===null?'не виконано':Math.round(g.t)+'%')+' × 30%. Разом: '+g.pct+'%.</p><h3>Що вже вдалося</h3><ul><li>Практика: '+s.jobs.filter(j=>j.best!==null).length+' із 2 робіт перевірено.</li><li>Симулятор: '+(simStatus(id).done?'усі етапи виконано':'ще є невиконані етапи')+'.</li><li>Тест: '+s.answers.length+' із 12 відповідей, '+g.correct+' правильних.</li></ul><h3>Орієнтири 12-бальної шкали НУШ</h3><ul><li><b>1–3, початковий:</b> розпізнає окремі поняття та виконує прості дії зі зразком і допомогою.</li><li><b>4–6, середній:</b> відтворює основні дії, виконує типові завдання за інструкцією, пояснює вибір із підтримкою.</li><li><b>7–9, достатній:</b> застосовує знання самостійно, добирає спосіб дії й перевіряє результат.</li><li><b>10–12, високий:</b> обґрунтовує рішення, переносить знання в нову ситуацію та вдосконалює результат.</li></ul><details><summary>Групи результатів інформатичної галузі</summary><ul>'+labels.map(x=>'<li>'+x+'</li>').join('')+'</ul><p>Учитель співвідносить конкретну роботу з відповідними групами результатів.</p></details><small>Відсотки 50/20/30 та автоматичний перерахунок у бали — правила цієї пригоди. Офіційне оцінювання вчитель здійснює за критеріями МОН, '+(isMain(id)?'<a href="https://mon.gov.ua/npa/pro-vnesennia-zmin-do-rekomendatsii-shchodo-otsiniuvannia-rezultativ-navchannia-uchniv-5-9-klasiv-zakladiv-zahalnoi-serednoi-osvity" target="_blank" rel="noopener noreferrer">рекомендації № 1427 у редакції наказу № 2072 від 02.12.2026</a> і правила закладу освіти.':'<a href="https://mon.gov.ua/npa/pro-zatverdzhennia-rekomendatsii-shchodo-otsiniuvannia-rezultativ-navchannia" target="_blank" rel="noopener noreferrer">наказ від 02.08.2024 № 1093</a>, додаток 2, з урахуванням навчальної діяльності.')+'</small></section>';}
+function outcome(id){const g=grade(id),s=get(id),u=unitFor(id),level=g.mark<=3?'початковий':g.mark<=6?'середній':g.mark<=9?'достатній':'високий';const labels=['Працює з інформацією, даними, моделями','Створює інформаційні продукти','Працює в цифровому середовищі','Безпечно та відповідально працює з інформаційними технологіями'];return '<section class="lw-panel">'+(g.final?'<img class="city-success-art" src="../assets/scenes/success.png" alt="" decoding="async">':'')+'<h2>Результат пригоди: '+(!hasGrade(g)?'ще не оцінено':(g.final?'':'поточний ')+g.mark+' із 12 балів')+'</h2><p>'+(!hasGrade(g)?'':'Рівень: <b>'+level+'</b>. ')+(g.final?'Усі три складники виконано.':'Для підсумкової оцінки залишилося виконати: '+esc(remaining(id,s).join(', '))+'.')+'</p><p>Практика: '+(g.p===null?'не виконано':Math.round(g.p)+'%')+' × 50%; симулятор: '+(g.s===null?'не виконано':Math.round(g.s)+'%')+' × 20%; тест: '+(g.t===null?'не виконано':Math.round(g.t)+'%')+' × 30%. Разом: '+g.pct+'%.</p><h3>Що вже вдалося</h3><ul><li>Практика: '+s.jobs.filter(j=>j.best!==null).length+' із 2 робіт перевірено.</li><li>Симулятор: '+(simStatus(id).done?'усі етапи виконано':'ще є невиконані етапи')+'.</li><li>Тест: '+s.answers.length+' із 12 відповідей, '+g.correct+' правильних.</li></ul><h3>Орієнтири 12-бальної шкали НУШ</h3><ul><li><b>1–3, початковий:</b> розпізнає окремі поняття та виконує прості дії зі зразком і допомогою.</li><li><b>4–6, середній:</b> відтворює основні дії, виконує типові завдання за інструкцією, пояснює вибір із підтримкою.</li><li><b>7–9, достатній:</b> застосовує знання самостійно, добирає спосіб дії й перевіряє результат.</li><li><b>10–12, високий:</b> обґрунтовує рішення, переносить знання в нову ситуацію та вдосконалює результат.</li></ul><details><summary>Групи результатів інформатичної галузі</summary><ul>'+labels.map(x=>'<li>'+x+'</li>').join('')+'</ul><p>Учитель співвідносить конкретну роботу з відповідними групами результатів.</p></details><small>Відсотки 50/20/30 та автоматичний перерахунок у бали — правила цієї пригоди. Офіційне оцінювання вчитель здійснює за критеріями МОН, '+(isMain(id)?'<a href="https://mon.gov.ua/npa/pro-vnesennia-zmin-do-rekomendatsii-shchodo-otsiniuvannia-rezultativ-navchannia-uchniv-5-9-klasiv-zakladiv-zahalnoi-serednoi-osvity" target="_blank" rel="noopener noreferrer">рекомендації № 1427 у редакції наказу № 2072 від 02.12.2026</a> і правила закладу освіти.':'<a href="https://mon.gov.ua/npa/pro-zatverdzhennia-rekomendatsii-shchodo-otsiniuvannia-rezultativ-navchannia" target="_blank" rel="noopener noreferrer">наказ від 02.08.2024 № 1093</a>, додаток 2, з урахуванням навчальної діяльності.')+'</small><div class="actions no-print">'+btn('reset-result','Скинути результат')+'<p role="alert" data-lw-reset-error hidden></p></div></section>';}
+function resetAdventure(id,main){
+ const city=/^city\/([1-8])$/.exec(id),i=city?Number(city[1])-1:-1;
+ const def=!city&&window.CyfroAcademy.catalog().find(a=>a.id===id);
+ if(!city&&!def)return;
+ const title=city?levelsNames[i]:def.title;
+ if(!window.confirm('Скинути результат пригоди «'+title+'»? Бали, відповіді, чернетки й поступ цієї пригоди буде стерто. Інші пригоди не зміняться.'))return;
+ const before=new Map(),plan=new Map();
+ const read=k=>{if(!before.has(k))before.set(k,localStorage.getItem(k));return before.get(k);};
+ const remove=k=>{read(k);plan.set(k,null);};
+ const update=(k,data)=>{read(k);plan.set(k,JSON.stringify(data));};
+ try{
+  remove(prefix+id);
+  if(def?.storageKey)remove(def.storageKey);
+  for(const k of ['cyfropomich5_theory_v1','cyfropomich5_completed_attempts_v1']){
+   const raw=read(k),v=raw===null?null:JSON.parse(raw);
+   if(v&&typeof v==='object'&&!Array.isArray(v)&&Object.prototype.hasOwnProperty.call(v,id)){
+    delete v[id];if(Object.keys(v).length)update(k,v);else remove(k);
+   }
+  }
+  const feedback='cyfropomich5_success_v1',record=JSON.parse(read(feedback)||'null');
+  if(record?.route==='#'+id)remove(feedback);
+  if(city){
+   const raw=read(STORAGE),latest=raw!==null?JSON.parse(raw):JSON.parse(JSON.stringify(state));
+   for(let step=0;step<3;step++)delete latest.results[key(i,step)];
+   for(const phase of ['a','b'])if(latest.coach)delete latest.coach[i+'-'+phase];
+   if(latest.reflections)delete latest.reflections[i];
+   const sim=['m1','m2','m3',null,null,'m6'][i];
+   if(sim)delete latest[sim];else if(latest.mNew)delete latest.mNew[i];
+   latest.finishedAt=null;
+   latest.ticket=i;latest.step=0;latest.selected=null;
+   latest.finalePendingAfterReset=Number(latest.finale?.stage)>0;
+   update(STORAGE,latest);
+  }
+  for(const [k,v] of plan){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}
+ }catch{
+  for(const k of plan.keys())try{const v=before.get(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch{}
+  const out=main.querySelector('[data-lw-reset-error]');out.hidden=false;out.textContent='Не вдалося скинути результат. Спробуй ще раз.';return;
+ }
+ history.replaceState(null,'','#'+id);location.reload();
+}
 function footer(id){const order=sectionOrder,labels=tabs,pos=order.indexOf(get(id).tab);return '<nav class="lw-foot" aria-label="Перехід між розділами">'+(pos>0?btn('tab'+order[pos-1],'← '+labels[order[pos-1]]):'<span></span>')+(pos<4?btn('tab'+order[pos+1],labels[order[pos+1]]+' →','btn'):'<button type="button" class="btn" data-go="'+(id.startsWith('city/')?'home':'academy')+'">'+(id.startsWith('city/')?'До мапи місій':'До пригод')+' →</button>')+'</nav>';}
 function view(id){const s=get(id);return '<main class="panel stage lw-page'+(!isMain(id)?' city-extra-page':'')+'">'+header(id)+[theory,null,practice,quiz,outcome][s.tab](id)+footer(id)+'</main>';}
 function mark(id){const s=get(id),u=unitFor(id),t=s.tab;if((t===0&&s.card===u.cards.length-1)&&!s.seen.includes(t)){s.seen.push(t);save(id);}}
@@ -242,6 +282,7 @@ function bind(id){
  main.addEventListener('change',e=>{if(e.target.matches('select[data-job]')){s.jobs[+e.target.dataset.job].choices[+e.target.dataset.field]=+e.target.value;save(id);}});
  main.addEventListener('click',async e=>{
   const b=e.target.closest('[data-lw]');if(!b||!main.contains(b))return;const a=b.dataset.lw;
+  if(a==='reset-result'){resetAdventure(id,main);return;}
   if(a.startsWith('tab')){
    const next=+a.slice(3);if(next===s.tab)return;
    s.tab=next;mark(id);save(id);render();
