@@ -11,15 +11,24 @@ const paths=['/','/portal.html','/5/game.html','/5/materials/forest.html','/5/ma
   p.setDefaultTimeout(15000);
   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   for(const route of paths){
-   await p.goto(base+route);
+   await p.goto(base+route,{waitUntil:"domcontentloaded"});
    const f=p.locator('.school-footer');await f.waitFor();
    assert.equal(await f.count(),1,route);
    await f.scrollIntoViewIfNeeded();
-   for(const t of ['Дніпровська гімназія №56 Дніпровської міської ради','Панаса Феденка, 41','716 47 41'])assert((await f.innerText()).includes(t),route+': '+t);
-   assert.equal(await f.locator('a[href^="tel:"]').getAttribute('href'),'tel:+380567164741');
-   assert.equal(await f.getByRole('link',{name:'Профіль гімназії в ІСУО'}).getAttribute('href'),'https://dp.isuo.org/schools/view/id/3471');
+   assert.equal(await f.locator('.school-footer-title').innerText(),'Дніпровська гімназія №56 Дніпровської міської ради',route);
+   assert.equal(await f.locator('address, a').count(),0,route);
+   assert(!(await f.innerText()).includes('Контакти гімназії'),route);
    await p.waitForFunction(()=>document.querySelector('.school-footer img')?.naturalWidth===2047,undefined,{timeout:10000});
-   assert.equal(await f.getByText('Усі права захищено.',{exact:false}).count(),Number(['/', '/portal.html'].includes(route)));
+   assert.deepEqual(await f.locator('.school-footer-rights p').allInnerTexts(),[
+    '© 2026 «ЦифроПоміч». Усі права захищено.',
+    'Цей напис стосується авторських матеріалів порталу, для яких не зазначено іншої ліцензії. Матеріали з окремою ліцензією можна використовувати за її умовами. Права на сторонні матеріали належать їхнім правовласникам.'
+   ],route);
+   const separation=await f.evaluate(el=>{
+    const shell=document.querySelector('body > .container');
+    return Math.round(el.getBoundingClientRect().top - shell.getBoundingClientRect().bottom + (shell.matches('div')?parseFloat(getComputedStyle(shell).paddingBottom):0));
+   });
+   assert(separation>=0&&separation<=36,route+' at '+width+' px: '+separation+' px from the content shell');
+   assert(await f.evaluate(el=>el.offsetHeight<345),route+' at '+width+' px: footer is not compact');
    assert(await f.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&el.clientWidth>=el.scrollWidth;}),'footer overflow on '+route);
    const header=p.locator('.container > header.header, body > main.container').first();
    await header.waitFor({state:'visible'});

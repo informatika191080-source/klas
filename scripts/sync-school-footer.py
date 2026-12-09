@@ -22,33 +22,19 @@ def asset_url(page, asset):
 
 def parts(page):
     style = f'<!-- school-footer:style --><link rel="stylesheet" href="{asset_url(page, CSS)}"><!-- /school-footer:style -->'
-    rights = ''
-    if page.parent == ROOT and page.name in ('index.html', 'portal.html'):
-        rights = """
+    body = f"""<!-- school-footer:begin -->
+<footer class="school-footer" aria-label="Про гімназію та авторські права">
+  <div class="school-footer-brand">
+    <span class="school-footer-emblem"><img src="{asset_url(page, LOGO)}" width="2047" height="1447" decoding="async" loading="lazy" alt="Емблема гімназії №56: Вивчай, відкривай, досліджуй"></span>
+    <div>
+      <p class="school-footer-kicker">Освітній портал «ЦифроПоміч»</p>
+      <p class="school-footer-title">Дніпровська гімназія №56 Дніпровської міської ради</p>
+    </div>
+  </div>
   <div class="school-footer-rights">
     <p><strong>© 2026 «ЦифроПоміч». Усі права захищено.</strong></p>
     <p>Цей напис стосується авторських матеріалів порталу, для яких не зазначено іншої ліцензії. Матеріали з окремою ліцензією можна використовувати за її умовами. Права на сторонні матеріали належать їхнім правовласникам.</p>
-  </div>"""
-    body = f"""<!-- school-footer:begin -->
-<footer class="school-footer" aria-label="Про гімназію та контакти">
-  <div class="school-footer-grid">
-    <div class="school-footer-brand">
-      <span class="school-footer-emblem"><img src="{asset_url(page, LOGO)}" width="2047" height="1447" decoding="async" loading="lazy" alt="Емблема гімназії №56: Вивчай, відкривай, досліджуй"></span>
-      <div>
-        <p class="school-footer-kicker">Освітній портал «ЦифроПоміч»</p>
-        <p class="school-footer-title">Дніпровська гімназія №56 Дніпровської міської ради</p>
-        <p><a href="https://dp.isuo.org/schools/view/id/3471">Профіль гімназії в ІСУО</a></p>
-      </div>
-    </div>
-    <address>
-      <p class="school-footer-title">Контакти гімназії</p>
-      <ul>
-        <li>49021, м. Дніпро, вул. Панаса Феденка, 41</li>
-        <li><a href="tel:+380567164741">+380 (56) 716 47 41</a></li>
-        <li><a href="mailto:zso56@dhp.dniprorada.gov.ua">zso56@dhp.dniprorada.gov.ua</a></li>
-      </ul>
-    </address>
-  </div>{rights}
+  </div>
 </footer>
 <!-- school-footer:end -->"""
     return style, body

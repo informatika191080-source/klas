@@ -3,40 +3,51 @@
   --portal-rail-width: 72rem;
   --portal-rail-gutter: clamp(10px, 2.5vw, 24px);
 }
+/* The old shell bottom padding reserved space for floating controls. Put
+   that space after the footer, not between it and the lesson content. */
+body[data-portal-entry]:has(> .school-footer) > .container,
+body[data-city-preview][data-grade]:has(> .school-footer) > #root {
+  padding-block-end: 0;
+}
+
+body[data-grade="9"]:has(> .school-footer) #root > .guide-page,
+body[data-grade="9"]:has(> .school-footer) #root > .play-atlas > section:last-child {
+  margin-block-end: 0;
+}
+
 .school-footer {
   box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  align-items: center;
+  gap: .75rem 1.25rem;
   width: min(calc(100% - 2 * var(--portal-rail-gutter)), var(--portal-rail-width));
-  margin: 2rem auto 1rem;
-  padding: clamp(1rem, 3vw, 1.6rem);
-  border: 1px solid #2f5989;
+  margin: .75rem auto 1rem;
+  padding: clamp(.75rem, 2vw, 1.125rem);
+  border: 1px solid #c7d9ef;
   border-radius: 1.1rem;
-  background: #10294c;
-  color: #f4f9ff;
-  line-height: 1.55;
+  background: #f3f8ff;
+  color: #1d3557;
+  line-height: 1.45;
   text-align: start;
   font-family: inherit;
 }
 .school-footer * { box-sizing: border-box; }
-.school-footer .school-footer-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 1rem 2.5rem;
-}
 .school-footer .school-footer-brand {
   display: grid;
-  grid-template-columns: 3.85rem minmax(0, 1fr);
-  align-items: start;
-  gap: .85rem;
+  grid-template-columns: 2.85rem minmax(0, 1fr);
+  align-items: center;
+  gap: .65rem;
 }
 .school-footer .school-footer-emblem {
   display: grid;
   position: relative;
   place-items: center;
   overflow: hidden;
-  inline-size: 3.85rem;
-  block-size: 3.85rem;
+  inline-size: 2.85rem;
+  block-size: 2.85rem;
   background: #fff;
-  border: 2px solid #e3edfd;
+  border: 1px solid #b7cdea;
   border-radius: 50%;
 }
 .school-footer .school-footer-emblem img {
@@ -48,22 +59,33 @@
   max-width: none;
   height: auto;
 }
-.school-footer .school-footer-title { color: #fff; font-weight: 750; font-size: 1.045rem; }
-.school-footer .school-footer-kicker { color: #c6def9; font-size: .88rem; }
-.school-footer a { color: #d8efff; text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
-.school-footer a:hover { color: #fff; }
-.school-footer a:focus-visible { outline: 2px solid #ffd86a; outline-offset: 3px; }
-.school-footer p { margin: 0 0 .23rem; color: inherit; }
-.school-footer address { font-style: normal; }
-.school-footer address ul { margin: .35rem 0 0; padding: 0; list-style: none; }
-.school-footer address li { margin-block: .22rem; }
-.school-footer .school-footer-rights { margin-block-start: 1rem; padding-block-start: .9rem; border-top: 1px solid #456382; color: #d7e8fb; font-size: .89rem; }
-.school-footer .school-footer-rights p { color: inherit; }
-@media (max-width: 630px) {
-  .school-footer .school-footer-grid { grid-template-columns: minmax(0,1fr); }
-  .school-footer { margin-bottom: 4.25rem; }
+.school-footer p { margin: 0; }
+.school-footer .school-footer-title { color: #20385b; font-weight: 750; font-size: .95rem; }
+.school-footer .school-footer-kicker { color: #435a78; font-size: .8rem; }
+.school-footer .school-footer-rights {
+  border-inline-start: 1px solid #c7d9ef;
+  padding-inline-start: 1.25rem;
+  color: #334c69;
+  font-size: .85rem;
 }
-
+.school-footer .school-footer-rights p + p { margin-top: .2rem; }
+@media (max-width: 700px) {
+  .school-footer { grid-template-columns: minmax(0, 1fr); }
+  .school-footer .school-footer-rights {
+    border-inline-start: 0;
+    border-block-start: 1px solid #c7d9ef;
+    padding-inline-start: 0;
+    padding-block-start: .6rem;
+  }
+}
+body:has(> .live-bip .live-bip-launch) > .school-footer {
+  margin-block-end: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+@media (max-width: 1539px) {
+  body[data-city-preview]:has(> .live-bip .live-bip-launch) > .school-footer {
+    margin-block-end: 1rem;
+  }
+}
 /* Resource documents have no top menu; use their reading width. */
 body:has(> main.container) > .school-footer { width: min(100%, 850px); }
 @media print { .school-footer { display: none !important; } }
