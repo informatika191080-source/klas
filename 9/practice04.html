@@ -8,12 +8,12 @@
 <link rel="stylesheet" href="shell-base.bundle.css?v=fd9ac81de86829d9">
 <link rel="stylesheet" href="../city-assets.css?v=e11d7cdde4abba33">
 <link rel="stylesheet" href="shell-adventure.bundle.css?v=5a1d9395d859f449">
-<link rel="stylesheet" href="lesson-ui.bundle.css?v=cab82d74de3c6da0"><link rel="stylesheet" href="python-list-step.css?v=64ab4f65eb1638fe"><link rel="stylesheet" href="practice04.css?v=e389949a0cd1b46a">
+<link rel="stylesheet" href="lesson-ui.bundle.css?v=cab82d74de3c6da0"><link rel="stylesheet" href="python-list-step.css?v=64ab4f65eb1638fe"><link rel="stylesheet" href="practice04.css?v=763682aa4104bf24">
 <script src="../portal-ui.js?v=24189df662fe016d" defer></script>
 <script src="../shared/adventure.js?v=014939c03f47e017" defer></script>
 <script src="grade9-shell.js?v=386aee643ac6d4cc" defer></script>
 <script src="python-list-step.js?v=48065a9c7f05b9dd" defer></script><script src="practice04-guide.js?v=7cb62811d7a76e17" defer></script><script src="practice04-core.js?v=8c8f91e890653331" defer></script>
-<script src="practice04-control.js?v=ab0c2aafef88786a" defer></script><script src="practice04.js?v=171b48a5b05f7bd0" defer></script>
+<script src="practice04-control.js?v=ab0c2aafef88786a" defer></script><script src="practice04.js?v=3f50adcba52b025d" defer></script>
 </head>
 <body data-python-engine="vendor/skulpt-1.2.0.min.js?v=1a319d8eedf314db" data-python-runner="practice04-runner.js" data-city-preview="true" data-grade="9" class="play-mode practice04-page">
 <a class="skip-link" href="#main-content">Перейти до змісту</a>
@@ -104,11 +104,17 @@
 </div>
 <article class="lw-panel city-practice-window" id="pr4-task-panel" aria-labelledby="pr4-task-title">
 <div class="city-work-title"><span>Практична робота</span></div>
-<div class="pr4-workspace" id="pr4-workspace">
-<div class="pr4-task-instructions">
+<section class="pr4-box pr4-task-brief" id="pr4-task-brief" aria-labelledby="pr4-task-title">
 <h3 id="pr4-task-title" tabindex="-1"></h3>
 <p id="pr4-instruction"></p>
-<details id="pr4-format"><summary>Формат виводу для самоперевірки</summary><pre id="pr4-example"></pre><p>Це зразок виводу, а не текст для редактора. Програма підставить у ці рядки свої обчислені значення.</p></details>
+<div class="pr4-output-example" id="pr4-format">
+<h4 id="pr4-format-title">Формат виводу для самоперевірки</h4>
+<pre id="pr4-example" aria-labelledby="pr4-format-title"></pre>
+<p>Це зразок виводу, а не текст для редактора. Програма підставить у ці рядки свої обчислені значення.</p>
+</div>
+</section>
+<div class="pr4-workspace" id="pr4-workspace">
+<div class="pr4-task-instructions">
 <section class="lw-card pr4-guided-card" aria-labelledby="pr4-step-title">
   <article>
     <small id="pr4-step-count"></small>
@@ -188,6 +194,10 @@
 <button class="navbtn" type="button" id="pr4-restore-all" hidden>Повернути чернетки</button>
 <a class="btn" href="./">До пригод →</a>
 </nav>
+<div class="pr4-reset-actions">
+<button class="navbtn" type="button" id="pr4-reset">Скинути результат</button>
+<p id="pr4-reset-status" role="status" hidden></p>
+</div>
 <p>Це бал самоперевірки. Завантаж обидва файли .py і відповіді на контрольні питання. Прикріпи їх у Classroom до завдання вчителя.</p>
 <details><summary>Питання для підсумку</summary><p>Чому оцінку 7 не рахують у першій задачі? Чому рівність із рекордом не означає, що його оновлено? Що перевіряють на різних наборах даних?</p></details>
 <div class="adventure-footer"><a class="navbtn" href="progress.html#pr4-progress">Мій поступ →</a></div>

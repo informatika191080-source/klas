@@ -213,7 +213,6 @@
   get('task-title').textContent=task.title;
   get('instruction').textContent=task.instruction;
   get('example').textContent=task.example;
-  get('format').open=false;
   get('data-help').textContent=task.dataHelp;
   editor.value=d.code;editor.setSelectionRange(d.code.length,d.code.length);editor.scrollTop=0;values.value=d.data;lineStatus.hidden=true;guideView();lineIndent();
   get('cases').replaceChildren(...task.caseNames.map((label,j)=>{
@@ -491,6 +490,18 @@
   }
   index=-1;try{localStorage.setItem(taskKey,'0');}catch{}
   control.reset();theoryPager.go(0);history.replaceState(null,'','#pr4-theory');fromHash(true);result();
+ });
+ get('reset').addEventListener('click',()=>{
+  if(active||!window.confirm('Скинути результат практичної роботи № 4? Бали, контрольні відповіді й чернетки цієї роботи буде видалено. Інші пригоди не зміняться.'))return;
+  try{
+   for(const key of [P.KEY,C.key,taskKey,readKey])localStorage.removeItem(key);
+  }catch{
+   const status=get('reset-status');status.hidden=false;
+   status.textContent='Не вдалося скинути результат. Перевір, чи браузер дозволяє зберігати дані.';
+   return;
+  }
+  try{sessionStorage.removeItem(pageKey);}catch{}
+  history.replaceState(null,'','#pr4-theory');location.reload();
  });
  get('restore-all').addEventListener('click',()=>{
   if(active)return;

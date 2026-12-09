@@ -72,16 +72,19 @@
 
 #root .pr4-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:start;margin-top:.85rem}
 #root .pr4-task-instructions{min-width:0}
-#root .pr4-task-instructions > h3{margin-top:0}
-#root .pr4-task-instructions .pr4-guided-card{grid-template-columns:minmax(0,1fr);margin-bottom:0}
+#root .pr4-task-instructions .pr4-guided-card{grid-template-columns:minmax(0,1fr);margin:0}
 #root .pr4-workspace .pr4-grid{grid-template-columns:minmax(0,1fr);margin:0}
 @media(min-width:950px){
- #root .pr4-workspace{grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr)}
+ #root .pr4-workspace{grid-template-columns:repeat(2,minmax(0,1fr))}
  #root #pr4-code{height:clamp(11rem,35vh,21rem)}
 }
-@media(min-width:950px) and (min-height:720px){
- #root .pr4-workspace .pr4-grid[data-complete="false"]{position:sticky;top:105px}
-}
+#root .pr4-task-brief{margin-block:.85rem 0}
+#root .pr4-output-example{padding-top:.75rem;margin-top:.75rem;border-top:1px solid #becfe8}
+#root .pr4-output-example h4{margin:0 0 .5rem;font-size:1rem;line-height:1.35}
+#root .pr4-output-example pre{margin:0 0 .55rem}
+#root .pr4-output-example p{margin-bottom:0}
+#root .pr4-workspace .pr4-grid,#root .pr4-workspace .pr4-code-box{min-width:0}
+#root .pr4-workspace .pr4-code-box h3,#root .pr4-task-brief h3{margin-top:0}
 
 #root #pr4-quiz-body > .lw-panel{margin-block:.7rem}
 
@@ -102,3 +105,6 @@ body[data-city-preview][data-grade="9"] #root .lw-score.pr4-live-score{grid-temp
 @media(max-width:700px){
  body[data-city-preview][data-grade="9"] #root .lw-tabs.pr4-stage-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+#root .pr4-reset-actions{margin-block:1rem}
+#root .pr4-reset-actions #pr4-reset{--ctrl-fill:#fff6f3;--ctrl-border:#ce8f82;--ctrl-color:#76302a;--ctrl-depth:#eac4ba}
