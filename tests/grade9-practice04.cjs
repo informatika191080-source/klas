@@ -95,6 +95,20 @@ else:
    const tryLine=async (wrong,fragment)=>{
     await code.fill(wrong);await checkLine.click();await status.filter({hasText:fragment}).waitFor();
    };
+   await get('indent').click();
+   A.equal(await code.inputValue(),'    ');
+   A.equal(await code.evaluate(e=>e.selectionStart),4);
+   A.match(await get('current-indent').textContent(),/4 пробіли/);
+   await get('unindent').click();
+   A.equal(await code.inputValue(),'');
+   await code.press('Tab');
+   A.equal(await code.inputValue(),'    ');
+   A.equal(await code.evaluate(e=>e.selectionStart),4);
+   A.equal(await p.evaluate(()=>document.activeElement.id),'pr4-code');
+   await code.press('Shift+Tab');
+   A.equal(await code.inputValue(),'');
+   await code.press('Escape');await p.keyboard.press('Tab');
+   A.notEqual(await p.evaluate(()=>document.activeElement.id),'pr4-code');
    await tryLine('a = [','Python не прийняв синтаксис');
    await tryLine('    a = []','неправильний відступ');
    await tryLine('a = 0','має правильний синтаксис, але');
@@ -128,11 +142,23 @@ else:
       A(pieces.includes('ім’я функції input'));
      }
      if(part===0&&i===7)await tryLine(chunk.replace('x > 7:', 'x >= 7:'),'потрібен >, не >=');
-     await code.fill(chunk);await checkLine.click();
+     await code.fill(chunk);
+     if(part===0&&i===1){
+      await code.press('End');await code.press('Enter');
+      A.equal(await code.inputValue(),chunk+'\n    ');
+      A.equal(await code.evaluate(e=>e.selectionStart),(chunk+'\n    ').length);
+     }
+     await checkLine.click();
      await p.waitForFunction(k=>document.getElementById('pr4-work').dataset.verified===String(k),i+1);
+     if(part===0&&[1,7,8].includes(i)){
+      const n=i===1?4:i===7?8:0;
+      await p.waitForFunction(want=>document.querySelector('#pr4-code').value===want,chunk+'\n'+' '.repeat(n));
+      A.equal(await code.evaluate(e=>e.selectionStart),(chunk+'\n'+' '.repeat(n)).length);
+      A.equal(await p.evaluate(()=>document.activeElement.id),'pr4-code');
+     }
      if(i===2 && part===0){
       await p.reload();await get('code').waitFor();
-      A.equal(await code.inputValue(),chunk);
+      A.equal((await code.inputValue()).trimEnd(),chunk);
       A.equal(await get('work').getAttribute('data-verified'),'3');
      }
     }

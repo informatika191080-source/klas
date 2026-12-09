@@ -79,3 +79,7 @@
 #root #pr4-medal[hidden]{display:none!important}
 #live-bip-root .pr4-bip-example{margin:.65rem 0;padding:.65rem;background:#eaf6ff;color:#153769;border-radius:.6rem;white-space:pre-wrap;overflow-wrap:anywhere}
 #root .pr4-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-block:.55rem}
+
+#root .pr4-indent-meter{font-size:.9rem;color:#173d72;font-weight:750}
+#root .pr4-keyboard-help{font-size:.86rem;color:#27416b}
+#root .pr4-keyboard-help kbd{padding:0 .25rem;background:#e4efff;border:1px solid #b7ccec;border-radius:.25rem}

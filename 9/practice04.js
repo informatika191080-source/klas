@@ -94,23 +94,41 @@
   }));
   get('code-help').textContent=done?'Це твоя програма. Якщо зміниш перевірений рядок, БІП запропонує перевірити його ще раз.':'Напиши поточний рядок у редакторі й натисни «Перевірити рядок». Коментарі та порожні рядки не рахуються як кроки.';
  }
+ function rowStart(pos){return pos===0?0:editor.value.lastIndexOf('\n',pos-1)+1;}
+ function lineIndent(){
+  const start=rowStart(editor.selectionStart);
+  const spaces=/^ */.exec(editor.value.slice(start))[0].length;
+  const word=spaces%100>=11&&spaces%100<=14?'пробілів':spaces%10===1?'пробіл':spaces%10>=2&&spaces%10<=4?'пробіли':'пробілів';
+  get('current-indent').textContent='Відступ поточного рядка: '+spaces+' '+word+'.';
+ }
+ function caret(start,end=start,scroll=true,direction='none'){
+  editor.focus({preventScroll:true});editor.setSelectionRange(start,end,direction);lineIndent();
+  if(scroll)editor.scrollIntoView({block:'nearest'});
+ }
  function focusLine(number,select=false){
   const lines=editor.value.split('\n');
   const start=lines.slice(0,number-1).reduce((a,b)=>a+b.length+1,0);
-  editor.focus({preventScroll:true});
-  editor.setSelectionRange(select?Math.min(start,editor.value.length):Math.min(start+((lines[number-1]||'').length),editor.value.length),Math.min(start+((lines[number-1]||'').length),editor.value.length));
-  editor.scrollIntoView({block:'nearest'});
+  const end=Math.min(start+(lines[number-1]?.length||0),editor.value.length);
+  caret(select?Math.min(start,end):end,end);
   editor.scrollTop=Math.max(0,(number-3)*(parseFloat(getComputedStyle(editor).lineHeight)||22));
  }
- get('editor-jump').addEventListener('click',()=>{
-  const codeLines=G.lines(editor.value);
-  const i=drafts[index].verified;
-  const target=codeLines[i]?.number;
-  if(!target && editor.value && editor.value.split('\n').at(-1).trim()){
-   editor.value+='\n';editor.dispatchEvent(new Event('input'));
-  }
-  focusLine(target||editor.value.split('\n').length);
- });
+ function focusNextStep(){
+  const step=currentStep();
+  if(!step){caret(editor.value.length);return;}
+  const existing=G.lines(editor.value)[drafts[index].verified];
+  if(existing){focusLine(existing.number);return;}
+  // A blank editing row gets the expected indent, not a TAB character.
+  const value=editor.value, lastStart=value.lastIndexOf('\n')+1;
+  const beginsHere=!value.slice(lastStart).trim();
+  const prefix=beginsHere?value.slice(0,lastStart):value+'\n';
+  const next=prefix+' '.repeat(step.indent);
+  if(next.length>editor.maxLength){focusLine(value.split('\n').length);return;}
+  if(next!==value){editor.value=next;drafts[index].code=next;store();}
+  caret(next.length);
+  const number=next.split('\n').length;
+  editor.scrollTop=Math.max(0,(number-3)*(parseFloat(getComputedStyle(editor).lineHeight)||22));
+ }
+ get('editor-jump').addEventListener('click',()=>{if(!active)focusNextStep();});
 
  function result(){
   const n=checked();
@@ -154,7 +172,7 @@
   get('example').textContent=task.example;
   get('format').open=false;
   get('data-help').textContent=task.dataHelp;
-  editor.value=d.code;editor.scrollTop=0;values.value=d.data;lineStatus.hidden=true;guideView();
+  editor.value=d.code;editor.setSelectionRange(d.code.length,d.code.length);editor.scrollTop=0;values.value=d.data;lineStatus.hidden=true;guideView();lineIndent();
   get('cases').replaceChildren(...task.caseNames.map((label,j)=>{
    const b=el('button',label);b.type='button';b.className='btn ghost';
    b.addEventListener('click',()=>{if(active)return;values.value=drafts[i].data=P.showInput(i,task.cases[j]);message.textContent='Дані підставлено. Натисни «Запустити з цими даними».';store();});
@@ -216,16 +234,35 @@
    feedback('error','Змінився перевірений рядок. Почни повторну перевірку з кроку '+(prefix+1)+'.');
   }else if(lineStatus.dataset.state!=='error')lineStatus.hidden=true;
   if(attempts[index])message.textContent='Код змінено. Перевір нову версію.';
-  attempts[index]=null;reports();guideView();store();if(bipOpen)updateBip();
+  attempts[index]=null;reports();guideView();store();lineIndent();if(bipOpen)updateBip();
  });
  values.addEventListener('input',()=>{drafts[index].data=values.value;store();});
  function indent(add){
-  const pos=editor.selectionStart, start=pos===0?0:editor.value.lastIndexOf('\n',pos-1)+1;
-  const n=add?0:(editor.value.slice(start).match(/^ {1,4}/)?.[0].length||0);
+  if(active||editor.readOnly)return;
+  const start=editor.selectionStart,end=editor.selectionEnd,direction=editor.selectionDirection,line=rowStart(start);
+  const remove=add?0:(/^ {1,4}/.exec(editor.value.slice(line))?.[0].length||0);
   if(add&&editor.value.length+4>editor.maxLength)return;
-  editor.setRangeText(add?'    ':'',start,start+n,'preserve');editor.focus();editor.dispatchEvent(new Event('input'));
+  if(add||remove)editor.setRangeText(add?'    ':'',line,line+remove,'preserve');
+  const position=p=>add?p+4:Math.max(line,p-remove);
+  caret(position(start),position(end),true,direction);
+  if(add||remove)editor.dispatchEvent(new Event('input',{bubbles:true}));
  }
  get('indent').addEventListener('click',()=>indent(true));get('unindent').addEventListener('click',()=>indent(false));
+ for(const event of ['click','keyup','select','focus'])editor.addEventListener(event,lineIndent);
+ let tabLeaves=false;
+ editor.addEventListener('blur',()=>{tabLeaves=false;});
+ function enterWithIndent(){
+  const start=editor.selectionStart,end=editor.selectionEnd,begins=rowStart(start);
+  const fragment=editor.value.slice(begins,start);
+  const before=editor.value.slice(0,start), full=G.lines(before);
+  const follows=full.length>0&&G.prefix(index,before)===full.length?allSteps()[full.length]?.indent:null;
+  const statement=fragment.match(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#.*$|[^"'#]+/g)?.filter(t=>!t.startsWith('#')).join('').trimEnd()||'';
+  const margin=/^ */.exec(fragment)[0].length;
+  const n=follows??(margin+(statement.endsWith(':')?4:0));
+  const insert='\n'+' '.repeat(n);
+  if(editor.value.length-end+start+insert.length>editor.maxLength)return;
+  editor.setRangeText(insert,start,end,'end');lineIndent();editor.dispatchEvent(new Event('input',{bubbles:true}));
+ }
  get('download').addEventListener('click',()=>{
   if(!editor.value.trim()){message.textContent='Спочатку напиши код.';return;}
   const url=URL.createObjectURL(new Blob([editor.value.endsWith('\n')?editor.value:editor.value+'\n'],{type:'text/x-python;charset=utf-8'}));
@@ -370,13 +407,13 @@
    await execute(true);
    if(!get('output').hidden){consoleBox.scrollIntoView({block:'center'});consoleBox.focus({preventScroll:true});}
   }else {
-   stepHeading.focus({preventScroll:true});
-   if(stepHeading.getBoundingClientRect().top<100)stepHeading.scrollIntoView({block:'start'});
+   // Move to the next actual editing row as soon as the previous one is accepted.
+   focusNextStep();
   }
  }
  function applyAttempt(code,verified,preview){
   const d=drafts[index];Object.assign(d,{code,verified,preview});
-  editor.value=code;editor.scrollTop=0;consoleBox.textContent=preview||'Ще не запускали.';
+  editor.value=code;editor.setSelectionRange(0,0);editor.scrollTop=0;lineIndent();consoleBox.textContent=preview||'Ще не запускали.';
   runs[index]=null;attempts[index]=null;message.textContent='';reports();guideView();store();
  }
  get('new-attempt').addEventListener('click',()=>{
@@ -414,7 +451,20 @@
   feedback('success','Попередні чернетки відновлено.');
  });
  checkLine.addEventListener('click',verifyLine);
- editor.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!checkLine.hidden){e.preventDefault();verifyLine();}});
+ editor.addEventListener('keydown',e=>{
+  if(e.isComposing||e.keyCode===229)return;
+  if(e.key==='Escape'){tabLeaves=true;return;}
+  if(e.key==='Tab'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+   if(tabLeaves){tabLeaves=false;return;}
+   if(!editor.readOnly&&!active){e.preventDefault();indent(!e.shiftKey);}
+   return;
+  }
+  if(e.key==='Control'||e.key==='Shift'||e.key==='Meta'||e.key==='Alt')return;
+  tabLeaves=false;
+  if(e.key!=='Enter'||active||editor.readOnly)return;
+  if(e.ctrlKey||e.metaKey){if(!checkLine.hidden){e.preventDefault();verifyLine();}return;}
+  if(!e.altKey){e.preventDefault();enterWithIndent();}
+ });
  const noteProblem=(error)=>/TimeLimitError|TimeoutError/.test(error)?'Виконання зупинено: перевір, чи цикл має умову завершення. '+error:error;
  async function execute(grading){
   if(active||index<0||currentStep())return;
