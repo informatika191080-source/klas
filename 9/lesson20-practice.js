@@ -2,6 +2,18 @@
 window.CyfroSortingPractice=({A,app,s,score,save,dispatch,n,btn})=>{
 const $=id=>document.getElementById(id),host=$('practice'),footer=host.querySelector('.adventure-footer'),pagerHost=$('practice-pager');
 const G=window.CyfroPythonGuided;
+const plain=part=>part.replace(/[*`]/g,'');
+function formatBullet(parent,text){
+ for(const part of text.split(/(\*\*[^*]+\*\*)/)){
+  const strong=part.startsWith('**')&&part.endsWith('**');
+  const target=strong?n('strong',null,parent):parent;
+  const content=strong?part.slice(2,-2):part;
+  for(const item of content.split(/(`[^`]+`)/)){
+   if(item.startsWith('`')&&item.endsWith('`'))n('code',item.slice(1,-1),target);
+   else target.append(item);
+  }
+ }
+}
 const tasks=[
  {title:'3.3.1 · Метод вибору',size:6,file:'вправа 3.3.1.py',sample:'4 9 2.5 9 -1 6',
   method:'Метод вибору: шукай найбільше значення в невпорядкованій частині й перенось його на перше вільне місце.'},
@@ -40,7 +52,8 @@ tasks.forEach((t,i)=>{
  const guide=n('section',null,left,{class:'sorting-line-guide','aria-labelledby':'sorting-line-title-'+i});
  const counter=n('small',null,guide,{class:'eyebrow sorting-step-count',role:'status'});
  const heading=n('h4',null,guide,{id:'sorting-line-title-'+i});
- const instructions=n('p',null,guide);
+ const instructions=n('ul',null,guide,{class:'sorting-step-points'});
+ const guideDone=n('p','Звір вивід зі зразком. Можеш змінити вхідні числа й запустити програму ще раз. Для бала натисни «Перевірити й зарахувати».',guide);
  const indentText=n('p',null,guide,{class:'sorting-indent'});
  n('h4','Зразок для самоперевірки',left);
  n('pre','Вхідні дані: '+t.sample+'\nВідсортований список: ['+expected(t.sample).join(', ')+']',left,{class:'sorting-example'});
@@ -101,7 +114,8 @@ tasks.forEach((t,i)=>{
   const step=steps[accepted.length];
   counter.textContent=step?'Крок '+(accepted.length+1)+' із '+steps.length:'Перевірено '+steps.length+' із '+steps.length+' рядків';
   heading.textContent=step?.[0]||'Програма готова до перевірки';
-  instructions.textContent=step?.[3]||'Звір вивід зі зразком. Можеш змінити вхідні числа й запустити програму ще раз. Для бала натисни «Перевірити й зарахувати».';
+  instructions.replaceChildren();instructions.hidden=!step;guideDone.hidden=!!step;
+  if(step)for(const point of step[3])formatBullet(n('li',null,instructions),point);
   indentText.textContent=step?(step[1]?'Відступ у цьому рядку: '+step[1]+' пробілів.':'Почни рядок без відступу.'):'';
   indentText.hidden=!step;lineCheck.hidden=!step;lineCheck.disabled=!!operation;
   check.disabled=!!operation||j.best===100||j.attempts>=3||!!step;
@@ -177,7 +191,7 @@ tasks.forEach((t,i)=>{
  window.addEventListener('pagehide',()=>{if(operation){operation.stopped=true;operation.cancel?.();}});
  paint();panels.push({p,editor,help:()=>{
   const step=steps[accepted.length];
-  return step?[step[0]+'. '+step[3],step[4],editor]:[t.method,'Звір вивід зі зразком і натисни «Перевірити й зарахувати».',editor];
+  return step?[step[0]+'. '+step[3].map(plain).join(' '),step[4],editor]:[t.method,'Звір вивід зі зразком і натисни «Перевірити й зарахувати».',editor];
  }});
 });
 const pager=A.pager(pagerHost,{count:2,index:active,previousLabel:'Попереднє практичне завдання',nextLabel:'Наступне практичне завдання',change(i){

@@ -262,3 +262,6 @@ html[data-grade9-lesson="03"] #sim{scroll-margin-top:5rem}
 [data-grade9-lesson="20"] .sorting-line-status{margin:.45rem 0}
 [data-grade9-lesson="20"] .sorting-line-status:empty{display:none}
 [data-grade9-lesson="20"] .sorting-tools button span svg{width:1em;height:1em;margin-inline-end:.3em;vertical-align:-.1em}
+[data-grade9-lesson="20"] .sorting-step-points { margin: .6rem 0 .85rem; padding-inline-start: 1.25rem; }
+[data-grade9-lesson="20"] .sorting-step-points li { margin-block: .4rem; }
+[data-grade9-lesson="20"] .sorting-step-points code { font: inherit; font-family: ui-monospace, monospace; overflow-wrap: anywhere; }

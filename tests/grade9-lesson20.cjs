@@ -50,6 +50,13 @@ const source=["a = list(map(float, input(\"Уведіть 6 чисел чере�
    const gradeCheck=pane.getByRole('button',{name:'Перевірити й зарахувати'});
    await check('#sorting-task-'+i+' .sorting-step-count','Крок 1 із 9');
    await fit();assert(await gradeCheck.isDisabled());
+   const points=pane.locator('.sorting-step-points li');
+   assert.equal(await points.count(),6);
+   const highlighted=await points.locator('strong code').allTextContents();
+   for(const value of ['a','=','list','map','float','input','split()'])assert(highlighted.includes(value),value+' should be emphasized');
+   assert.match(await points.nth(2).innerText(),/тип ітератора/);
+   assert.match(await points.nth(3).innerText(),/функції input.*лапках/);
+
    if(i===1){
     await p.locator(':is([data-bip-open],[data-header-help]):visible').first().click();
     await click('#bip-dialog [data-bip-action=hint]');await check('#bip-dialog','лапк');
@@ -70,7 +77,11 @@ const source=["a = list(map(float, input(\"Уведіть 6 чисел чере�
     }
     await code.fill((prefix?prefix+'\n':'')+line);
     if(idx===0)await code.press('Control+Enter');else await lineCheck.click();
-    if(idx<steps.length-1)await check('#sorting-task-'+i+' .sorting-step-count','Крок '+(idx+2)+' із 9');
+    if(idx<steps.length-1){
+     await check('#sorting-task-'+i+' .sorting-step-count','Крок '+(idx+2)+' із 9');
+     assert((await points.count())>=2);
+     assert((await points.locator('strong').count())>=2);
+    }
     else await check('#sorting-task-'+i+' .sorting-step-count','Перевірено 9 із 9');
     if(idx===2){
      const draft=await code.inputValue();await p.reload();
