@@ -165,6 +165,7 @@
   const level=final?A.levels[Math.min(3,Math.floor((mark-1)/3))]:null;
   get('total').textContent=a.label+(level?'. Рівень: '+level+'.':'');
   get('result-pending').textContent=a.pending;
+  window.CyfroStudentResult?.mount(get('results-title'),{key:P.KEY,title:'Практична робота № 4 «Опрацювання списків»',score:a.label});
   const [programs,questions]=breakdown(a,record);
   get('scores').replaceChildren(
    el('li',programs),

@@ -234,6 +234,11 @@ window.addEventListener?.('storage',e=>{if(e.key===null)ram.clear();else if(e.ke
 function bind(id){
  const main=document.querySelector('main.stage');if(!main)return;
  const s=get(id),u=unitFor(id),assessment=assessmentUnitFor(id,s);
+ if(s.tab===4){
+  const g=grade(id);
+  window.CyfroStudentResult?.mount(main.querySelector('.lw-panel h2'),{key:'5/'+id,title:u.title,
+   score:!hasGrade(g)?'Ще не оцінено':(g.final?'Підсумкова':'Поточна')+' оцінка: '+g.mark+' із 12'});
+ }
  if(s.tab===1){
   if(!isMain(id)){
    main.classList.add('city-extra-sim');

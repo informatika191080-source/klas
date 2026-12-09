@@ -10,6 +10,9 @@ function score(){
  $('result-heading').textContent='Результат пригоди: '+(!g.has?'ще не оцінено':(g.final?'':'поточний ')+g.mark+' із 12 балів');
  $('result-success').hidden=!g.final;
  A.result($('adventure-result'),g,s,c);
+ window.CyfroStudentResult?.mount($('result-heading'),{key:c.key,title:c.title||document.querySelector('main h1')?.textContent.trim(),
+  score:!g.has?'Ще не оцінено':(g.final?'Підсумкова':'Поточна')+' оцінка: '+g.mark+' із 12'});
+
  const done={theory:s.theory,...g.complete,progress:g.final};
  const count=Object.values(done).filter(Boolean).length;
  $('adventure-section-count').textContent='9 клас · '+count+' із 5 розділів';

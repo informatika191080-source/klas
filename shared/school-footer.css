@@ -1,0 +1,60 @@
+.school-footer {
+  box-sizing: border-box;
+  width: min(100% - 2rem, 1080px);
+  margin: 2rem auto 1rem;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  border: 1px solid #2f5989;
+  border-radius: 1.1rem;
+  background: #10294c;
+  color: #f4f9ff;
+  line-height: 1.55;
+  text-align: start;
+  font-family: inherit;
+}
+.school-footer * { box-sizing: border-box; }
+.school-footer .school-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1rem 2.5rem;
+}
+.school-footer .school-footer-brand {
+  display: grid;
+  grid-template-columns: 3.85rem minmax(0, 1fr);
+  align-items: start;
+  gap: .85rem;
+}
+.school-footer .school-footer-emblem {
+  display: grid;
+  position: relative;
+  place-items: center;
+  overflow: hidden;
+  inline-size: 3.85rem;
+  block-size: 3.85rem;
+  background: #fff;
+  border: 2px solid #e3edfd;
+  border-radius: 50%;
+}
+.school-footer .school-footer-emblem img {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  display: block;
+  width: 173%;
+  max-width: none;
+  height: auto;
+}
+.school-footer .school-footer-title { color: #fff; font-weight: 750; font-size: 1.045rem; }
+.school-footer .school-footer-kicker { color: #c6def9; font-size: .88rem; }
+.school-footer a { color: #d8efff; text-decoration: underline; text-underline-offset: .18em; overflow-wrap: anywhere; }
+.school-footer a:hover { color: #fff; }
+.school-footer a:focus-visible { outline: 2px solid #ffd86a; outline-offset: 3px; }
+.school-footer p { margin: 0 0 .23rem; color: inherit; }
+.school-footer address { font-style: normal; }
+.school-footer address ul { margin: .35rem 0 0; padding: 0; list-style: none; }
+.school-footer address li { margin-block: .22rem; }
+.school-footer .school-footer-rights { margin-block-start: 1rem; padding-block-start: .9rem; border-top: 1px solid #456382; color: #d7e8fb; font-size: .89rem; }
+.school-footer .school-footer-rights p { color: inherit; }
+@media (max-width: 630px) {
+  .school-footer .school-footer-grid { grid-template-columns: minmax(0,1fr); }
+  .school-footer { margin-bottom: 4.25rem; }
+}
