@@ -65,11 +65,9 @@
  }
  const theoryPager=window.CyfroAdventure.theory(theory,{index:theoryPage,onPage(i){
   theoryPage=i;theoryControls();
+  if(stageLinks[0].dataset.ready==='true')result();
   try{sessionStorage.setItem(pageKey,String(i));}catch{}
  }});
- for(const a of stageLinks){
-  const icon=document.createElement('span');icon.className='pr4-stage-icon';icon.setAttribute('aria-hidden','true');a.prepend(icon);
- }
  const taskButtons=[...document.querySelectorAll('[data-pr4-task]')];
  const editor=get('code'), values=get('data'), message=get('message'), consoleBox=get('console');
  const bipRoot=document.getElementById('live-bip-root'), help=[get('hint'),document.getElementById('python-help'),...document.querySelectorAll('[data-header-help]')];
@@ -148,6 +146,16 @@
   get('scores').replaceChildren(...drafts.map((d,i)=>el('li',P.tasks[i].title+': '+(d.best===null?'ще не перевірено':d.best+' із 6 балів'))));
   const title=record.best!==null?'Контрольні питання: '+record.best+' із '+C.quiz.length+' правильних (найкращий результат).':'Контрольні питання: '+record.answers.length+' із '+C.quiz.length+' відповідей.';
   get('achieved').replaceChildren(el('li',n+' із 2 практичних завдань перевірено.'),el('li',title+' Ця самоперевірка не змінює бал за програми.'));
+  const complete={theory:theoryReady,control:record.best!==null,work:n===2,results:n===2&&record.best!==null};
+  const labels=['1. Теорія','2. Контрольні питання','3. Практична робота № 4','4. Результат'];
+  stageLinks.forEach((button,i)=>button.textContent=(complete[button.dataset.pr4Stage]?'✓ ':'')+labels[i]);
+  const count=Object.values(complete).filter(Boolean).length;
+  get('section-count').textContent='9 клас · Практична робота № 4 · '+count+' із 4 розділів';
+  get('live-mark').textContent=n===0?'Ще не оцінено':(n===2?'Підсумкова':'Поточна')+' оцінка за практичну: '+T+' із 12';
+  get('live-control').textContent=record.best!==null?record.best+' із '+C.quiz.length+' правильних':record.answers.length+' із '+C.quiz.length+' відповідей';
+  get('live-work').textContent=n+' із 2 завдань перевірено';
+  const left=[];if(!complete.theory)left.push('теорія');if(!complete.control)left.push('контрольні питання');if(!complete.work)left.push('практична робота');
+  get('live-pending').textContent=left.length?'Залишилося виконати: '+left.join(', ')+'.':'Усі розділи завершено.';
   get('rubric').replaceChildren(...A.levels.map((level,i)=>el('li',(i*3+1)+'–'+(i*3+3)+', '+level+': '+A.rubrics[i])));
   get('medal').hidden=n!==2||T<10;
   get('restore-all').hidden=!drafts.some(d=>d.backup);
@@ -206,7 +214,7 @@
   for(const a of stageLinks){
    const selected=a.dataset.pr4Stage===view;
    a.classList.toggle('active',selected);
-   if(selected)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');
+   if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   }
   if(bipOpen&&bipDemo&&view!=='theory')closeBip(false);
   if(view==='work')activate(hash==='#4-2'?1:0);
@@ -234,6 +242,7 @@
  addEventListener('hashchange',()=>{if(!active)fromHash(true);});
  get('theory-intro').tabIndex=-1;
  let bipOpen=false,bipOrigin=null,bipDemo=null;
+ stageLinks[0].dataset.ready='true';
  fromHash(location.hash==='#pr4-results'||(theoryReady&&['#4-1','#4-2'].includes(location.hash)));
  result();
  editor.addEventListener('input',()=>{

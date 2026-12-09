@@ -61,6 +61,22 @@ else:
    const message=text=>get('message').filter({hasText:text}).waitFor({timeout:20000});
    await p.evaluate(()=>localStorage.setItem('cyfropomich/other-lesson-regression','unchanged'));
    await p.locator('#theory-position').filter({hasText:'Картка 1 із 8'}).waitFor();
+   A.equal(await p.locator('main').evaluate(e=>e.classList.contains('lw-page')),true);
+   A.equal(await p.locator('.lw-header .grade9-topic-picture').getAttribute('src'),'workshop-team.webp');
+   A.equal(await p.locator('.pr4-live-score .city-score-part').count(),2);
+   const standard=await b.newPage({viewport:{width,height:900},ignoreHTTPSErrors:true,...(process.env.PLAYWRIGHT_PROXY?{proxy:{server:process.env.PLAYWRIGHT_PROXY}}:{})});
+   await standard.goto(base+'/9/game.html#theory');
+   await standard.locator('.lw-tabs [data-lw=tab0][aria-current=page]').waitFor();
+   const visual=el=>{
+    const box=getComputedStyle(el), icon=getComputedStyle(el,'::before');
+    return [box.backgroundImage,box.color,box.borderRadius,box.fontSize,box.boxShadow,icon.backgroundImage,icon.width,icon.height];
+   };
+   for(const id of ['tab0','tab3','tab2','tab4']){
+    const current=p.locator('.lw-tabs [data-lw='+id+']');
+    A.equal(await current.locator('span,svg,img,i').count(),0);
+    A.deepEqual(await current.evaluate(visual),await standard.locator('.lw-tabs [data-lw='+id+']').evaluate(visual),id+' reused the same button and icon style');
+   }
+   await standard.close();
    A(await get('work').isHidden());
    A.match(await p.locator('#theory-content').textContent(),/Список зберігає кілька значень/);
    A.equal(await p.locator('#theory-content p').count(),3);
@@ -82,7 +98,7 @@ else:
     }
    }
    const stages=p.locator('[data-pr4-stage]');
-   A.deepEqual(await stages.allTextContents(),['1. Теорія','2. Контрольні питання','3. Практична робота № 4','4. Результат']);
+   A.deepEqual((await stages.allTextContents()).map(name=>name.replace(/^✓ /,'')),['1. Теорія','2. Контрольні питання','3. Практична робота № 4','4. Результат']);
    await get('to-practice').click();
    await get('control').waitFor();
    A(await get('work').isHidden());
