@@ -89,3 +89,82 @@ body:has(> .live-bip .live-bip-launch) > .school-footer {
 /* Resource documents have no top menu; use their reading width. */
 body:has(> main.container) > .school-footer { width: min(100%, 850px); }
 @media print { .school-footer { display: none !important; } }
+
+/* Header navigation belongs to the document flow on every device. Only the
+   help dialogue, not the site menu, may open over the current view. */
+@media screen {
+  body:has(> .school-footer) > :is(#root,.container) > .header {
+    position: relative !important;
+    inset-block-start: auto !important;
+  }
+}
+
+/* Fill desktop screens with a common page rail; limit line length inside
+   reading panels, not the page, grids or interactive tools. */
+@media screen and (min-width: 1000px) {
+  :root {
+    --portal-rail-gutter: clamp(16px, 1.4vw, 32px);
+    --portal-rail-width: calc(100% - 2 * var(--portal-rail-gutter));
+    --portal-reading-measure: 76ch;
+  }
+
+  body[data-city-preview][data-grade] #root {
+    --core-adventure-page-width: 100%;
+  }
+
+  #root :is(.lw-card > article, .pupil-report-head, .world-welcome .welcome-copy, .guide-page .guide-intro)
+    :is(p, ul, ol, .lw-example),
+  body[data-portal-entry] :is(.hero-text, .portal-grade-hero) p {
+    max-inline-size: var(--portal-reading-measure);
+  }
+
+  /* Supplemental reading material: wide frame, two practical reading columns. */
+  body:has(> main.container.panel):has(> .school-footer) > main.container.panel,
+  body:has(> main.container.panel) > .school-footer {
+    box-sizing: border-box;
+    width: var(--portal-rail-width);
+    max-width: none !important; /* overrides the two legacy inline 850px caps */
+  }
+  body:has(> main.container.panel) > main.container.panel {
+    display: grid;
+    grid-template-columns: minmax(22rem, .82fr) minmax(0, 1.18fr);
+    grid-template-rows: auto repeat(4, min-content) minmax(min-content, 1fr);
+    gap: .75rem clamp(1.2rem, 2.5vw, 3rem);
+    align-content: start;
+  }
+  body:has(> main.container.panel) > main.container.panel > h1 {
+    grid-column: 1 / -1;
+    margin-block: .1em .26em;
+  }
+  body:has(> main.container.panel) > main.container.panel > img {
+    grid-column: 2;
+    grid-row: 2 / span 5;
+    align-self: start;
+    justify-self: center;
+    max-inline-size: 65rem;
+    min-inline-size: 0;
+  }
+  body:has(> main.container.panel) > main.container.panel > :is(p,a) {
+    grid-column: 1;
+    max-inline-size: var(--portal-reading-measure);
+    align-self: start;
+    margin-block: 0;
+  }
+
+  /* These class headers already expose help. A second fixed button covering
+     the bottom of a wide simulator is unnecessary. */
+  body[data-city-preview][data-grade]:has(> #root > .student-header [data-header-help])
+    > .live-bip .live-bip-launch {
+    display: none !important;
+  }
+}
+
+@media screen and (min-width: 1280px) {
+  #root :is(#g9LessonResults, .report .pupil-marks) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .7rem;
+    align-items: start;
+  }
+  #root :is(.pupil-lesson, .pupil-mark-card) { min-inline-size: 0; }
+}

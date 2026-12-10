@@ -24,7 +24,7 @@ const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/kl
    await fit();if(i<6)await button('Наступна картка').click();
   }
   await p.reload();await check('#theory-position','7 із 7');
-  if(width>=1440)A.ok(await p.evaluate(()=>document.getElementById('root').getBoundingClientRect().width<innerWidth*.90),'theory retains the reading rail');
+  if(width>=1440)A.ok(await p.evaluate(()=>document.getElementById('root').getBoundingClientRect().width>=innerWidth*.94),'theory uses the same wide page rail');
   await L('#theory-next').click();
   const verifyWorkspace=async section=>{
    await L('#'+section).waitFor({state:'visible'});
