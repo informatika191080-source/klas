@@ -268,3 +268,21 @@ html[data-grade9-lesson="03"] #sim{scroll-margin-top:5rem}
 :is([data-grade9-lesson="20"],[data-grade9-lesson="21"]) .sorting-step-points code { font: inherit; font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
 
 [data-grade9-lesson="21"] .sorting-workspace textarea:not(.sorting-editor){width:100%;min-width:0;padding:.65rem;resize:vertical}
+
+/* 9/lesson06.css */
+[data-grade9-lesson="06"] .review06-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.7rem;min-width:0}
+[data-grade9-lesson="06"] .review06-grid>section,[data-grade9-lesson="06"] .review06-zone>*{min-width:0;overflow-wrap:anywhere}
+[data-grade9-lesson="06"] .review06-work{padding:clamp(.65rem,2vw,1rem)}
+[data-grade9-lesson="06"] .review06-zone{margin-block:.8rem}
+[data-grade9-lesson="06"] .review06-zone .practice-field{margin-block:.45rem}
+[data-grade9-lesson="06"] .review06-zone textarea{min-height:4rem;resize:vertical}
+[data-grade9-lesson="06"] .review06-zone h4{margin:.55rem 0}
+[data-grade9-lesson="06"] .review06-actions{display:flex;align-items:flex-start;flex-wrap:wrap;gap:.55rem;margin-block:.65rem}
+[data-grade9-lesson="06"] .review06-preview[data-larger="true"]{font-size:1.28em}
+[data-grade9-lesson="06"] .review06-feedback:empty,[data-grade9-lesson="06"] .review06-results:empty{display:none}
+[data-grade9-lesson="06"] .review06-risk{display:grid;gap:.35rem}
+[data-grade9-lesson="06"] .review06-risk label{display:grid;grid-template-columns:1.35rem minmax(0,1fr);align-items:start;gap:.45rem;padding:.45rem;border:1px solid #b4cfee;border-radius:.7rem;background:#f4faff;color:#17376b}
+[data-grade9-lesson="06"] .review06-risk input{width:1.15rem;height:1.15rem;margin:.2rem 0 0}
+[data-grade9-lesson="06"] .review06-scheme{width:min(100%,30rem);display:grid;gap:.6rem;background:#e3f3ff;border:1px solid #a3c8ee;border-radius:1rem;padding:clamp(.6rem,2vw,1.25rem);color:#153769}
+[data-grade9-lesson="06"] .review06-scheme span{padding:.55rem;background:#fff;border-radius:.55rem;overflow-wrap:anywhere;text-align:center;font-weight:800}
+[data-grade9-lesson="06"] #theory .lw-card figure{min-width:0}

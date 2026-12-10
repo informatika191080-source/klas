@@ -157,7 +157,7 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   await el('#install-replay:visible').waitFor();assert.deepEqual(await plan(),['source']);
   await action('pick:get');await action('move:plan');await click('#install-replay');
   assert.deepEqual(await plan(),[]);await check('#grade9-live-score','11');
-  await p.goto(base+'/9/progress.html');await check('#g9Completed','1 із 6');assert.equal(await el('#g9LessonResults .pupil-lesson').count(),6);await fit();
+  await p.goto(base+'/9/progress.html');await check('#g9Completed','1 із 7');assert.equal(await el('#g9LessonResults .pupil-lesson').count(),7);await fit();
   // A past plan-only completion is retained without pretending the installation was run.
   await p.goto(base+'/9/game.html?lesson=03#sim');
   const legacy=await p.evaluate(()=>{

@@ -31,7 +31,7 @@ const opts=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,a
   await get('results').getByRole('link',{name:/Мій поступ/}).click();
   await markReady('Поточна оцінка: 4 із 12');
   A.match(await get('progress-status').textContent(),/0 із 2 перевірено.*6 із 6 правильних; 3,6 із 3,6/);
-  A.equal(await p.locator('#g9Completed').textContent(),'0 із 6');
+  A.equal(await p.locator('#g9Completed').textContent(),'0 із 7');
   await p.reload();
   await markReady('Поточна оцінка: 4 із 12');
   A(await get('progress').evaluate(e=>e.getBoundingClientRect().bottom<=document.querySelector('[aria-labelledby=pupil-skills]').getBoundingClientRect().top));

@@ -9,7 +9,7 @@ const opts=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,a
    const p=await browser.newPage({viewport:{width,height:850},hasTouch:width<700,ignoreHTTPSErrors:true,...(process.env.PLAYWRIGHT_PROXY?{proxy:{server:process.env.PLAYWRIGHT_PROXY}}:{})});
    const errors=[];
    p.on('pageerror',e=>errors.push(e.message));
-   for(const id of ['01','02','03','04','20','21']){
+   for(const id of ['01','02','03','04','06','20','21']){
     const url=base+'/9/game.html?lesson='+id;
     await p.goto(url+'#progress');
     await p.locator('#reset-adventure').waitFor();
@@ -48,10 +48,10 @@ const opts=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,a
     await p.goto(base+'/9/progress.html');
     const result=p.locator('#g9LessonResults article').filter({has:p.locator('details[data-lesson="'+id+'"]')});
     await result.getByText('Ще без оцінки').waitFor();
-    A.equal(await p.locator('#g9Completed').textContent(),'5 із 6');
+    A.equal(await p.locator('#g9Completed').textContent(),'6 із 7');
    }
    A.deepEqual(errors,[]);
-   console.log(width+' px → all 6 adventures reset separately, cancel preserves grades, practical and other adventures untouched');
+   console.log(width+' px → all 7 adventures reset separately, cancel preserves grades, practical and other adventures untouched');
    await p.close();
   }
  }finally{await browser.close();}

@@ -10,7 +10,7 @@ const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/kl
   p.on('pageerror',e=>faults.push(e.message));
   p.on('request',r=>{if(r.url().startsWith(base+'/5/'))faults.push('Grade 5 dependency '+r.url());});
   p.on('response',r=>{if(r.url().startsWith(base+'/')&&r.status()>=400)faults.push(r.status()+' '+r.url());if(r.ok())responses.set(r.url(),r);});
-  for(const url of ['/9/','/9/guide.html','/9/progress.html','/9/practice01.html','/9/practice04.html','/9/python-list-step.html','/9/game.html#theory','/9/game.html?lesson=02#sim','/9/game.html?lesson=03#practice']){
+  for(const url of ['/9/','/9/guide.html','/9/progress.html','/9/practice01.html','/9/practice04.html','/9/python-list-step.html','/9/game.html#theory','/9/game.html?lesson=02#sim','/9/game.html?lesson=06#theory','/9/game.html?lesson=03#practice']){
    await p.goto(base+url);
    await p.evaluate(()=>document.fonts.ready);
    const refs=await p.locator('link[rel=stylesheet],script[src]').evaluateAll(elements=>elements.map(e=>[e.tagName,e.href||e.src]));
@@ -20,7 +20,12 @@ const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/kl
     assert.match(v||'',/^[a-f0-9]{16}$/u);assert.equal(u.searchParams.has('release'),false);
     const response=responses.get(href);
     assert(response,'No successful response for '+href);
-    const sum=createHash('sha256').update(await response.body()).digest('hex').slice(0,16);
+    // DevTools may evict an earlier response body as bundles grow. Verify the
+    // exact content-addressed URL via the same browser context instead.
+    const asset=await p.request.get(href);
+    assert(asset.ok(),'Cannot read '+href);
+    const sum=createHash('sha256').update(await asset.body()).digest('hex').slice(0,16);
+    await asset.dispose();
     assert.equal(sum,v,'Old or mismatched asset served: '+href);
    }
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),url+' overflows');

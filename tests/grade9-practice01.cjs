@@ -12,7 +12,7 @@ const widths=(process.env.WIDTHS||'320,390,768,1440').split(',').map(Number);
  const L=s=>p.locator(s),show=async(s,t)=>L(s).filter({hasText:t}).waitFor(),go=path=>p.goto(base+path);
  const fit=async()=>a.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'overflow '+width+' '+p.url());
  await go('/9/');await L('#voice-catalog').waitFor();await fit();
- a.equal(await L('#voice-catalog').evaluate(e=>e.nextElementSibling.id),'pr4-catalog-card');
+ a.equal(await L('#voice-catalog').evaluate(e=>e.nextElementSibling.dataset.adventureCard),'software-review');
  await L('#voice-catalog img').evaluate(e=>e.decode());
  await p.evaluate(()=>localStorage.setItem('cyfropomich/9/practice04-lists-v1','[{"best":6},{"best":6}]'));
  await L('#voice-catalog-link').click();await L('#voice-theory').waitFor();

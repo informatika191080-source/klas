@@ -45,7 +45,7 @@ else:
    p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
    await p.goto(base+'/9/');
    const card=p.locator('.curriculum-grid > #pr4-catalog-card');
-   A.equal(await p.locator('.curriculum-grid > .curriculum-card').count(),6);
+   A.equal(await p.locator('.curriculum-grid > .curriculum-card').count(),9);
    A.equal(await card.locator('xpath=following-sibling::article[1]').getAttribute('data-adventure-card'),'sorting');
    A(await card.locator('img').evaluate(img=>img.decode().then(()=>img.naturalWidth>0)));
    const boxes=await p.locator('.curriculum-grid > .curriculum-card').evaluateAll(cards=>cards.map(c=>{
@@ -325,7 +325,7 @@ else:
    await p.goto(base+'/9/progress.html#pr4-progress');
    A.equal(await get('progress-mark').textContent(),'Підсумкова оцінка: 12 із 12');
    A.match(await get('progress-status').textContent(),/2 із 2.*12 із 12.*6 із 6/);
-   A.equal(await p.locator('#g9Completed').textContent(),'0 із 6');
+   A.equal(await p.locator('#g9Completed').textContent(),'0 із 7');
    await p.goto(base+'/9/');
    await p.locator('#pr4-catalog-badge').filter({hasText:'Роботу виконано'}).waitFor();
    A.equal(await p.locator('#pr4-catalog-meter').evaluate(m=>m.value),2);

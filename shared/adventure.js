@@ -10,7 +10,7 @@
   const complete={sim:completedSim,quiz:answered===c.quiz.length,practice:s.jobs.every(j=>j.best!==null)};
   const final=Object.values(complete).every(Boolean),pending=[];
   const missing=s.jobs.filter(j=>j.best===null).length;
-  if(missing)pending.push(missing>2?missing+' практичні роботи':missing===2?'дві практичні роботи':'одну практичну роботу');
+  if(missing)pending.push(missing>2?missing+(missing<5?' практичні роботи':' практичних робіт'):missing===2?'дві практичні роботи':'одну практичну роботу');
   if(!complete.sim)pending.push('симулятор');
   if(!complete.quiz)pending.push('тест ('+answered+' із '+c.quiz.length+' відповідей)');
   return {p:pr,s:sc,t:test,answered,correct,complete,pending,final,mark:Math.max(1,Math.round(12*raw/100)),pct:Math.round(raw),has:[pr,sc,test].some(x=>x!==null)};

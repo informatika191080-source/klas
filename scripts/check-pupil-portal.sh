@@ -19,7 +19,7 @@ python3 scripts/prepare-grade9-assets.py --check
 python3 scripts/sync-school-footer.py --check
 for test in \
   grade5-journey-recovery information-systems grade9-adventure grade9-lesson02 grade9-lesson03 \
-  grade9-lesson03-replay grade9-lesson04 grade9-lesson20 grade9-lesson21 grade9-quiz-recovery \
+  grade9-lesson03-replay grade9-lesson04 grade9-lesson06 grade9-lesson20 grade9-lesson21 grade9-quiz-recovery \
   portal-accessibility portal-design-standard portal-school-footer student-result portal-lesson-layout grade9-lesson04-diagrams information-systems-spacing \
   pupil-score-breakdown grade5-reset-results grade9-reset-results grade9-mobile-progress grade9-practice01 grade9-practice04-progress grade9-practice04; do
   printf '\n== %s ==\n' "$test"

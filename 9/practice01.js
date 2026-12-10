@@ -49,7 +49,7 @@ const modeLabel=s=>s.mode?modes[s.mode]+'.':'Спосіб введення ще 
 const card=m('catalog'),report=m('progress');
 if(card||report){
  if(card){
-  const next=$('pr4-catalog-card')||[...card.parentElement.querySelectorAll('[data-lesson-number]')].find(x=>Number(x.dataset.lessonNumber)>5);
+  const next=[...card.parentElement.querySelectorAll('[data-lesson-number]')].find(x=>Number(x.dataset.lessonNumber)>5)||$('pr4-catalog-card');
   card.parentElement.insertBefore(card,next||null);
  }
  const refresh=()=>{
