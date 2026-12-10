@@ -56,6 +56,50 @@ const tips=[
  'Клацни в клітинці таблиці на аркуші або сфокусуй її й натисни Enter. Відкриється панель властивостей.',
  'На вкладці «Подання» обери «Розділити», а потім «На початок» у верхній області та «У кінець» у нижній.'
 ];
+const simDirections=[
+ [
+  ['Знайди абзац','На білому аркуші, під першим абзацом, знайди текст «У випуску є короткі інтерв’ю…». Не виділяй заголовок.'],
+  ['Виділи весь текст','На комп’ютері перетягни курсор від початку до крапки або клацни в цьому абзаці й натисни Ctrl+A (⌘A на Mac). На телефоні затисни слово й розтягни маркери виділення до початку й кінця абзацу.'],
+  ['Застосуй накреслення','Не клацай знову на аркуші. На стрічці «Основне», у групі «Шрифт», натисни «Ж». Текст абзацу має стати напівжирним, а його слова й заголовок не зміняться.'],
+  ['Перевір дію','Коли абзац став напівжирним, натисни «Перевірити дію» під редактором.']
+ ],
+ [
+  ['Знайди таблицю','Прокрути білий аркуш усередині редактора. Потрібна таблиця починається заголовками «Що готуємо» та «Коли».'],
+  ['Вибери об’єкт','Клацни або торкнися клітинки таблиці. З клавіатури: перейди до таблиці Tab і натисни Enter. Не вибирай текст над таблицею чи схему під нею.'],
+  ['Прочитай властивості','У панелі «Властивості об’єкта» знайди розмір таблиці. Рядок із заголовками входить у підрахунок. Залиш таблицю вибраною.'],
+  ['Перевір дію','Натисни «Перевірити дію» під редактором. Нічого вводити не потрібно.']
+ ],
+ [
+  ['Відкрий вкладку','На верхній стрічці редактора натисни «Подання». Це не вкладка уроку.'],
+  ['Розділи вікно','У групі «Вікно» натисни «Розділити». З’являться верхня й нижня області того самого файла, а не два різні документи.'],
+  ['Налаштуй кожну область','Під верхньою областю натисни ↑ «На початок». Під нижньою натисни ↓ «У кінець» або прокрути лише нижню до останнього абзацу. У верхній області має бути початок, у нижній — кінець.'],
+  ['Перевір дію','Не знімай розділення. Натисни «Перевірити дію» під редактором.']
+ ]
+];
+function simHintAt(i,d){
+ const locate=key=>panel.querySelector('[data-word="'+key+'"]');
+ const confirm=panel.querySelector('.word07-sim-check');
+ const areas=[...panel.querySelectorAll('.word07-scroll')];
+ if(i===0){
+  const b=d.docs[0].find(x=>x.id==='middle');
+  if(b?.text!==E.master.find(x=>x.id==='middle').text)return ['Текст абзацу змінився. Віднови слова, а потім відформатуй їх.',locate('obj-middle'),1];
+  if(b?.bold)return ['Абзац уже напівжирний. Перевір, що заголовок не змінився, і натисни «Перевірити дію».',confirm,3];
+  if(d.tab!=='Головна')return ['Повернися на вкладку «Основне», де є група «Шрифт».',locate('tab-Головна'),2];
+  if(d.selected!=='middle')return ['Знайди й вибери абзац «У випуску є короткі інтерв’ю…» на аркуші.',locate('obj-middle'),0];
+  if(panel.querySelector('.word07-editor')?.dataset.selection==='full')return ['Абзац виділено. На стрічці «Основне» у групі «Шрифт» натисни «Ж».',locate('bold'),2];
+  return ['Виділи весь абзац. На комп’ютері після кліку в ньому працює Ctrl+A; на телефоні розтягни маркери виділення.',locate('obj-middle'),1];
+ }
+ if(i===1){
+  if(d.mode==='read')return ['Вийди з режиму читання: «Подання» → «Розмітка друку».',locate('mode-print')||locate('tab-Подання'),0];
+  if(d.selected==='schedule')return ['Таблицю вибрано. Звір її розміри у властивостях і натисни «Перевірити дію».',confirm,2];
+  return ['Клацни в таблиці, яка починається з «Що готуємо» та «Коли».',locate('obj-schedule'),0];
+ }
+ if(d.tab!=='Подання')return ['Відкрий вкладку «Подання» в редакторі.',locate('tab-Подання'),0];
+ if(!d.split)return ['У групі «Вікно» натисни «Розділити».',locate('split'),1];
+ if((areas[0]?.scrollTop??0)>1)return ['Під верхньою областю натисни ↑ «На початок».',locate('top-0'),2];
+ if((areas[1]?.scrollTop??0)<20)return ['Під нижньою областю натисни ↓ «У кінець».',locate('bottom-1'),2];
+ return ['Початок і кінець видно в різних областях. Натисни «Перевірити дію».',confirm,3];
+}
 const explanations=[
  'Ти відформатував потрібний об’єкт, не змінюючи слів.',
  'Таблиця має 3 рядки й 2 стовпці. Властивості залежать від вибраного об’єкта.',
@@ -89,10 +133,30 @@ function simRender(){
  if(final)return;
  const workspace=n('div',null,panel,{class:'word07-workspace'});
  const task=n('aside',null,workspace,{class:'word07-task','aria-label':'Умова завдання'});
- n('h4','Завдання',task);n('p',prompts[i],task);
- E.mount(workspace,{n,btn,d,update:saveRun,kind:'sim'+(i+1)});
+ n('h4','Завдання '+(i+1)+' із 3',task);n('p',prompts[i],task);
+ const instructions=n('details',null,task,{class:'word07-steps'});
+ instructions.open=!matchMedia('(max-width: 679px)').matches;
+ n('summary','Кроки виконання',instructions);
+ const list=n('ol',null,instructions);
+ const entries=simDirections[i].map(([name,description])=>{
+  const line=n('li',null,list);n('strong',name,line);n('p',description,line);return line;
+ });
+ const guide=n('p','',task,{class:'word07-next-step','aria-live':'polite'});
+ function updateGuide(){
+  const [message,,step]=simHintAt(i,d);
+  const caption='Наступний крок: '+message;
+  if(guide.textContent!==caption)guide.textContent=caption;
+  entries.forEach((line,j)=>{if(!done&&j===step)line.setAttribute('aria-current','step');else line.removeAttribute('aria-current');});
+ }
+ if(!done)btn(task,'Показати, де виконати крок',()=>{
+  const [message,target]=simHintAt(i,d);updateGuide();
+  if(target&&target.getClientRects().length){target.scrollIntoView({block:'center'});target.focus({preventScroll:true});}
+  else guide.textContent='Наступний крок: '+message;
+ });
+ E.mount(workspace,{n,btn,d,update:saveRun,kind:'sim'+(i+1),onGuide:updateGuide});
+ if(done)guide.hidden=true;
  const feedback=n('p','',panel,{class:'note word07-feedback',role:'status',tabindex:'-1'});
- if(!done)btn(panel,'Перевірити дію',()=>{
+ if(!done){const check=btn(panel,'Перевірити дію',()=>{
   const areas=[...panel.querySelectorAll('.word07-scroll')];
   const changed=d.docs[0].find(b=>b.id==='middle');
   const sameWords=changed?.text===E.master.find(b=>b.id==='middle').text;
@@ -104,16 +168,26 @@ function simRender(){
    saveRun();score();simRender();next.focus({preventScroll:true});
   }else{
    s.simErrors=Math.min(1000,s.simErrors+1);s.simRunRetries=Math.min(10000,s.simRunRetries+1);$('sim-retry-count').textContent=s.simRunRetries;
-   feedback.textContent=tips[i];feedback.focus({preventScroll:true});saveRun();score();
+   let fix=simHintAt(i,d)[0];
+   if(i===0&&!titleUnchanged)fix='Заголовок не мав змінюватися. Віднови його вихідний вигляд і перевір абзац.';
+   feedback.textContent=fix;feedback.focus({preventScroll:true});saveRun();score();
+   dispatch('feedback',{stage:'sim',item:i,status:'error',message:fix});
+   return;
   }
   dispatch('feedback',{stage:'sim',item:i,status:ok?'success':'error',message:ok?explanations[i]:tips[i]});
- },true);
+ },true);check.classList.add('word07-sim-check');}
+ updateGuide();
 }
 const simPager=A.pager($('sim-pager'),{count:3,index:run.index,previousLabel:'Попереднє завдання',nextLabel:'Наступне завдання',change(i){run.index=i;saveRun();simRender();dispatch('rental',0);}});
 $('sim-replay').onclick=()=>{run=fresh();s.simRunRetries=0;s.simRunHints=0;simPager.go(0);score();};
 next.onclick=()=>{const i=run.done.indexOf(false);if(i<0){run.finish=true;saveRun();simRender();$('sim-trophy-title').focus();}else simPager.go(i);};
 document.addEventListener('grade9:sim-hint',()=>{s.simRunHints=Math.min(10000,s.simRunHints+1);$('sim-hint-count').textContent=s.simRunHints;saveRun();});
-window.CyfroTextSimHelp07=()=>run.done[run.index]?['Завдання зараховано.','Скористайся жовтою кнопкою Байта.',next]:[prompts[run.index],tips[run.index],panel.querySelector('.word07-ribbon button')];
+window.CyfroTextSimHelp07=()=>{
+ const i=run.index;
+ if(run.done[i])return ['Завдання зараховано.','Скористайся жовтою кнопкою Байта.',next];
+ const [message,target]=simHintAt(i,run.steps[i]);
+ return [message,tips[i],target||panel.querySelector('.word07-ribbon button')];
+};
 const jobs=[
  {
   title:'Досліди об’єкти та формати файла',

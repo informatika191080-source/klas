@@ -24,19 +24,39 @@ const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/kl
    await fit();if(i<6)await button('Наступна картка').click();
   }
   await p.reload();await check('#theory-position','7 із 7');
+  if(width>=1440)A.ok(await p.evaluate(()=>document.getElementById('root').getBoundingClientRect().width<innerWidth*.90),'theory retains the reading rail');
   await L('#theory-next').click();
-  await button('Перевірити дію').click();await check('#sim .word07-feedback','Постав курсор у потрібний абзац');
-  await hit('obj-middle');await p.keyboard.press('Control+a');await hit('bold');
+  const verifyWorkspace=async section=>{
+   await L('#'+section).waitFor({state:'visible'});
+   const ratios=await p.evaluate(id=>{const e=document.querySelector('#'+id+' .word07-editor:not([hidden])');
+    return [document.getElementById('main-content').getBoundingClientRect().width/innerWidth,e?.getBoundingClientRect().width/innerWidth];},section);
+   if(width>=1440){A.ok(ratios[0]>=.94,'near-full workspace at '+width+': '+ratios);A.ok(ratios[1]>=.67,'wide editor '+ratios);}
+   if(width>=1540){A.equal(await L('#live-bip-root .live-bip-launch:visible').count(),0,'help must not cover the editor');A.ok(await L('nav [data-header-help]').first().isVisible());}
+   await fit();
+  };
+  await verifyWorkspace('sim');
+  A.equal(await L('#sim .word07-steps li').count(),4);
+  A.equal(await L('#sim .word07-steps li[aria-current=step] strong').textContent(),'Знайди абзац');
+  await button('Показати, де виконати крок').click();
+  A.equal(await p.evaluate(()=>document.activeElement.dataset.word),'obj-middle');
+  await check('#sim .word07-next-step','Виділи весь абзац');
+  await hit('marks');A.equal(await L('#sim .word07-editor').getAttribute('data-marks'),'true');await hit('marks');
+  await hit('tab-Подання');A.equal(await L('#sim .word07-ruler:visible').count(),1);
+  await hit('ruler');A.equal(await L('#sim .word07-ruler:visible').count(),0);
+  await hit('ruler');A.equal(await L('#sim .word07-ruler:visible').count(),1);
+  await hit('tab-Головна');
+  await button('Перевірити дію').click();await check('#sim .word07-feedback','Виділи весь абзац');
+  await hit('obj-middle');await p.keyboard.press('Control+a');await check('#sim .word07-next-step','Абзац виділено');await hit('bold');
   A.equal(await word('obj-middle').evaluate(e=>getComputedStyle(e).fontWeight),'700');
   await button('Перевірити дію').click();await L('#sim-byte-feedback button').click();
-  await hit('obj-schedule');await check('#sim .word07-inspector','3 рядки × 2 стовпці');
+  A.equal(await L('#sim .word07-steps li').count(),4);await hit('obj-schedule');await check('#sim .word07-next-step','Таблицю вибрано');await check('#sim .word07-inspector','3 рядки × 2 стовпці');
   await button('Перевірити дію').click();await L('#sim-byte-feedback button').click();
-  await hit('tab-Подання');await hit('split');await hit('bottom-1');await button('Перевірити дію').click();
+  A.equal(await L('#sim .word07-steps li').count(),4);await hit('tab-Подання');await check('#sim .word07-next-step','натисни «Розділити»');await hit('split');await check('#sim .word07-next-step','У кінець');await hit('bottom-1');await button('Перевірити дію').click();
   await L('#sim-byte-feedback button').click();await check('#sim-trophy','90%');await L('#sim-replay').click();
   await hit('obj-middle');await p.keyboard.press('Control+a');await hit('bold');await button('Перевірити дію').click();await L('#sim-byte-feedback button').click();
   await hit('obj-schedule');await button('Перевірити дію').click();await L('#sim-byte-feedback button').click();
   await hit('tab-Подання');await hit('split');await hit('bottom-1');await button('Перевірити дію').click();await L('#sim-byte-feedback button').click();await check('#sim-trophy','100%');
-  await L('.lw-tabs [data-route=practice]').click();await check('#practice h3','Досліди об’єкти');
+  await L('.lw-tabs [data-route=practice]').click();await check('#practice h3','Досліди об’єкти');await verifyWorkspace('practice');
   const one=L('#practice [data-practice-card="0"]'),two=L('#practice [data-practice-card="1"]');
   const press=id=>hit(id,one);
   await button('Перевірити роботу',one).click();await check('#practice .word07-results:visible','Спробу не витрачено');

@@ -411,3 +411,66 @@ html[data-grade9-lesson="03"] #sim{scroll-margin-top:5rem}
  [data-grade9-lesson="07"] .word07-fontname{display:none}
 }
 [data-grade9-lesson="07"] .word07-controls button svg{display:block;width:1rem;height:1rem;margin:auto}
+
+
+@media screen and (min-width:940px){
+ html[data-grade9-lesson="07"] body[data-grade="9"] #root:has(>.grade9-mission> :is(#sim,#practice):not([hidden])){
+  --site-width:100%;
+  width:100%;
+  max-width:none;
+  padding-inline:clamp(16px,1.4vw,28px);
+ }
+ html[data-grade9-lesson="07"] #root:has(>.grade9-mission> :is(#sim,#practice):not([hidden])) > .lw-page{
+  padding-inline:clamp(12px,1.2vw,22px);
+ }
+ [data-grade9-lesson="07"] .word07-workspace{
+  grid-template-columns:minmax(14rem,clamp(14rem,19vw,19rem)) minmax(0,1fr);
+  gap:clamp(.6rem,1vw,1.1rem);
+ }
+ [data-grade9-lesson="07"] .word07-views[data-arrange="single"] .word07-scroll{height:clamp(22rem,57dvh,39rem)}
+}
+[data-grade9-lesson="07"] .word07-steps ol{padding-inline-start:1.25rem}
+[data-grade9-lesson="07"] .word07-steps li{
+ padding:.34rem .38rem .34rem .43rem;border-inline-start:2px solid transparent;border-radius:.32rem;
+}
+[data-grade9-lesson="07"] .word07-steps li[aria-current="step"]{background:#e4f0ff;border-inline-start-color:#2366ae;color:#122e51}
+[data-grade9-lesson="07"] .word07-steps li p{margin:.12rem 0;font-size:.87rem}
+[data-grade9-lesson="07"] .word07-next-step{
+ padding:.5rem .6rem;border:1px solid #b0cbe9;border-radius:.55rem;margin-top:.7rem!important;background:#fff;font-weight:700;
+}
+[data-grade9-lesson="07"] .word07-task .navbtn{background:#fff;color:#17497c;min-height:42px;white-space:normal}
+[data-grade9-lesson="07"] .word07-app-icon{
+ display:inline-flex;width:1.45rem;height:1.55rem;flex:0 0 auto;align-items:center;justify-content:center;margin-right:.05rem;
+}
+[data-grade9-lesson="07"] .word07-app-icon svg{width:1.35rem;height:1.35rem}
+[data-grade9-lesson="07"] .word07-title strong{flex:1 1 auto}
+[data-grade9-lesson="07"] .word07-scroll{
+ --word07-paper-width:49.625rem;
+ --word07-paper-inset:clamp(.8rem,5cqw,2.6rem);
+ --word07-paper-ruler-inset:calc(var(--word07-paper-inset) + 1px);
+ background:#dde3eb;
+}
+[data-grade9-lesson="07"] .word07-scroll .word07-paper{
+ width:min(100%,var(--word07-paper-width));
+}
+[data-grade9-lesson="07"] .word07-scroll:not(:has(.word07-ruler)) .word07-paper{margin-block-start:.05rem}
+[data-grade9-lesson="07"] .word07-ruler{
+ width:min(100%,var(--word07-paper-width));margin:0 auto .23rem;
+ padding:0 var(--word07-paper-ruler-inset);height:1.28rem;border:1px solid #b6c3d4;background:#eef2f8;color:#3b526e;
+}
+[data-grade9-lesson="07"] .word07-ruler>div{
+ height:100%;display:flex;align-items:flex-start;justify-content:space-between;
+ font:500 .61rem/1.1 Roboto,Arial,sans-serif;
+ background:#fff repeating-linear-gradient(to right,#7892ad 0 1px,transparent 1px 12px) left bottom/100% .23rem no-repeat;
+}
+[data-grade9-lesson="07"] .word07-editor[data-marks="true"] .word07-paragraph::after{content:" ¶";color:#326b9f;font-weight:400}
+@container (max-width:420px){
+ [data-grade9-lesson="07"] .word07-scroll{--word07-paper-ruler-inset:calc(.78rem + 1px)}
+ [data-grade9-lesson="07"] .word07-ruler>div{font-size:.55rem}
+}
+
+@media screen and (min-width:1540px){
+ html[data-grade9-lesson="07"] body:has(#root>.grade9-mission> :is(#sim,#practice):not([hidden])) #live-bip-root[data-grade9] .live-bip-launch{
+  display:none!important;
+ }
+}
