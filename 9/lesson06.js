@@ -16,17 +16,38 @@ main.querySelector('.lw-hero h1').textContent=c.title;
 main.querySelector('.lw-hero p').textContent='Пригода 6 · Три заняття: повторення й симулятор, шість практичних кейсів, підсумковий тест.';
 document.title=c.title+' · ЦифроПоміч, 9 клас';
 document.querySelectorAll('[data-theory-card],[data-sim-exercise]').forEach(el=>el.remove());
-c.cards.forEach(([title,diagram,body,tip])=>{
+c.cards.forEach(([title,diagram,intro,example,points,pitfall,question,answer])=>{
  const t=n('template',null,$('theory-reference'),{'data-theory-card':''}),f=t.content;
  n('h2',title,f);
- const figure=n('figure',null,f),scheme=n('div',null,figure,{class:'review06-scheme',role:'img','aria-label':diagram});
+ const figure=n('figure',null,f),scheme=n('section',null,figure,{class:'review06-scheme',role:'img','aria-label':diagram});
  const parts=diagram.split(/ (→|·|\+|≠) /);
  for(let i=0;i<parts.length;i+=2){
   const row=n('p',null,scheme,{class:'review06-scheme-step'});
   if(i)n('span',' '+parts[i-1]+' ',row,{class:'review06-scheme-connector','aria-hidden':'true'});
   n('span',parts[i],row);
  }
- const article=n('div',null,f);n('p',body,article);n('p',tip,article,{class:'note'});
+ const article=n('div',null,f);
+ n('p',intro,article);
+ n('h3','Що варто знати',article);
+ const list=n('ul',null,article);
+ for(const [label,body] of points){
+  const item=n('li',null,list);
+  n('b',label+'. ',item);
+  item.append(document.createTextNode(body));
+ }
+ const warning=n('p',null,article);
+ n('b','Типова помилка. ',warning);
+ warning.append(document.createTextNode(pitfall));
+ n('h3','Перевір себе',article);
+ n('p',question,article,{class:'review06-question'});
+ const check=n('details',null,article);
+ n('summary','Показати пояснення',check);
+ const feedback=n('p',null,check);
+ n('b','Пояснення. ',feedback);
+ feedback.append(document.createTextNode(answer));
+ const sample=n('p',null,article,{class:'note'});
+ n('b','Розібраний приклад. ',sample);
+ sample.append(document.createTextNode(example));
 });
 const titles=['Підготуй сумісний пакет','Звільни місце без втрати роботи','Передай оголошення без звуку'];
 const prompts=[

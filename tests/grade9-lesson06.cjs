@@ -27,6 +27,21 @@ try{await Promise.all((process.env.WIDTHS||'320,390,768,1440').split(',').map(Nu
   A.ok(readable.rows>=3&&readable.separated,'Diagram labels must be on separate, visible rows at '+w);
   if(i===7)A.equal(readable.text,'Офіційне джерело → перевірка → рішення');
   if(i===8)A.equal(readable.text,'Текст · введення · звук');
+  const theory=L('#theory-content');
+  A.equal(await theory.locator('.review06-scheme').count(),0,'Text should not contain a duplicate diagram');
+  A.ok((await theory.innerText()).trim().split(/\s+/).length>=90,'Theory must explain each topic, not just name it');
+  A.ok(await theory.locator('li > b').count()>=3);
+  await wait('#theory-art .lw-illustration-example','Розібраний приклад.');
+  await wait('#theory-content','Типова помилка.');
+  const reveal=theory.locator('details'), summary=reveal.locator('summary');
+  A.equal(await summary.innerText(),'Показати пояснення');
+  A.ok(await theory.locator('.review06-question').isVisible());
+  A.equal(await reveal.locator('p').last().isVisible(),false);
+  if(w===1440){await summary.focus();await p.keyboard.press('Enter');}else await summary.click();
+  await wait('#theory-content details[open]','Пояснення.');
+  A.ok(await reveal.locator('p').last().isVisible());
+  await fit();
+  await summary.click();
   if(i<8)await btn('Наступна картка').click();
  }
  await p.reload();await wait('#theory-position','8 із 8');await L('#theory-next').click();
