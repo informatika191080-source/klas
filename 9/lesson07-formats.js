@@ -33,7 +33,8 @@ function bitmap(){
  return pngBytes=raw(c.toDataURL('image/png'));
 }
 const plain=blocks=>blocks.map(b=>b.type==='table'?b.rows.map(row=>row.join('\t')).join('\n'):b.type==='image'?'':b.text).filter(Boolean).join('\n\n');
-const pDoc=(text,b={})=>'<w:p><w:pPr><w:jc w:val="'+(b.align==='center'?'center':'left')+'"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:sz w:val="'+(b.size||12)*2+'"/>'+(b.bold?'<w:b/>':'')+'</w:rPr>'+String(text).split('\n').map((x,i)=>(i?'<w:br/>':'')+'<w:t xml:space="preserve">'+xml(x)+'</w:t>').join('')+'</w:r></w:p>';
+const runs=b=>b.marks?.length?window.CyfroTextEditor07.segments(b):[{text:b.text,bold:b.bold,size:b.size}];
+const pDoc=(text,b={})=>'<w:p><w:pPr><w:jc w:val="'+(b.align==='center'?'center':'left')+'"/></w:pPr>'+runs({...b,text}).map(x=>'<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:sz w:val="'+(x.size||12)*2+'"/>'+(x.bold?'<w:b/>':'')+'</w:rPr>'+String(x.text).split('\n').map((t,i)=>(i?'<w:br/>':'')+'<w:t xml:space="preserve">'+xml(t)+'</w:t>').join('')+'</w:r>').join('')+'</w:p>';
 function docx(blocks){
  const w='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
  const body=blocks.map(b=>{
@@ -51,15 +52,16 @@ function docx(blocks){
 }
 function odt(blocks){
  const ns=n=>'urn:oasis:names:tc:opendocument:xmlns:'+n+':1.0',mime='application/vnd.oasis.opendocument.text';
+ const textStyles=[12,16,22].flatMap(size=>[false,true].map(bold=>'<style:style style:name="C'+size+'_'+Number(bold)+'" style:family="text"><style:text-properties fo:font-size="'+size+'pt" fo:font-weight="'+(bold?'bold':'normal')+'"/></style:style>')).join('');
  const styles=blocks.map((b,i)=>b.text===undefined?'':'<style:style style:name="P'+i+'" style:family="paragraph"><style:paragraph-properties fo:text-align="'+(b.align==='center'?'center':'start')+'"/><style:text-properties fo:font-size="'+(b.size||12)+'pt" fo:font-weight="'+(b.bold?'bold':'normal')+'"/></style:style>').join('');
  const body=blocks.map((b,i)=>{
   if(b.type==='table')return '<table:table table:name="Дані">'+b.rows[0].map(()=>'<table:table-column/>').join('')+b.rows.map(row=>'<table:table-row>'+row.map(t=>'<table:table-cell office:value-type="string"><text:p>'+xml(t)+'</text:p></table:table-cell>').join('')+'</table:table-row>').join('')+'</table:table>';
   if(b.type==='image')return '<text:p><draw:frame text:anchor-type="as-char" svg:width="7.14cm" svg:height="2.64cm"><draw:image xlink:href="Pictures/diagram.png" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame></text:p>';
-  return '<text:p text:style-name="P'+i+'">'+xml(b.text).replaceAll('\n','<text:line-break/>')+'</text:p>';
+  return '<text:p text:style-name="P'+i+'">'+runs(b).map(x=>'<text:span text:style-name="C'+(x.size||12)+'_'+Number(!!x.bold)+'">'+xml(x.text).replaceAll('\n','<text:line-break/>')+'</text:span>').join('')+'</text:p>';
  }).join('');
  return zip([
   ['mimetype',mime],
-  ['content.xml',lead+'<office:document-content xmlns:office="'+ns('office')+'" xmlns:text="'+ns('text')+'" xmlns:style="'+ns('style')+'" xmlns:table="'+ns('table')+'" xmlns:draw="'+ns('drawing')+'" xmlns:fo="'+ns('xsl-fo-compatible')+'" xmlns:svg="'+ns('svg-compatible')+'" xmlns:xlink="http://www.w3.org/1999/xlink" office:version="1.2"><office:automatic-styles>'+styles+'</office:automatic-styles><office:body><office:text>'+body+'</office:text></office:body></office:document-content>'],
+  ['content.xml',lead+'<office:document-content xmlns:office="'+ns('office')+'" xmlns:text="'+ns('text')+'" xmlns:style="'+ns('style')+'" xmlns:table="'+ns('table')+'" xmlns:draw="'+ns('drawing')+'" xmlns:fo="'+ns('xsl-fo-compatible')+'" xmlns:svg="'+ns('svg-compatible')+'" xmlns:xlink="http://www.w3.org/1999/xlink" office:version="1.2"><office:automatic-styles>'+styles+textStyles+'</office:automatic-styles><office:body><office:text>'+body+'</office:text></office:body></office:document-content>'],
   ['META-INF/manifest.xml',lead+'<manifest:manifest xmlns:manifest="'+ns('manifest')+'" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:media-type="'+mime+'"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="Pictures/diagram.png" manifest:media-type="image/png"/></manifest:manifest>'],
   ['Pictures/diagram.png',bitmap()]
  ],mime);
@@ -70,7 +72,7 @@ function rtf(blocks){
  return new Blob(['{\\rtf1\\ansi\\uc1{\\fonttbl{\\f0 Arial;}}\\f0 '+blocks.map(b=>
  b.type==='table'?b.rows.map(row=>'\\trowd'+row.map((x,i)=>'\\cellx'+(i+1)*2600).join('')+' '+row.map(t=>'\\intbl '+escape(t)+'\\cell ').join('')+'\\row ').join(''):
  b.type==='image'?'{\\pict\\pngblip\\picw270\\pich100\\picwgoal4050\\pichgoal1500 '+hex()+'}\\par ':
- '\\pard'+(b.align==='center'?'\\qc':'\\ql')+'\\fs'+(b.size||12)*2+(b.bold?'\\b ':' ')+escape(b.text)+(b.bold?'\\b0':'')+'\\par ').join('')+'}'],{type:'application/rtf'});
+ '\\pard'+(b.align==='center'?'\\qc':'\\ql')+' '+runs(b).map(x=>'\\fs'+(x.size||12)*2+(x.bold?'\\b ':'\\b0 ')+escape(x.text)).join('')+'\\b0\\par ').join('')+'}'],{type:'application/rtf'});
 }
 // Raster PDF represents the rendered page; it does not claim searchable text.
 function pdf(blocks){
@@ -87,15 +89,26 @@ function pdf(blocks){
    }
    y+=14;continue;
   }
-  const size=Math.round((b.size||12)*1.33), lh=size+7;
-  for(const paragraph of String(b.text).split('\n')){
-   const words=paragraph.trim().split(/\s+/u);let line='';
-   const font=()=>{ctx.font=(b.bold?'bold ':'')+size+'px sans-serif';};
-   const add=t=>{space(lh);font();ctx.textAlign=b.align==='center'?'center':'left';ctx.fillText(t,b.align==='center'?397:58,y+size,678);ctx.textAlign='left';y+=lh;};
-   font();
-   for(const w of words){const candidate=line?line+' '+w:w;if(line&&ctx.measureText(candidate).width>678){add(line);line=w;}else line=candidate;}
-   add(line);
+  let fragments=[],w=0,high=16;
+  const set=x=>{ctx.font=(x.bold?'bold ':'')+x.size+'px sans-serif';};
+  const flush=()=>{
+   space(high+7);
+   let left=b.align==='center'?397-w/2:58;
+   for(const x of fragments){set(x);ctx.fillText(x.text,left,y+high,x.width||1);left+=x.width;}
+   y+=high+7;fragments=[];w=0;high=16;
+  };
+  for(const r of runs(b)){
+   const style={size:Math.round((r.size||12)*1.33),bold:r.bold};
+   for(const token of r.text.split(/(\n| +)/u).filter(Boolean)){
+    if(token==='\n'){flush();continue;}
+    set(style);const tokenWidth=ctx.measureText(token).width;
+    if(w&&w+tokenWidth>678)flush();
+    // A very long unbroken word is scaled, never drawn past the page margin.
+    const width=Math.min(678,tokenWidth);
+    fragments.push({...style,text:token,width});w+=width;high=Math.max(high,style.size);
+   }
   }
+  flush();
   y+=10;
  }
  const chunks=[enc('%PDF-1.4\n')],offsets=[0];let at=chunks[0].length;

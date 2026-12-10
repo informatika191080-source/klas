@@ -25,15 +25,15 @@ const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/kl
   }
   await p.reload();await check('#theory-position','7 із 7');
   await L('#theory-next').click();
-  await button('Перевірити дію').click();await check('#sim .word07-feedback','Вибери потрібний абзац');
-  await button('Вибрати: Основний абзац',L('#sim')).click();await hit('bold');
-  A.ok(await L('#sim .word07-inspector').innerText().then(t=>t.includes('напівжирне')));
+  await button('Перевірити дію').click();await check('#sim .word07-feedback','Постав курсор у потрібний абзац');
+  await hit('obj-middle');await p.keyboard.press('Control+a');await hit('bold');
+  A.equal(await word('obj-middle').evaluate(e=>getComputedStyle(e).fontWeight),'700');
   await button('Перевірити дію').click();await L('#sim-byte-feedback button').click();
   await hit('obj-schedule');await check('#sim .word07-inspector','3 рядки × 2 стовпці');
   await button('Перевірити дію').click();await L('#sim-byte-feedback button').click();
   await hit('tab-Подання');await hit('split');await hit('bottom-1');await button('Перевірити дію').click();
   await L('#sim-byte-feedback button').click();await check('#sim-trophy','90%');await L('#sim-replay').click();
-  await hit('obj-middle');await hit('bold');await button('Перевірити дію').click();await L('#sim-byte-feedback button').click();
+  await hit('obj-middle');await p.keyboard.press('Control+a');await hit('bold');await button('Перевірити дію').click();await L('#sim-byte-feedback button').click();
   await hit('obj-schedule');await button('Перевірити дію').click();await L('#sim-byte-feedback button').click();
   await hit('tab-Подання');await hit('split');await hit('bottom-1');await button('Перевірити дію').click();await L('#sim-byte-feedback button').click();await check('#sim-trophy','100%');
   await L('.lw-tabs [data-route=practice]').click();await check('#practice h3','Досліди об’єкти');
@@ -41,9 +41,21 @@ const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/kl
   const press=id=>hit(id,one);
   await button('Перевірити роботу',one).click();await check('#practice .word07-results:visible','Спробу не витрачено');
   for(const id of ['title','middle','schedule','picture']){await press('obj-'+id);await press('record');}
+  // A short native selection only formats that range, not the rest of the paragraph.
+  await press('obj-middle');await p.keyboard.press('Home');
+  for(let i=0;i<3;i++)await p.keyboard.press('Shift+ArrowRight');
+  await press('bold');
+  const marked=()=>word('obj-middle',one).locator('span').evaluateAll(e=>e.some(x=>getComputedStyle(x).fontWeight==='700'&&x.textContent.length===3)&&e.some(x=>getComputedStyle(x).fontWeight==='400'&&x.textContent.length>3));
+  A.ok(await marked());
+  await p.reload();await word('obj-middle',one).waitFor();A.ok(await marked());
+  const edit=word('obj-middle',one);const oldText=await edit.textContent();
+  await edit.click();await p.keyboard.press('Control+End');await p.keyboard.insertText('!');
+  A.equal(await edit.textContent(),oldText+'!');
+  await p.reload();await word('obj-middle',one).waitFor();A.equal(await word('obj-middle',one).textContent(),oldText+'!');
+  A.ok(await marked());
   await press('tab-Файл');const sizes={};
   for(const fmt of ['docx','txt','odt','rtf','pdf']){
-   await press('save-'+fmt);await press('preview-'+fmt);await check('#practice .word07-preview h5:visible',fmt.toUpperCase());await fit();
+   await word('format-select',one).selectOption(fmt);await press('create-format');await press('preview-'+fmt);await check('#practice .word07-preview h5:visible',fmt.toUpperCase());await fit();
    if(fmt==='txt'){A.equal(await visible('.word07-preview').locator('canvas,table').count(),0);A.match(await visible('.word07-preview pre').textContent(),/Четвер/);}
    else A.equal(await visible('.word07-preview').locator('canvas,table').count(),2);
    const [d]=await Promise.all([p.waitForEvent('download'),press('download-'+fmt)]);A.equal(d.suggestedFilename(),'вправа 2.1-1.'+fmt);
@@ -56,14 +68,14 @@ const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/kl
   A.ok(sizes.txt<sizes.docx&&sizes.txt<sizes.pdf);
   await press('tab-Подання');for(const id of ['print','read','web'])await press('mode-'+id);
   for(const [key,value] of Object.entries({format:'TXT',size:'TXT має '+sizes.txt+' байтів, DOCX має '+sizes.docx+' байтів; DOCX зберігає також оформлення.',appearance:'У TXT лишилися слова й рядки, а зображення та справжня таблиця зникли.',mode:'Читання зручне, щоб перевірити зміст перед передаванням.'}))await one.locator('[data-word-reflection="'+key+'"]').fill(value);
-  await p.reload();await check('#practice .word07-files:visible','PDF');
+  await p.reload();await press('tab-Файл');await check('#practice .word07-files:visible','PDF');await press('file-back');
   await button('Перевірити роботу',one).click();await check('#practice .word07-results:visible','100%');
   await button('Завдання 2',L('#practice')).click();
   const h=id=>hit(id,two);
   await h('tab-Подання');await h('split');await word('split-at',two).focus();await p.keyboard.press('ArrowRight');
   await h('top-0');await h('bottom-1');await h('tab-Головна');
-  await h('obj-first');await h('copy');await h('paste-end');
-  await h('obj-last');await h('copy');await h('paste-start');await h('tab-Файл');
+  await h('obj-first');await p.keyboard.press('Control+a');await h('copy');await h('bottom-1');await h('paste');
+  await h('obj-last');await p.keyboard.press('Control+a');await h('copy');await h('top-0');await h('paste');await h('tab-Файл');
   const [doc]=await Promise.all([p.waitForEvent('download'),h('export')]);A.equal(doc.suggestedFilename(),'вправа 2.1-2.docx');
   if(process.env.CHECK_EXPORT&&width===1440)await doc.saveAs(process.env.CHECK_EXPORT+'/edited.docx');
   await h('tab-Подання');await word('switch',two).selectOption('1');await word('switch',two).selectOption('2');await h('pair');
