@@ -10,7 +10,7 @@
   const complete={sim:completedSim,quiz:answered===c.quiz.length,practice:s.jobs.every(j=>j.best!==null)};
   const final=Object.values(complete).every(Boolean),pending=[];
   const missing=s.jobs.filter(j=>j.best===null).length;
-  if(missing)pending.push(missing===2?'дві практичні роботи':'одну практичну роботу');
+  if(missing)pending.push(missing>2?missing+' практичні роботи':missing===2?'дві практичні роботи':'одну практичну роботу');
   if(!complete.sim)pending.push('симулятор');
   if(!complete.quiz)pending.push('тест ('+answered+' із '+c.quiz.length+' відповідей)');
   return {p:pr,s:sc,t:test,answered,correct,complete,pending,final,mark:Math.max(1,Math.round(12*raw/100)),pct:Math.round(raw),has:[pr,sc,test].some(x=>x!==null)};
@@ -19,7 +19,7 @@
  function open(c,storage=localStorage){
   const emptyJob=()=>({draft:{},best:null,attempts:0,hint:false,feedback:[]});
   let raw;try{raw=JSON.parse(storage.getItem(c.key)||(c.oldKey&&storage.getItem(c.oldKey))||'null');}catch{}
-  const s={opened:false,tab:'theory',theory:false,sim:Array(c.length).fill(false),simErrors:0,simRunRetries:0,simRunHints:0,simBest:null,rentalStep:0,theoryPage:0,practicePage:0,labDone:[false,false],labFiles:[false,false],labInstall:["",""],legacySim:false,begun:false,answers:[],jobs:Array.from({length:2},emptyJob)};
+  const s={opened:false,tab:'theory',theory:false,sim:Array(c.length).fill(false),simErrors:0,simRunRetries:0,simRunHints:0,simBest:null,rentalStep:0,theoryPage:0,practicePage:0,labDone:[false,false],labFiles:[false,false],labInstall:["",""],legacySim:false,begun:false,answers:[],jobs:Array.from({length:c.jobCount||2},emptyJob)};
   if(raw?.schema===2){
    Object.assign(s,{opened:raw.opened===true,theory:raw.theory===true,tab:routes.includes(raw.tab)?raw.tab:'theory',sim:s.sim.map((_,i)=>raw.sim?.[i]===true),
     rentalStep:range(raw.rentalStep,0,c.length)?raw.rentalStep:0,simErrors:range(raw.simErrors,0,1000)?raw.simErrors:0,simBest:range(raw.simBest,0,100)?raw.simBest:null,begun:raw.begun===true,
@@ -35,7 +35,7 @@
   else s.simRunRetries=s.simErrors;
   if(range(raw?.simRunHints,0,10000))s.simRunHints=raw.simRunHints;
   if(raw?.quizReview===true&&s.begun&&s.answers.length)s.quizReview=true;
-  if(range(raw?.practicePage,0,s.jobs.length-1))s.practicePage=raw.practicePage;
+  if(range(raw?.practicePage,0,(c.practiceCount||s.jobs.length)-1))s.practicePage=raw.practicePage;
   if(range(raw?.theoryPage,0,100))s.theoryPage=raw.theoryPage;
   if(c.scenario && raw?.scenario && typeof raw.scenario==='object')s.scenario=raw.scenario;
   if(c.legacySimLength){
@@ -82,7 +82,7 @@
   make('p',(g.has?'Рівень: '+levels[Math.min(3,Math.floor((g.mark-1)/3))]+'. ':'')+pending(g));
   make('p',breakdown(g));
   make('h3','Що вже вдалося');const list=make('ul','');
-  make('li','Практика: '+s.jobs.filter(x=>x.best!==null).length+' із 2 робіт перевірено.',list);
+  make('li','Практика: '+s.jobs.filter(x=>x.best!==null).length+' із '+s.jobs.length+' робіт перевірено.',list);
   make('li','Симулятор: '+s.sim.filter(Boolean).length+' із '+c.length+' етапів виконано.',list);
   make('li','Тест: '+g.answered+' із '+c.quiz.length+' відповідей, '+g.correct+' правильних.',list);
   make('h3','Орієнтири 12-бальної шкали НУШ');

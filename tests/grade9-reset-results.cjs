@@ -9,7 +9,7 @@ const opts=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,a
    const p=await browser.newPage({viewport:{width,height:850},hasTouch:width<700,ignoreHTTPSErrors:true,...(process.env.PLAYWRIGHT_PROXY?{proxy:{server:process.env.PLAYWRIGHT_PROXY}}:{})});
    const errors=[];
    p.on('pageerror',e=>errors.push(e.message));
-   for(const id of ['01','02','03','04','20']){
+   for(const id of ['01','02','03','04','20','21']){
     const url=base+'/9/game.html?lesson='+id;
     await p.goto(url+'#progress');
     await p.locator('#reset-adventure').waitFor();
@@ -17,7 +17,7 @@ const opts=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,a
      const all=window.CyfroGrade9Lessons.map(l=>l.config),c=window.CyfroGrade9Lessons.find(l=>l.id===id).config;
      const program='cyfropomich/9/practice04-lists-v1';
      for(const lesson of all){
-      localStorage.setItem(lesson.key,JSON.stringify({schema:2,opened:true,theory:true,sim:Array(lesson.length).fill(true),simBest:100,begun:true,answers:lesson.quiz.map(x=>x.answer),jobs:[{best:100,attempts:1,draft:{answer:'A'}},{best:100,attempts:1,draft:{answer:'B'}}]}));
+      localStorage.setItem(lesson.key,JSON.stringify({schema:2,opened:true,theory:true,sim:Array(lesson.length).fill(true),simBest:100,begun:true,answers:lesson.quiz.map(x=>x.answer),jobs:Array.from({length:lesson.jobCount||2},(_,i)=>({best:100,attempts:1,draft:{answer:'A'+i}}))}));
      }
      if(c.oldKey)localStorage.setItem(c.oldKey,JSON.stringify({sim:Array(c.length).fill(true),drafts:['чернетка']}));
      localStorage.setItem(program,JSON.stringify([{best:6},{best:6}]));
@@ -48,10 +48,10 @@ const opts=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,a
     await p.goto(base+'/9/progress.html');
     const result=p.locator('#g9LessonResults article').filter({has:p.locator('details[data-lesson="'+id+'"]')});
     await result.getByText('Ще без оцінки').waitFor();
-    A.equal(await p.locator('#g9Completed').textContent(),'4 із 5');
+    A.equal(await p.locator('#g9Completed').textContent(),'5 із 6');
    }
    A.deepEqual(errors,[]);
-   console.log(width+' px → all 5 adventures reset separately, cancel preserves grades, practical and other adventures untouched');
+   console.log(width+' px → all 6 adventures reset separately, cancel preserves grades, practical and other adventures untouched');
    await p.close();
   }
  }finally{await browser.close();}

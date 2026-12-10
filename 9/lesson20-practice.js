@@ -1,5 +1,5 @@
 'use strict';
-window.CyfroSortingPractice=({A,app,s,score,save,dispatch,n,btn})=>{
+window.CyfroSortingPractice=({A,app,s,score,save,dispatch,n,btn,variant=null})=>{
 const $=id=>document.getElementById(id),host=$('practice'),footer=host.querySelector('.adventure-footer'),pagerHost=$('practice-pager');
 const G=window.CyfroPythonGuided;
 const plain=part=>part.replace(/[*`]/g,'');
@@ -14,15 +14,15 @@ function formatBullet(parent,text){
   }
  }
 }
-const tasks=[
+const tasks=variant?.tasks||[
  {title:'3.3.1 · Метод вибору',size:6,file:'вправа 3.3.1.py',sample:'4 9 2.5 9 -1 6',
   method:'Метод вибору: шукай найбільше значення в невпорядкованій частині й перенось його на перше вільне місце.'},
  {title:'3.3.2 · Метод обміну',size:10,file:'вправа 3.3.2.py',sample:'4 9 2.5 9 -1 6 4 -5 12 0',
   method:'Метод обміну: порівнюй сусідні числа у вкладених циклах і міняй їх місцями, якщо ліве менше.'}
 ];
-host.querySelector('h2').textContent='Практика: дві програми Python';
+host.querySelector('h2').textContent=variant?'Практика: пошук і опрацювання списків':'Практика: дві програми Python';
 [...host.children].forEach(x=>{if(!['H2'].includes(x.tagName)&&!x.classList.contains('eyebrow')&&x!==footer&&x!==pagerHost)x.remove();});
-const directions=n('p','Почни з будь-якого завдання. Пиши програму в редакторі по одному рядку: після кожного натискай «Перевірити рядок». Після останнього кроку побачиш вивід програми. Щоб отримати бал, натисни «Перевірити й зарахувати».',null,{class:'note'});pagerHost.before(directions);
+const directions=n('p',(variant?'Три залікові роботи й три додаткові без балів. ':'')+'Почни з будь-якого завдання. Пиши програму в редакторі по одному рядку: після кожного натискай «Перевірити рядок». Після останнього кроку побачиш вивід програми. Щоб отримати бал, натисни «Перевірити й зарахувати».',null,{class:'note'});pagerHost.before(directions);
 const choices=n('div',null,null,{class:'practice-choices',role:'group','aria-label':'Обери практичне завдання'});pagerHost.before(choices);
 let active=s.practicePage;
 const panels=[];
@@ -42,14 +42,14 @@ function usesMethod(code,i){
  return (cleaned.match(/\bfor\b|\bwhile\b/g)||[]).length>=2&&/\bif\b[^\n]*[<>]/.test(cleaned);
 }
 tasks.forEach((t,i)=>{
- const steps=window.CyfroSortingGuide[i],j=s.jobs[i],p=n('article',null,null,{class:'lw-panel city-practice-window sorting-practice','data-practice-card':i,id:'sorting-task-'+i});
+ const steps=t.steps||window.CyfroSortingGuide[i],j=t.bonus?variant.bonus(i):s.jobs[i],p=n('article',null,null,{class:'lw-panel city-practice-window sorting-practice','data-practice-card':i,id:'sorting-task-'+i});
  pagerHost.before(p);p.hidden=i!==active;tabs[i].setAttribute('aria-controls',p.id);
  const brief=n('section',null,p,{class:'guided-task-brief','aria-label':'Умова та зразок'});
- n('small','Робота '+(i+1)+' із 2',brief);
+ n('small',(t.bonus?'Додаткова робота ':'Робота ')+(i+1)+' із '+tasks.length,brief);
  n('h3',t.title,brief);
- n('p','Напиши програму, яка зчитує '+t.size+' дійсних чисел, упорядковує їх за незростанням методом '+(i?'обміну':'вибору')+' і виводить впорядкований список. Однакові числа мають зберегтися. Вбудовані sort() і sorted() тут не використовуй.',brief);
+ n('p',t.statement||'Напиши програму, яка зчитує '+t.size+' дійсних чисел, упорядковує їх за незростанням методом '+(i?'обміну':'вибору')+' і виводить впорядкований список. Однакові числа мають зберегтися. Вбудовані sort() і sorted() тут не використовуй.',brief);
  n('h4','Зразок для самоперевірки',brief);
- n('pre','Вхідні дані: '+t.sample+'\nВідсортований список: ['+expected(t.sample).join(', ')+']',brief,{class:'sorting-example'});
+ n('pre',t.expected?'Вхідні дані:\n'+t.sample+'\n\nОчікуваний вивід:\n'+t.expected[0]:'Вхідні дані: '+t.sample+'\nВідсортований список: ['+expected(t.sample).join(', ')+']',brief,{class:'sorting-example'});
  n('p','Це приклад виводу, а не код для редактора.',brief);
  const grid=n('div',null,p,{class:'sorting-workspace'});
  const left=n('section',null,grid);
@@ -57,12 +57,12 @@ tasks.forEach((t,i)=>{
  const counter=n('small',null,guide,{class:'eyebrow sorting-step-count',role:'status'});
  const heading=n('h4',null,guide,{id:'sorting-line-title-'+i});
  const instructions=n('ul',null,guide,{class:'sorting-step-points'});
- const guideDone=n('p','Звір вивід зі зразком. Можеш змінити вхідні числа й запустити програму ще раз. Для бала натисни «Перевірити й зарахувати».',guide);
+ const guideDone=n('p',t.bonus?'Звір вивід зі зразком. Натисни «Перевірити результат», щоб перевірити інші набори без бала.':'Звір вивід зі зразком. Можеш змінити вхідні числа й запустити програму ще раз. Для бала натисни «Перевірити й зарахувати».',guide);
  const indentText=n('p',null,guide,{class:'sorting-indent'});
  const right=n('section',null,grid);
  const label=n('label','Код Python',right);
  const editor=n('textarea',null,label,{spellcheck:'false',rows:'12',maxlength:'10000',class:'sorting-editor','data-sort-code':String(i),placeholder:'# Напиши свою програму тут','aria-describedby':'sorting-line-title-'+i});
- const input=n('input',null,n('label','Вхідні числа',right),{type:'text',maxlength:'300',autocomplete:'off','data-sort-input':String(i)});
+ const input=n(t.multi?'textarea':'input',null,n('label',t.multi?'Вхідні дані: прізвище й час з нового рядка':'Вхідні числа',right),{type:'text',rows:t.multi?'10':'1',maxlength:'300',autocomplete:'off','data-sort-input':String(i)});
  editor.value=typeof j.draft.code==='string'?j.draft.code.slice(0,10000):'';
  input.value=typeof j.draft.values==='string'?j.draft.values.slice(0,300):t.sample;
  let accepted=G.keep(editor.value,Array.isArray(j.draft.guided)?j.draft.guided:[],steps.length);
@@ -95,7 +95,7 @@ tasks.forEach((t,i)=>{
  const actions=n('div',null,right,{class:'actions sorting-tools'});
  const lineCheck=btn(actions,'Перевірити рядок',verifyLine,true);
  const run=btn(actions,'Запустити',()=>execute(false));
- const check=btn(actions,'Перевірити й зарахувати',()=>execute(true));
+ const check=btn(actions,t.bonus?'Перевірити результат':'Перевірити й зарахувати',()=>execute(true));
  const restart=btn(actions,'Почати спочатку',()=>{
   if(operation||!window.confirm('Очистити код цього завдання й почати з першого кроку? Найкращий бал залишиться.'))return;
   accepted=[];editor.value='';input.value=t.sample;out.hidden=true;note.textContent='';lineNote.textContent='';
@@ -131,7 +131,7 @@ tasks.forEach((t,i)=>{
  const paint=()=>{
   run.disabled=plus.disabled=minus.disabled=dl.disabled=restart.disabled=!!operation;editor.readOnly=input.readOnly=!!operation;
   stop.hidden=!operation;renderGuide();
-  report.replaceChildren();n('p','Залікові спроби: '+j.attempts+' із 3. Найкращий результат: '+A.value(j.best)+'.',report);
+  report.replaceChildren();n('p',t.bonus?'Додаткова вправа. Не впливає на оцінку.':'Залікові спроби: '+j.attempts+' із 3. Найкращий результат: '+A.value(j.best)+'.',report);
   if(j.feedback.length){const ul=n('ul',null,report);j.feedback.forEach(x=>n('li',x,ul));}
  };
  async function verifyLine(){
@@ -159,20 +159,27 @@ tasks.forEach((t,i)=>{
   if(grade&&accepted.length!==steps.length)return;
   if(operation||!editor.value.trim()){if(!operation)note.textContent='Спочатку введи код.';return;}
   const sample=input.value.trim(),values=sample.split(/\s+/);
-  if(values.length!==t.size||!values.every(isNumber)){note.textContent='Введи рівно '+t.size+' дійсних чисел. Для дробів використовуй крапку.';return;}
+  if(variant?!variant.valid(t,sample):(values.length!==t.size||!values.every(isNumber))){if(variant){note.textContent=variant.invalid(t);return;}note.textContent='Введи рівно '+t.size+' дійсних чисел. Для дробів використовуй крапку.';return;}
   const code=editor.value;
-  const checks=[sample,
+  const checks=variant?[sample,...t.cases]:[sample,
    (i?'12 2 10 2 -4 -10 0 3.5 3.5 11':'12 2 10 2 -4 3.5'),
    (i?'11 9 7 7 5 2 0 -1 -2 -4':'9 7 7 5 0 -4'),
    (i?'-5 -2 -2 0 1.5 3 6 8 8 20':'-5 -2 -2 0 1.5 3')];
   const job={};operation=job;paint();note.textContent='Python працює…';out.hidden=true;
   try{
-   const results=await window.CyfroSortingPython(job,code,(grade?checks:[sample]).map(x=>[x]));
+   const results=await window.CyfroSortingPython(job,code,(grade?checks:[sample]).map(x=>t.multi?x.split(/\r?\n/):[x]));
    if(job.stopped)return;
    const first=results[0];
    out.textContent=first.output||'';out.hidden=!first.output;
    if(first.error){note.textContent='Python: '+first.error+' Спробу не витрачено.';feedback(note.textContent,i,'error');return;}
    if(!grade){note.textContent='Запуск завершено. Звір вивід зі зразком. Бал не змінено.';return;}
+   if(variant){
+    const criteria=checks.map((x,k)=>({ok:variant.correct(i,x,results[k]),label:k===0?'Правильно на введених даних':'Пройдено контрольний набір '+k,fix:'Не збігається вивід для набору '+(k+1)+'. Звір кількість, порядок і граничні випадки.'}));
+    const good=criteria.every(x=>x.ok);
+    if(t.bonus){note.textContent=good?'Усі перевірки пройдено. Бал не змінено.':'Перевір вивід і спробуй ще раз.';return;}
+    if(app.job(i,criteria)){note.textContent=good?'Код пройшов усі перевірки. Результат зараховано.':'Перевірку завершено. Звір умову й діагностику.';feedback(note.textContent,i,good?'success':'error');score();}
+    return;
+   }
    const correct=(result,k)=>{const a=outputList(result.output),expectedValues=expected(checks[k]);return !result.error&&result.read===1&&a?.length===t.size&&a.every((v,j)=>v===expectedValues[j]);};
    const method=usesMethod(code,i);
    const criteria=[
@@ -195,10 +202,10 @@ tasks.forEach((t,i)=>{
   return step?[step[0]+'. '+step[3].map(plain).join(' '),step[4],editor]:[t.method,'Звір вивід зі зразком і натисни «Перевірити й зарахувати».',editor];
  }});
 });
-const pager=A.pager(pagerHost,{count:2,index:active,previousLabel:'Попереднє практичне завдання',nextLabel:'Наступне практичне завдання',change(i){
+const pager=A.pager(pagerHost,{count:tasks.length,index:active,previousLabel:'Попереднє практичне завдання',nextLabel:'Наступне практичне завдання',change(i){
  active=i;s.practicePage=i;panels.forEach(({p},k)=>p.hidden=k!==i);
  tabs.forEach((b,k)=>{b.classList.toggle('active',k===i);b.setAttribute('aria-pressed',String(k===i));});
  save();dispatch('rental',0);
 }});
-window.CyfroSortingPracticeHelp=()=>panels[active].help();
+if(variant)window.CyfroSearchPracticeHelp=()=>panels[active].help();else window.CyfroSortingPracticeHelp=()=>panels[active].help();
 };

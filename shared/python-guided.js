@@ -16,7 +16,7 @@ function validate(value,step){
  if(leading!==(' '.repeat(indent)))return indent?'На початку цього рядка потрібно '+indent+' пробілів.':'Цей рядок має починатися без відступу.';
  const got=tokens(value),want=tokens(model);
  if(JSON.stringify(got)!==JSON.stringify(want)){
-  if(model.trimEnd().endsWith(':')&&got.at(-1)!==':')return 'Після заголовка for або умови if постав двокрапку.';
+  if(model.trimEnd().endsWith(':')&&got.at(-1)!==':')return model.trimStart().startsWith('else')?'Після ключового слова else постав двокрапку.':'Після заголовка for або умови if постав двокрапку.';
   if(want.includes('STRING')&&!got.includes('STRING'))return 'Візьми текст підпису або підказки в однакові лапки. Перевір, чи лапки закриті.';
   if(want.filter(x=>x===')').length!==got.filter(x=>x===')').length)return 'Звір круглі дужки: кожна відкрита дужка має мати відповідну закриту.';
   if(want.filter(x=>x===']').length!==got.filter(x=>x===']').length)return 'Звір квадратні дужки навколо індексу або зрізу списку.';

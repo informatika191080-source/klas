@@ -28,17 +28,17 @@ for(const width of [390,1440]){
  await warm.locator('[data-guide-next]').click();
  await p.waitForURL('**/9/');
  await p.goto(base+'/9/progress.html');
- await p.locator('#g9Completed').filter({hasText:'0 із 5'}).waitFor();
+ await p.locator('#g9Completed').filter({hasText:'0 із 6'}).waitFor();
  A.equal(await p.locator('#g9LessonResults article:first-child .pupil-mark').textContent(),'Ще без оцінки');
  await p.evaluate(()=>{
   const c=window.CyfroLesson01;
   localStorage.setItem(c.key,JSON.stringify({schema:2,opened:true,tab:'sim',theory:true,sim:[true,true,true,true,true],simBest:100,answers:c.quiz.map(q=>q.answer),jobs:[{best:100,attempts:1},{best:100,attempts:1}]}));
  });
  await p.reload();
- await p.locator('#g9Completed').filter({hasText:'1 із 5'}).waitFor();
+ await p.locator('#g9Completed').filter({hasText:'1 із 6'}).waitFor();
  await p.locator('#g9LessonResults article:first-child .pupil-mark').filter({hasText:'Підсумок: 12 із 12'}).waitFor();
- A.equal(await p.locator('#g9PracticeCount').textContent(),'2 із 10');
- A.equal(await p.locator('#g9SimCount').textContent(),'1 із 5');
+ A.equal(await p.locator('#g9PracticeCount').textContent(),'2 із 13');
+ A.equal(await p.locator('#g9SimCount').textContent(),'1 із 6');
  A.equal(await p.locator('#g9LessonResults article:first-child a').getAttribute('href'),'game.html#progress');
  A.deepEqual(errors,[]);
  A(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

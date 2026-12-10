@@ -22,7 +22,11 @@
   {id:'20',number:20,url:'game.html?lesson=20',world:'sorting',title:window.CyfroLesson20.title,topic:'Алгоритми та програми',
    cover:'sorting-cover.svg',alt:'Чотири стовпчики чисел від більшого до меншого',
    description:'Упорядкуй числа методом вибору й методом обміну та запусти обидві програми Python.',
-   config:window.CyfroLesson20,skills:s=>[s.sim.every(Boolean),s.jobs.some(j=>j.best!==null),s.sim[0],false]}
+   config:window.CyfroLesson20,skills:s=>[s.sim.every(Boolean),s.jobs.some(j=>j.best!==null),s.sim[0],false]},
+  {id:'21',number:21,url:'game.html?lesson=21',world:'search',title:window.CyfroLesson21.title,topic:'Алгоритми та програми',
+   cover:'search-cover.svg',alt:'Лупа над індексами й числами списку',
+   description:'Знайди збіги, встав число без порушення порядку й напиши програми Python. Пригода на два заняття.',
+   config:window.CyfroLesson21,skills:s=>[s.sim.every(Boolean),s.jobs.some(j=>j.best!==null),s.sim[0],false]}
  ];
  window.CyfroGrade9Lessons=lessons;
 })();

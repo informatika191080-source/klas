@@ -6,7 +6,7 @@
  const stages=['theory','sim','quiz','practice','progress'];
  const names=['Теорія','Симулятор','Тест','Практика','Результат'];
  const lesson=document.documentElement.dataset.grade9Lesson;
- const modern=['02','03','04','20'].includes(lesson);
+ const modern=['02','03','04','20','21'].includes(lesson);
  const baseHints={
   theory:['Порівняй складові на прикладі бібліотеки: чи це людина, фізичний пристрій, програма або запис?','У прикладі зі штрихкодом знайди, де дані отримали, записали, опрацювали й передали.'],
   sim:["Зчитай бірку велосипеда на стійці. Код з’явиться в рядку «Результат сканування».","Шукай кнопку «Зчитати бірку» під малюнком велосипеда. Журнал ще не має змінитися."],
@@ -14,10 +14,10 @@
   practice:['У першій роботі обери установу. Потім запиши, які дані вона зберігає, хто ними користується та навіщо.','Щоб скласти схему, введи хто й які дані передає в обох напрямках. У другій роботі відкрий список програм і джерела ліцензій.'],
   progress:['Перевір три розділи, які дають бал. Якщо якогось ще немає, повернись до нього.', 'Чернетка власної схеми не змінює автоматичний бал.']
  };
- const hints=lesson==='20'?window.CyfroLesson20.hints:lesson==='04'?window.CyfroLesson04.hints:modern?(lesson==='03'?window.CyfroLesson03:window.CyfroLesson02).hints:baseHints;
- const simHelp=()=>lesson==='20'?window.CyfroSortingSimHelp():lesson==='04'?window.CyfroAccessHelp():modern?(lesson==='03'?window.CyfroInstallHelp():window.CyfroOSHelp()):(window.CyfroSim01Help?.()||rentalHints[activeSim()]);
- const hasPracticeHelp=()=>Boolean(lesson==='20'?window.CyfroSortingPracticeHelp:lesson==='04'?window.CyfroPractice04Help:lesson==='03'?window.CyfroPractice03Help:lesson==='02'?window.CyfroPractice02Help:window.CyfroPractice01Help);
- const practiceHelp=()=>lesson==='20'?window.CyfroSortingPracticeHelp?.():lesson==='04'?window.CyfroPractice04Help?.():lesson==='03'?window.CyfroPractice03Help?.():lesson==='02'?window.CyfroPractice02Help?.():window.CyfroPractice01Help?.();
+ const hints=lesson==='21'?window.CyfroLesson21.hints:lesson==='20'?window.CyfroLesson20.hints:lesson==='04'?window.CyfroLesson04.hints:modern?(lesson==='03'?window.CyfroLesson03:window.CyfroLesson02).hints:baseHints;
+ const simHelp=()=>lesson==='21'?window.CyfroSearchSimHelp():lesson==='20'?window.CyfroSortingSimHelp():lesson==='04'?window.CyfroAccessHelp():modern?(lesson==='03'?window.CyfroInstallHelp():window.CyfroOSHelp()):(window.CyfroSim01Help?.()||rentalHints[activeSim()]);
+ const hasPracticeHelp=()=>Boolean(lesson==='21'?window.CyfroSearchPracticeHelp:lesson==='20'?window.CyfroSortingPracticeHelp:lesson==='04'?window.CyfroPractice04Help:lesson==='03'?window.CyfroPractice03Help:lesson==='02'?window.CyfroPractice02Help:window.CyfroPractice01Help);
+ const practiceHelp=()=>lesson==='21'?window.CyfroSearchPracticeHelp?.():lesson==='20'?window.CyfroSortingPracticeHelp?.():lesson==='04'?window.CyfroPractice04Help?.():lesson==='03'?window.CyfroPractice03Help?.():lesson==='02'?window.CyfroPractice02Help?.():window.CyfroPractice01Help?.();
  const stageNow=()=>stages.includes(location.hash.slice(1))?location.hash.slice(1):'theory';
  let open=false,stage=stageNow(),reply='',origin,lit,wait;
  const feedback=new Map(),levels=new Map(),fails=new Map();

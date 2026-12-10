@@ -47,7 +47,7 @@
   const cur=data.find(l=>l.started&&!l.g.final)||data.find(l=>!l.g.final)||null;
   const hero=$('g9HeroAction');hero.href=cur?.started?links(cur):'./';hero.textContent=cur?.started?'Продовжити пригоду':'До пригод';
   const cta=$('grade9-cta');cta.href=cur?links(cur):'./';cta.textContent=cur?caption(cur):'До пригод';
-  $('g9FirstAchievement').textContent=finished?'Здобуто! Є перша пригода з підсумковим балом.':'Пройди симулятор, тест і обидві практичні роботи однієї пригоди.';
+  $('g9FirstAchievement').textContent=finished?'Здобуто! Є перша пригода з підсумковим балом.':'Пройди симулятор, тест і всі залікові роботи однієї пригоди.';
   ['g9SkillData','g9SkillCreate','g9SkillTools','g9SkillSafety'].forEach((id,i)=>{
    $(id).textContent=data.some(l=>l.skills(l.a.s)[i])?'Є тренування':'Ще не виконано';
   });
@@ -67,7 +67,7 @@
    body.innerHTML=window.CyfroVisual.scoreBreakdown({g,pending:g.pending,parts:{
     sim:{done:g.complete.sim,started:!!(completed||s.simErrors||s.simRunHints),detail:completed+' із '+l.config.length+' етапів виконано'},
     quiz:{done:g.complete.quiz,started:s.begun||g.answered>0,detail:g.answered+' із '+l.config.quiz.length+' відповідей · '+g.correct+' правильних'},
-    practice:{done:g.complete.practice,started:jobs>0||s.jobs.some(j=>j.hint||Object.values(j.draft).some(v=>String(v).trim())),detail:jobs+' із 2 робіт перевірено'}
+    practice:{done:g.complete.practice,started:jobs>0||s.jobs.some(j=>j.hint||Object.values(j.draft).some(v=>String(v).trim())),detail:jobs+' із '+s.jobs.length+' робіт перевірено'}
    }});
   });
  }

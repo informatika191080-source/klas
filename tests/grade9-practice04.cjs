@@ -325,7 +325,7 @@ else:
    await p.goto(base+'/9/progress.html#pr4-progress');
    A.equal(await get('progress-mark').textContent(),'Підсумкова оцінка: 12 із 12');
    A.match(await get('progress-status').textContent(),/2 із 2.*12 із 12.*6 із 6/);
-   A.equal(await p.locator('#g9Completed').textContent(),'0 із 5');
+   A.equal(await p.locator('#g9Completed').textContent(),'0 із 6');
    await p.goto(base+'/9/');
    await p.locator('#pr4-catalog-badge').filter({hasText:'Роботу виконано'}).waitFor();
    A.equal(await p.locator('#pr4-catalog-meter').evaluate(m=>m.value),2);
