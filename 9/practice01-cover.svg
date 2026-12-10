@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="name">
+<title id="name">Мікрофон перетворює мовлення на текст документа</title>
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#ecf8ff"/><stop offset="1" stop-color="#c6dcff"/></linearGradient></defs>
+<rect x="56" y="45" width="528" height="270" rx="48" fill="url(#sky)"/>
+<rect x="127" y="101" width="68" height="110" rx="34" fill="#1561ba" stroke="#07458c" stroke-width="8"/>
+<path d="M111 179v8a50 50 0 0 0 100 0v-8m-50 59v28m-29 0h58" fill="none" stroke="#174b96" stroke-width="9" stroke-linecap="round"/>
+<path d="M230 181h81m-15-15 15 15-15 15" fill="none" stroke="#118c81" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="346" y="78" width="170" height="210" rx="18" fill="#fff" stroke="#729cd3" stroke-width="5"/>
+<path d="M376 126h93m-93 36h109m-109 36h108m-108 36h66" fill="none" stroke="#1f5a9f" stroke-width="9" stroke-linecap="round"/>
+<circle cx="462" cy="234" r="9" fill="#f2bc33"/>
+</svg>

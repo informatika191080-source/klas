@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#edf5ff">
+<title>Практична робота № 1 «Використання голосового введення тексту» · ЦифроПоміч, 9 клас</title>
+<link rel="stylesheet" href="shell-base.bundle.css?v=34ae5634e0f963a7">
+<link rel="stylesheet" href="../city-assets.css?v=e11d7cdde4abba33">
+<link rel="stylesheet" href="shell-adventure.bundle.css?v=22f1d7a1c63ee6dc">
+<link rel="stylesheet" href="lesson-ui.bundle.css?v=c4f949f04bad8661"><link rel="stylesheet" href="practice04.css?v=1dc56b0a54790079">
+<script src="../portal-ui.js?v=24189df662fe016d" defer></script>
+<script src="../shared/adventure.js?v=30d22d1ea44059d7" defer></script>
+<script src="grade9-shell.js?v=0c28738dedcf30a8" defer></script>
+
+<link rel="stylesheet" href="../shared/student-result.css?v=940c8e6d1b7b506b"><script src="../shared/student-result.js?v=d8afc9f61c47c82c" defer></script>
+<!-- school-footer:style --><link rel="stylesheet" href="../shared/school-footer.css?v=aecb635c5b544d0b"><!-- /school-footer:style --><link rel="stylesheet" href="practice01.css?v=b9e1376db07308ac"><script src="practice01.js?v=c9e3722da3f02af5" defer></script>
+</head>
+<body data-city-preview="true" class="play-mode practice04-page voice-work-page" data-grade="9">
+<a class="skip-link" href="#main-content">Перейти до завдання</a>
+<div id="root" class="container">
+<header class="header student-header no-print shared-adventure-header" id="adventure-header" data-page="adventure" data-portal="../"></header>
+<main class="panel stage lw-page grade9-mission" id="main-content" tabindex="-1">
+<section class="lw-header"><div class="lw-hero city-topic-hero">
+<img class="city-hero-topic grade9-topic-picture" src="workshop-team.webp" alt="Соломія, Данило та Марко" decoding="async">
+<a class="navbtn" href="./">← До пригод</a><small id="voice-count">9 клас · Практична робота № 1</small>
+<h1>Використання голосового введення тексту</h1>
+<p>Надиктуй три відповіді, перевір розпізнаний текст і збережи роботу.</p>
+</div>
+<div data-lw-score><div class="lw-score pr4-live-score" aria-live="polite">
+<strong id="voice-mark">Ще немає результату</strong>
+<div class="city-score-part practice"><i class="city-score-icon" aria-hidden="true"></i><div><b>Практична робота № 1 · 70%</b><em id="voice-work-points">Роботу ще не перевірено</em></div></div>
+<div class="city-score-part test"><i class="city-score-icon" aria-hidden="true"></i><div><b>Контрольні питання · 30%</b><em id="voice-quiz-points">0 із 6 відповідей</em></div></div>
+<small id="voice-pending"></small>
+</div></div>
+<nav class="lw-tabs pr4-stage-nav" aria-label="Розділи практичної роботи">
+<button type="button" class="navbtn active" data-pr4-stage="theory" aria-controls="voice-theory" data-lw="tab0" data-route="theory" aria-current="page">1. Теорія</button>
+<button type="button" class="navbtn" data-pr4-stage="work" aria-controls="voice-work" data-lw="tab2" data-route="practice">2. Практична робота № 1</button>
+<button type="button" class="navbtn" data-pr4-stage="control" aria-controls="voice-control" data-lw="tab3" data-route="quiz">3. Контрольні питання</button>
+<button type="button" class="navbtn" data-pr4-stage="result" aria-controls="voice-result" data-lw="tab4" data-route="progress">4. Результат</button>
+</nav></section>
+<section id="voice-theory" class="grade9-stage lw-panel pr4-theory" aria-label="Теорія про голосове введення">
+<p class="pr4-theory-intro">Пригадай, як звук стає текстом, а тоді спробуй самостійно.</p>
+<section class="lw-card"><figure id="theory-art"></figure><article><small id="theory-position"></small><h2 id="theory-title" tabindex="-1"></h2><div id="theory-content"></div><div id="theory-pager" role="group" aria-label="Картки теорії"></div></article></section>
+<template data-theory-card><h2>Голос → слова → текст</h2><figure><span class="pr4-theory-figure" role="img" aria-label="Мікрофон → розпізнавання → текст"><span>Мікрофон</span><span>розпізнавання</span><span>текст</span></span></figure><div><p>Голосове введення перетворює сказані слова на редагований текст. Це інший процес, ніж запис голосового повідомлення: запис зберігає звук, а диктування дає текст, який можна виправити.</p><p class="note">Коли друкувати складно або руки зайняті, диктування може допомогти. Текст усе одно треба перечитати.</p></div></template>
+<template data-theory-card><h2>Підготуй мікрофон і мову</h2><figure><span class="pr4-theory-figure" role="img" aria-label="Документ → Українська → мікрофон"><span>Документ</span><span>Українська</span><span>мікрофон</span></span></figure><div><p>У Google Документах відкрий «Інструменти» → «Голосове введення», обери українську мову й натисни мікрофон. Під час першого запуску браузер може спитати дозволу.</p><p class="note">Перевір підключення гарнітури й говори в тихому місці. Якщо опцію вимкнула школа або немає мікрофона, скористайся тренувальним режимом.</p></div></template>
+<template data-theory-card><h2>Динамічні субтитри та диктування</h2><figure><span class="pr4-theory-figure" role="img" aria-label="Почуте → субтитри на екрані"><span>Почуте</span><span>субтитри на екрані</span></span></figure><div><p>Динамічні субтитри Windows 11 показують розпізнане мовлення на екрані. Вони допомагають стежити за звуковим матеріалом без прослуховування. Диктування, навпаки, вводить текст у відкритий документ.</p><p class="note">Субтитри не замінюють введення відповіді в документ і не є перекладом самі собою.</p></div></template>
+<template data-theory-card><h2>Збільшити підписи, не лише значки</h2><figure><span class="pr4-theory-figure" role="img" aria-label="Спеціальні можливості → Розмір тексту"><span>Спеціальні можливості</span><span>Розмір тексту</span></span></figure><div><p>У Windows 11 відкрий «Параметри» → «Спеціальні можливості» → «Розмір тексту». Зміни повзунок і натисни «Застосувати». У Windows 10 шукай відповідний пункт у параметрах спеціальних можливостей на сторінці дисплея.</p><p class="note">Розмір тексту й масштаб дисплея — різні налаштування: масштаб також змінює розмір інших елементів.</p></div></template>
+<template data-theory-card><h2>Крапка та виправлення</h2><figure><span class="pr4-theory-figure" role="img" aria-label="«Крапка» → перевір → постав знак"><span>«Крапка»</span><span>перевір</span><span>постав знак</span></span></figure><div><p>Не всі мови розпізнають голосові команди пунктуації однаково. Якщо українською слово «крапка» з’явилося в тексті як слово, після диктування видали його і встав знак «.» з клавіатури.</p><p class="note">Прочитай текст уголос або очима й перевір великі літери, слова та пунктуацію.</p></div></template>
+<template data-theory-card><h2>Збереження та самоконтроль</h2><figure><span class="pr4-theory-figure" role="img" aria-label="Вимкни мікрофон → перечитай → збережи"><span>Вимкни мікрофон</span><span>перечитай</span><span>збережи</span></span></figure><div><p>Завершивши диктування, вимкни мікрофон. Назви документ «практична 1» і перевір усі три відповіді. Порівняй, що тобі зручніше і чому: диктувати чи друкувати.</p><p class="note">На спільному комп’ютері не промовляй особисті дані й не залишай увімкнений мікрофон.</p></div></template>
+<nav class="lw-foot pr4-theory-next" aria-label="Перехід між розділами"><span></span><a class="navbtn" id="voice-to-work" data-pr4-link-icon="work" href="#voice-work">Практична робота № 1 →</a></nav>
+</section>
+<section id="voice-work" class="grade9-stage lw-panel pr4-work" hidden aria-labelledby="voice-work-title">
+<p class="eyebrow">02 / Голосове введення</p><h2 id="voice-work-title" tabindex="-1">Практична робота № 1</h2>
+<article class="lw-panel city-practice-window">
+<div class="city-work-title"><span>Документ «практична 1»</span></div>
+<section class="guided-task-brief" aria-labelledby="voice-brief-title">
+<h3 id="voice-brief-title">Завдання: три відповіді в одному документі</h3>
+<p>Відповідай своїми словами. Продиктуй відповіді, перечитай їх, виправ розпізнавання й розділові знаки, а потім збережи документ під назвою <strong>практична 1</strong>.</p>
+<p>На сайті мікрофон не вмикається. Користуйся голосовим введенням у Google Документах або мікрофоном системної клавіатури. Не диктуй паролі, адреси чи інші особисті дані.</p>
+</section>
+<div class="pr4-workspace voice-workspace">
+<section class="pr4-box voice-steps" aria-labelledby="voice-steps-title">
+<h3 id="voice-steps-title">Як виконати</h3>
+<ol>
+<li><strong>Підготуй документ.</strong> У Chrome створи порожній Google Документ. Увійди лише в офіційному вікні Google, якщо потрібно. Дай назву <strong>практична 1</strong>.</li>
+<li><strong>Продиктуй.</strong> У документі вибери «Інструменти» → «Голосове введення» та мову «Українська». Натисни на мікрофон. Якщо браузер попросить дозволу, перевір адресу сайту. Говори по одному реченню в тихому місці. Після диктування вимкни мікрофон.</li>
+<li><strong>Перевір і відредагуй.</strong> Якщо «крапка» надрукувалася словом, видали це слово й постав знак клавіатурою. Перенеси три виправлені відповіді у відповідні поля праворуч або диктуй у них системною клавіатурою.</li>
+<li><strong>Збережи й зроби висновок.</strong> Перевір роботу внизу. Google Документ зберігається окремо; для локальної роботи можна зберегти текстовий файл.</li>
+</ol>
+<div class="pr4-actions"><a class="navbtn" href="https://docs.google.com/document/u/0/" target="_blank" rel="noopener noreferrer">Відкрити Google Документи (нова вкладка)</a><button type="button" id="voice-hint" class="navbtn">Підказка БІПа</button></div>
+<p><a href="https://support.google.com/docs/answer/4492226?hl=uk" target="_blank" rel="noopener noreferrer">Довідка Google: голосове введення</a>.</p><p>Якщо мікрофон недоступний, виконай редагування та самоконтроль у тренувальному режимі. Не позначай, що диктував, якщо не користувався голосом.</p>
+</section>
+<section class="pr4-box voice-draft" aria-labelledby="voice-draft-title">
+<h3 id="voice-draft-title">Твоя робота</h3>
+<label for="voice-mode">Як ти вводиш текст?</label>
+<select id="voice-mode"><option value="">Обери спосіб</option><option value="docs">Диктую в Google Документах</option><option value="system">Диктую системною клавіатурою</option><option value="rehearsal">Тренуюся без мікрофона</option></select>
+<label for="voice-name">Назва документа</label><input id="voice-name" maxlength="60" autocomplete="off" placeholder="практична 1">
+<label for="voice-a0">1. Для чого потрібні «Динамічні субтитри»?</label><textarea id="voice-a0" maxlength="1200" rows="3"></textarea>
+<label for="voice-a1">2. Як збільшити текст під піктограмами на робочому столі Windows?</label><textarea id="voice-a1" maxlength="1200" rows="3"></textarea>
+<label for="voice-a2">3. Як поставити крапку під час диктування в Google Документах?</label><textarea id="voice-a2" maxlength="1200" rows="3"></textarea>
+</section></div>
+<section class="pr4-box voice-edit" aria-labelledby="voice-edit-title">
+<h3 id="voice-edit-title">Перевір розпізнавання</h3>
+<p>У змодельованому чернетковому рядку виправ помилки й перетвори слово «крапка» на розділовий знак:</p>
+<label for="voice-edit">Рядок для редагування</label>
+<textarea id="voice-edit" maxlength="300" rows="2">розпізнаваня мовленя перетворює голос на текст крапка</textarea>
+</section>
+<section class="pr4-box voice-reflection" aria-labelledby="voice-reflection-title">
+<h3 id="voice-reflection-title">Самоконтроль</h3>
+<label for="voice-first">Чи вдалося розпізнати голос з першого разу?</label>
+<select id="voice-first"><option value="">Обери відповідь</option><option value="first">Так, з першого разу</option><option value="retry">Довелося повторити або виправити</option><option value="unavailable">Ні, розпізнавання не спрацювало</option><option value="no-mic">Не перевіряв: тренування без мікрофона</option></select>
+<label for="voice-reflect">Що було зручніше: диктувати чи друкувати? Поясни чому. Якщо не диктував, опиши, що довелося виправити в чернетці.</label>
+<textarea id="voice-reflect" maxlength="500" rows="3"></textarea>
+</section>
+<p class="note">Перевірка в порталі оцінює оформлення, виправлення зразка та виконання кроків. Зміст власних відповідей і роботу з мікрофоном перевіряє вчитель. Чернетка лишається в цій вкладці й переживає F5; вона не надсилається на сайт чи в Classroom.</p>
+<div class="pr4-actions"><button type="button" id="voice-check" class="btn">Перевірити й зарахувати</button><button type="button" id="voice-export" class="navbtn" disabled>Завантажити «практична 1.txt»</button></div>
+<p id="voice-note" role="status" class="note"></p><ul id="voice-feedback"></ul>
+</article>
+<nav class="adventure-footer actions" aria-label="Переходи практичної"><a class="navbtn" href="#voice-theory" data-pr4-link-icon="theory">← Теорія</a><a class="btn" href="#voice-control" data-pr4-link-icon="control">Контрольні питання →</a></nav>
+</section>
+<section id="voice-control" class="grade9-stage lw-panel pr4-control" hidden aria-labelledby="voice-control-title">
+<p class="eyebrow">03 / Самоперевірка</p><h2 id="voice-control-title" tabindex="-1">Контрольні питання</h2>
+<div id="voice-quiz"></div>
+<nav class="adventure-footer actions" aria-label="Переходи з контрольних питань"><a class="navbtn" href="#voice-work" data-pr4-link-icon="work">← Практична робота</a><a class="btn" href="#voice-result" data-pr4-link-icon="results">Результат →</a></nav>
+</section>
+<section id="voice-result" class="grade9-stage lw-panel pr4-results" hidden aria-labelledby="voice-result-title">
+<p class="eyebrow">04 / Підсумок</p><h2 id="voice-result-title" tabindex="-1">Результат практичної роботи</h2>
+<section class="lw-panel" aria-label="Розрахунок результату">
+<img id="voice-trophy" src="../assets/scenes/success.png" alt="" hidden>
+<p id="voice-result-score" class="pupil-mark"></p><p id="voice-result-mode"></p>
+<ul id="voice-breakdown"></ul><p id="voice-result-next"></p>
+<p>Це результат самоперевірки, не оцінка в журнал. Для перевірки надішли в Classroom свій Google Документ або файл так, як домовилися з учителем. Портал не надсилає роботу автоматично.</p>
+</section>
+<div class="adventure-footer actions"><a class="navbtn" href="#voice-control" data-pr4-link-icon="control">← Контрольні питання</a><button class="navbtn" type="button" id="voice-retry">Пройти ще раз</button><button class="navbtn" type="button" id="voice-reset">Скинути результат</button><a class="btn" href="progress.html#voice-progress">Мій поступ →</a></div>
+</section>
+</main></div>
+<div class="live-bip no-print" id="live-bip-root" data-grade9="true"></div>
+<!-- school-footer:begin -->
+<footer class="school-footer" aria-label="Про гімназію та авторські права">
+  <div class="school-footer-brand">
+    <span class="school-footer-emblem"><img src="../assets/school-56-logo.jpg?v=d481fcd3aaf89062" width="2047" height="1447" decoding="async" loading="lazy" alt="Емблема гімназії №56: Вивчай, відкривай, досліджуй"></span>
+    <div>
+      <p class="school-footer-kicker">Освітній портал «ЦифроПоміч»</p>
+      <p class="school-footer-title">Дніпровська гімназія №56 Дніпровської міської ради</p>
+    </div>
+  </div>
+  <div class="school-footer-rights">
+    <p><strong>© 2026 «ЦифроПоміч». Усі права захищено.</strong></p>
+  </div>
+</footer>
+<!-- school-footer:end -->
+</body></html>

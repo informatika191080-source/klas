@@ -1,0 +1,16 @@
+/* Voice work reuses the standalone practical shell and shared controls. */
+#root #voice-theory.grade9-stage{background:transparent;border:0;padding:0;box-shadow:none}
+.voice-work-page [hidden]{display:none!important}
+#root .voice-workspace{margin-block:.9rem}
+#root .voice-workspace>section,#root .voice-edit,#root .voice-reflection{min-width:0}
+#root .voice-edit,#root .voice-reflection{margin-block:.8rem}
+#root .voice-steps ol{margin:0;padding-inline-start:1.35rem}
+#root .voice-steps li{margin-block:.55rem}
+#root .voice-draft label,#root .voice-edit label,#root .voice-reflection label{display:block;font-weight:750;margin:.7rem 0 .25rem;color:#153769}
+#root :is(.voice-draft,.voice-edit,.voice-reflection) :is(input,select,textarea){display:block;width:100%;max-width:100%;min-width:0;min-height:44px;box-sizing:border-box;border:1px solid #7388ae;border-radius:10px;background:#fff;color:#162747;padding:.6rem .7rem;font-size:1rem}
+#root :is(.voice-draft,.voice-edit,.voice-reflection) textarea{resize:vertical;white-space:pre-wrap;min-height:4.5rem}
+#root #voice-note:empty,#root #voice-feedback:empty{display:none}
+#root #voice-result-score{width:fit-content;max-width:100%;white-space:normal}
+#root #voice-trophy{max-width:min(100%,470px);height:auto}
+#root #voice-reset.navbtn{--ctrl-fill:#fff6f3;--ctrl-border:#ce8f82;--ctrl-color:#76302a;--ctrl-depth:#eac4ba}
+#root #voice-work :is(select,input,textarea),#root #voice-result,#root #voice-progress{scroll-margin-top:104px}

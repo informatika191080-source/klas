@@ -11,7 +11,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, unquote_plus, urljoin, urlsplit, urlunsplit
 
-PAGES = ('index.html', 'game.html', 'progress.html', 'guide.html', 'python-list-step.html', 'practice04.html')
+PAGES = ('index.html', 'game.html', 'progress.html', 'guide.html', 'python-list-step.html', 'practice04.html', 'practice01.html')
 MOUNT = '/klas/'
 # Parse complete attribute tokens so text in quoted attribute values is never mistaken for another attribute.
 ATTR = re.compile(r'''\s+([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]*)))?''')

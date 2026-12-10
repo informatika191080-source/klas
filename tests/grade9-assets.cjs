@@ -10,11 +10,11 @@ const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/kl
   p.on('pageerror',e=>faults.push(e.message));
   p.on('request',r=>{if(r.url().startsWith(base+'/5/'))faults.push('Grade 5 dependency '+r.url());});
   p.on('response',r=>{if(r.url().startsWith(base+'/')&&r.status()>=400)faults.push(r.status()+' '+r.url());if(r.ok())responses.set(r.url(),r);});
-  for(const url of ['/9/','/9/guide.html','/9/progress.html','/9/practice04.html','/9/python-list-step.html','/9/game.html#theory','/9/game.html?lesson=02#sim','/9/game.html?lesson=03#practice']){
+  for(const url of ['/9/','/9/guide.html','/9/progress.html','/9/practice01.html','/9/practice04.html','/9/python-list-step.html','/9/game.html#theory','/9/game.html?lesson=02#sim','/9/game.html?lesson=03#practice']){
    await p.goto(base+url);
    await p.evaluate(()=>document.fonts.ready);
    const refs=await p.locator('link[rel=stylesheet],script[src]').evaluateAll(elements=>elements.map(e=>[e.tagName,e.href||e.src]));
-   assert.equal(refs.filter(([tag])=>tag==='LINK').length,url.includes('game.html')?6:url.includes('practice04.html')?8:/progress|python-list-step/.test(url)?5:4);
+   assert.equal(refs.filter(([tag])=>tag==='LINK').length,url.includes('game.html')?6:/practice0[14]\.html/.test(url)?8:/progress|python-list-step/.test(url)?5:4);
    for(const [,href] of refs){
     const u=new URL(href),v=u.searchParams.get('v');
     assert.match(v||'',/^[a-f0-9]{16}$/u);assert.equal(u.searchParams.has('release'),false);
@@ -30,6 +30,6 @@ const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/kl
   const bip=p.locator(':is([data-bip-open],[data-header-help]):visible').first();await bip.click();await p.locator('#bip-dialog [data-bip-action=locate]').click();
   assert(await p.evaluate(()=>Boolean(document.activeElement.closest('#practice'))));
   assert.deepEqual(faults,[]);
-  console.log(width,'six Grade 9 pages; all asset hashes, direct lesson routes, practice F5 and BIP verified');await p.close();
+  console.log(width,'seven Grade 9 pages; all asset hashes, direct lesson routes, practice F5 and BIP verified');await p.close();
  }));}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

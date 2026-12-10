@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
 const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/klas').replace(/\/$/,'');
-const paths=['/','/portal.html','/5/game.html','/5/materials/forest.html','/5/materials/space.html','/6/','/7/','/8/','/9/','/9/game.html?lesson=20','/9/progress.html','/9/guide.html','/9/practice04.html','/9/python-list-step.html'];
+const paths=['/','/portal.html','/5/game.html','/5/materials/forest.html','/5/materials/space.html','/6/','/7/','/8/','/9/','/9/game.html?lesson=20','/9/progress.html','/9/guide.html','/9/practice01.html','/9/practice04.html','/9/python-list-step.html'];
 (async()=>{
  const args=['--no-sandbox'];
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args,...(process.env.PLAYWRIGHT_PROXY?{proxy:{server:process.env.PLAYWRIGHT_PROXY}}:{})});
