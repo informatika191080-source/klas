@@ -60,13 +60,13 @@ const clean=(raw,base)=>{
  return base.every(b=>rows.some(r=>r.id===b.id))?rows:copy(base);
 };
 const defaults=()=>({docs:docs(),selected:'',tab:'Головна',mode:'print',modes:[],active:0,split:false,splitAt:50,pair:false,sync:false,zoom:[100,100,100],
- seen:[],saved:[],opened:[],fmt:'',ruler:true,marksShown:false,reflections:{},flags:{},seq:0,clip:null,copyStart:false,copyEnd:false});
+ seen:[],saved:[],opened:[],fmt:'',ruler:true,marksShown:false,pageFit:'width',reflections:{},flags:{},seq:0,clip:null,copyStart:false,copyEnd:false});
 const formats=['docx','txt','odt','rtf','pdf'];
 const strings=(x,list)=>Array.isArray(x)?[...new Set(x.filter(e=>list.includes(e)))]:[];
 function restore(raw){
  const d=defaults();
  if(!raw||typeof raw!=='object')return d;
- d.ruler=raw.ruler!==false;d.marksShown=raw.marksShown===true;
+ d.ruler=raw.ruler!==false;d.marksShown=raw.marksShown===true;d.pageFit=raw.pageFit==='paper'?'paper':'width';
  if(Array.isArray(raw.docs))d.docs=d.docs.map((base,i)=>clean(raw.docs[i],base));
  for(const k of ['split','pair','sync','copyStart','copyEnd'])d[k]=raw[k]===true;
  for(const k of ['seq','splitAt'])if(Number.isInteger(raw[k])&&raw[k]>=0&&raw[k]<100000000)d[k]=raw[k];
@@ -365,7 +365,7 @@ function mount(host,{n,btn,d,update,kind,onGuide=()=>{}}){
   ribbon.replaceChildren();tools.replaceChildren();statusTools.replaceChildren();views.replaceChildren();panes=[];
   fileTitle.textContent=(d.fmt?names[0]+'.'+d.fmt:names[d.active]+'.docx')+' · Документи';
   for(const [tab,label] of [['Файл','Файл'],['Головна','Основне'],['Подання','Подання']])button(ribbon,'tab-'+tab,label,()=>refresh('tab-'+tab,()=>{d.tab=tab;if(tab!=='Файл')d.fmt='';}),d.tab===tab);
-  root.dataset.mode=d.mode;root.dataset.tab=d.tab;root.dataset.marks=String(d.marksShown);
+  root.dataset.mode=d.mode;root.dataset.tab=d.tab;root.dataset.marks=String(d.marksShown);root.dataset.pageFit=d.pageFit;
   if(d.tab==='Файл'){
    const file=group(canCompare?'Зберегти як':'Зберегти копію');
    if(canFormats){
@@ -452,6 +452,9 @@ function mount(host,{n,btn,d,update,kind,onGuide=()=>{}}){
    else panel(d.active,names[d.active]);
   }
   if(oldCount===panes.length)panes.forEach((pane,i)=>{pane.area.scrollTop=offsets[i];});
+  if(d.tab!=='Файл'){
+   button(statusTools,'page-fit',d.pageFit==='paper'?'За шириною вікна':'Аркуш А4',()=>refresh('page-fit',()=>{d.pageFit=d.pageFit==='paper'?'width':'paper';}));
+  }
   if(d.tab!=='Файл'&&!d.pair){
    const zoom=n('select',null,statusTools,{'data-word':'status-zoom','aria-label':'Масштаб аркуша'});
    [100,125,150].forEach(v=>n('option',v+' %',zoom,{value:v}));zoom.value=d.zoom[d.active];zoom.onchange=()=>refresh('status-zoom',()=>{d.zoom[d.active]=Number(zoom.value);});

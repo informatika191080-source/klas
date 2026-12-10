@@ -317,3 +317,41 @@ body[data-city-preview][data-grade="5"] #root > .game-layout > main.academy-miss
   padding-inline:var(--core-adventure-inline-padding);
   border-inline-width:2px;
 }
+
+/* Desktop workspaces use the shared wide page rail. Limits on subtitles and
+   explanatory prose above remain intact; the tools themselves fill the row. */
+@media screen and (min-width:1000px){
+  body[data-city-preview][data-grade="5"] #root :is(main.academy-mission,main.lw-page,main.city-extra-sim):has(
+    .lesson-simulator[data-lesson-simulator],.city-extra-workspace, .city-practice-window,[data-isp-workspace]
+  ){padding-inline:clamp(.75rem,1.35vw,1.4rem)}
+  body[data-city-preview][data-grade="5"] #root .lesson-simulator[data-lesson-simulator],
+  body[data-city-preview][data-grade="5"] #root main .city-extra-workspace{
+    box-sizing:border-box;inline-size:100%;max-inline-size:100%;min-inline-size:0;
+  }
+  body[data-city-preview][data-grade="5"] #root .lesson-simulator :is(
+    #digital-class,#workspace,#messages-mission,#data-processes,#global-network,#communication-hub,#learning-resources,#slide-studio
+  ){
+    box-sizing:border-box;inline-size:100%;max-inline-size:100%;min-inline-size:0;
+  }
+  body[data-city-preview][data-grade="5"] #root .lesson-simulator :is(
+    .class-stations,.class-bins,.class-property-grid,.class-summary,.class-cards-bank,
+    .workbench,.msg-investigation,.msg-editor,.msg-broadcast,.msg-final-slides,
+    .dp-two,.dp-three,.dp-flow,.dp-slide-list,.dp-task>.dp-pane,.dp-slide-edit,
+    .net-fields,.net-browser,.net-results,.net-document,.net-task>fieldset,
+    .dl-desk,.dl-grid,.dl-explorer,.dl-editor,.dl-passport,.dl-save,
+    .com-service-map,.com-requests,.com-inbox,.com-support-grid,.com-two,.com-board,.com-call,.com-compose,
+    .lr-ocean,.lr-two,.lr-reader,.lr-water-model,.lr-notebook,.lr-report-banner,
+    .ss-work-window,.isp,.isp-columns
+  ){
+    box-sizing:border-box;inline-size:100%;max-inline-size:100%;min-inline-size:0;
+  }
+  body[data-city-preview][data-grade="5"] #root main .city-extra-workspace :is(
+    .m1-drive,.m2-net,.m3-chatapp,.m6-browser,.v4-scene,.v4-mail,.v4-map,.v4-folder,
+    .m1-call,.m2-call,.m3-report,.m6-talk,.v4-talk
+  ){
+    box-sizing:border-box;inline-size:100%;max-inline-size:100%;min-inline-size:0;
+  }
+  body[data-city-preview][data-grade="5"] #root .lw-page :is(
+    .lw-grid:has(.city-practice-window),.city-practice-window,.practice-product,.practice-pool,[data-isp-workspace],.isp-columns
+  ){box-sizing:border-box;inline-size:100%;max-inline-size:100%;min-inline-size:0}
+}

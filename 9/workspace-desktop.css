@@ -1,0 +1,27 @@
+/* Use the page's full rail for simulation and practice, without imposing
+   workroom spacing on theory, quizzes, results or phone layouts. */
+@media screen and (min-width:1000px){
+  body[data-city-preview][data-grade="9"] #root > .grade9-mission:has(
+    > :is(#sim,#practice,#voice-work,#pr4-work):not([hidden])
+  ){padding-inline:clamp(.75rem,1vw,1.1rem)}
+  body[data-city-preview][data-grade="9"] #root .grade9-mission > :is(#sim,#practice,#voice-work,#pr4-work){
+    box-sizing:border-box;inline-size:100%;max-inline-size:100%;min-inline-size:0;
+    margin-inline:0;padding-inline:clamp(.7rem,1vw,1rem);
+  }
+  body[data-city-preview][data-grade="9"] #root :is(#sim,#practice,#voice-work,#pr4-work) :is(
+    .rental-board,.rental-panels,[data-practice-card],.practice-form-grid,
+    .word07-workspace,.review06-grid,.sorting-workspace,.pr4-workspace
+  ){box-sizing:border-box;min-inline-size:0;inline-size:100%;max-inline-size:100%}
+  [data-grade9-lesson="07"] #root .word07-editor:not([data-page-fit="paper"]) .word07-scroll{
+    --word07-paper-width:100%;
+    --word07-paper-inset:clamp(1rem,3cqw,2.65rem);
+  }
+  [data-grade9-lesson="07"] #root .word07-editor:not([data-page-fit="paper"]) .word07-preview{
+    width:100%;
+  }
+}
+[data-grade9-lesson="07"] #root .word07-status-tools{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem}
+[data-grade9-lesson="07"] #root .word07-status-tools button[data-word="page-fit"]{display:none}
+@media screen and (min-width:1000px){
+  [data-grade9-lesson="07"] #root .word07-status-tools button[data-word="page-fit"]{display:inline-flex;align-items:center}
+}
