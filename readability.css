@@ -70,12 +70,12 @@ html body .container .stage .v4-status.bad {
   color: #702d31;
   border-color: #d39a91;
 }
-html body .container main.stage [id$='-feedback']:not(:empty) {
+html body .container main.stage [id$='-feedback']:not(#sim-byte-feedback):not(:empty) {
   background: #fff3e5;
   color: #6a3821;
   border-color: #dba774;
 }
-html body .container main.stage [id$='-feedback'] :is(p, h3, strong, small, .caps) {
+html body .container main.stage [id$='-feedback']:not(#sim-byte-feedback) :is(p, h3, strong, small, .caps) {
   color: #6a3821 !important;
 }
 html body .container .badge-item { color: #495477; background: #eef1f8; }

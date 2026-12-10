@@ -76,7 +76,6 @@
 #root .pr4-workspace .pr4-grid{grid-template-columns:minmax(0,1fr);margin:0}
 @media(min-width:950px){
  #root .pr4-workspace{grid-template-columns:repeat(2,minmax(0,1fr))}
- #root #pr4-code{height:clamp(11rem,35vh,21rem)}
 }
 #root .pr4-task-brief{margin-block:.85rem 0}
 #root .pr4-output-example{padding-top:.75rem;margin-top:.75rem;border-top:1px solid #becfe8}
@@ -107,4 +106,3 @@ body[data-city-preview][data-grade="9"] #root .lw-score.pr4-live-score{grid-temp
 }
 
 #root .pr4-reset-actions{margin-block:1rem}
-#root .pr4-reset-actions #pr4-reset{--ctrl-fill:#fff6f3;--ctrl-border:#ce8f82;--ctrl-color:#76302a;--ctrl-depth:#eac4ba}

@@ -647,8 +647,8 @@ button:disabled{cursor:default}
 @media print{
 .header,.mission-switcher,.mission-team,.portal-tools,.help-intro,.skip-link,.mission-feedback{display:none!important}
 }
-main.stage [id$="-feedback"]:empty{display:none}
-main.stage [id$="-feedback"]:not(:empty){display:block!important;border:1px solid #f5bd81;border-left:5px solid #f5bd81;background:#493a33;color:#fff1df;padding:15px 18px;border-radius:14px;margin:18px 0;line-height:1.55;font-size:16px}
+main.stage [id$="-feedback"]:not(#sim-byte-feedback):empty{display:none}
+main.stage [id$="-feedback"]:not(#sim-byte-feedback):not(:empty){display:block!important;border:1px solid #f5bd81;border-left:5px solid #f5bd81;background:#493a33;color:#fff1df;padding:15px 18px;border-radius:14px;margin:18px 0;line-height:1.55;font-size:16px}
 
 /* portal-world.css */
 :root{--world-gold:#ffe2a0;--world-mint:#75f4d5;--world-violet:#baabff;--world-blue:#90caff}
@@ -1138,12 +1138,12 @@ html body .container .stage .v4-status.bad {
   color: #702d31;
   border-color: #d39a91;
 }
-html body .container main.stage [id$='-feedback']:not(:empty) {
+html body .container main.stage [id$='-feedback']:not(#sim-byte-feedback):not(:empty) {
   background: #fff3e5;
   color: #6a3821;
   border-color: #dba774;
 }
-html body .container main.stage [id$='-feedback'] :is(p, h3, strong, small, .caps) {
+html body .container main.stage [id$='-feedback']:not(#sim-byte-feedback) :is(p, h3, strong, small, .caps) {
   color: #6a3821 !important;
 }
 html body .container .badge-item { color: #495477; background: #eef1f8; }

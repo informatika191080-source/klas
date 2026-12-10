@@ -11,4 +11,5 @@
  box-shadow:0 3px 0 #d9aa2f;
 }
 #root main .success-card .success-next:hover{background:#ffe17c!important}
+#root #sim-byte-feedback:not([hidden]){display:block!important}
 #root #sim-byte-feedback[hidden]{display:none!important}

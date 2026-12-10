@@ -200,3 +200,11 @@ body[data-city-preview] #root .lw-tabs button[aria-current="page"]{
   background:linear-gradient(145deg,#fff,var(--light,#d4eaff));
   color:#102656;
 }
+
+/* A destructive action looks the same in a lesson, practical work, or city finale. */
+body[data-city-preview] #root :is(button[data-lw="reset-result"],button[data-reset-finale],button#reset-adventure,button#pr4-reset){
+  --ctrl-fill:#fff6f3;
+  --ctrl-border:#ce8f82;
+  --ctrl-color:#76302a;
+  --ctrl-depth:#eac4ba;
+}

@@ -42,6 +42,7 @@
  box-shadow:0 3px 0 #d9aa2f;
 }
 #root main .success-card .success-next:hover{background:#ffe17c!important}
+#root #sim-byte-feedback:not([hidden]){display:block!important}
 #root #sim-byte-feedback[hidden]{display:none!important}
 
 /* 9/lesson02.css */
@@ -255,7 +256,7 @@ html[data-grade9-lesson="03"] #sim{scroll-margin-top:5rem}
 [data-grade9-lesson="20"] .sorting-editor{font-family:ui-monospace,monospace;line-height:1.5;resize:vertical;tab-size:4}
 [data-grade9-lesson="20"] .sorting-status:empty{display:none}
 [data-grade9-lesson="20"] .sorting-panel [hidden],[data-grade9-lesson="20"] .sorting-practice [hidden]{display:none!important}
-@media(min-width:850px){[data-grade9-lesson="20"] .sorting-workspace,[data-grade9-lesson="20"] .sorting-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:950px){[data-grade9-lesson="20"] .sorting-workspace,[data-grade9-lesson="20"] .sorting-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 [data-grade9-lesson="20"] .sorting-line-guide{border:1px solid #abc9e6;background:#f0f7ff;padding:1rem;border-radius:.8rem;color:#15335b}
 [data-grade9-lesson="20"] .sorting-line-guide h4{margin:.45rem 0}
 [data-grade9-lesson="20"] .sorting-indent{font-weight:700;margin-bottom:0}

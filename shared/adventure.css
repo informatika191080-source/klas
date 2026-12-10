@@ -7,7 +7,7 @@ body[data-city-preview][data-grade="9"] #root .shared-adventure-header .adventur
 body[data-city-preview][data-grade="9"] #root > .shared-adventure-header{
  display:flex!important;flex-wrap:nowrap;align-items:center;justify-content:space-between;
  position:sticky;top:max(0px,env(safe-area-inset-top));margin-bottom:18px;
- background:linear-gradient(145deg,#04163e,#0753a7);border:2px solid #b5eaff;overflow:visible;
+ background:var(--adventure-header-fill);border:2px solid #b5eaff;overflow:visible;
 }
 #root .shared-adventure-header .logo{color:#fff;text-decoration:none;flex-wrap:nowrap!important;min-width:0}
 #root .shared-adventure-header .logo>span{min-width:0}
@@ -85,3 +85,26 @@ body[data-city-preview][data-grade="9"] #root .grade9-mission :is(.grade9-stage,
   inline-size:16px;block-size:16px;display:block;
  }
 }
+
+/* Both guided Python routes share the same editor; other textareas are unaffected. */
+body[data-city-preview][data-grade="9"] #root textarea:is(#pr4-code,.sorting-editor){
+  display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;
+  min-height:10rem;padding:.7rem;border:1px solid #7388ae;border-radius:.65rem;
+  background:#fff;color:#162747;line-height:1.55;font-size:1rem;resize:vertical;tab-size:4;
+  font-family:ui-monospace,Consolas,monospace!important;
+  white-space:pre;overflow:auto;
+}
+body[data-city-preview][data-grade="9"] #root textarea:is(#pr4-code,.sorting-editor)::placeholder{
+  font-family:inherit!important;
+}
+@media(min-width:950px){
+  body[data-city-preview][data-grade="9"] #root textarea:is(#pr4-code,.sorting-editor){
+    height:clamp(11rem,35vh,21rem);
+  }
+}
+#root .guided-task-brief{
+  min-width:0;padding:clamp(.65rem,2vw,1.25rem);margin:.85rem 0 0;
+  border:1px solid #becfe8;border-radius:1rem;background:#f4f8ff;color:#162747;
+}
+#root .guided-task-brief h3{margin:0 0 .5rem}
+#root .guided-task-brief p:last-child{margin-bottom:0}

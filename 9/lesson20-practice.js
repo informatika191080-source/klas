@@ -44,9 +44,13 @@ function usesMethod(code,i){
 tasks.forEach((t,i)=>{
  const steps=window.CyfroSortingGuide[i],j=s.jobs[i],p=n('article',null,null,{class:'lw-panel city-practice-window sorting-practice','data-practice-card':i,id:'sorting-task-'+i});
  pagerHost.before(p);p.hidden=i!==active;tabs[i].setAttribute('aria-controls',p.id);
- n('small','Робота '+(i+1)+' із 2',p);
- n('h3',t.title,p);
- n('p','Напиши програму, яка зчитує '+t.size+' дійсних чисел, упорядковує їх за незростанням методом '+(i?'обміну':'вибору')+' і виводить впорядкований список. Однакові числа мають зберегтися. Вбудовані sort() і sorted() тут не використовуй.',p);
+ const brief=n('section',null,p,{class:'guided-task-brief','aria-label':'Умова та зразок'});
+ n('small','Робота '+(i+1)+' із 2',brief);
+ n('h3',t.title,brief);
+ n('p','Напиши програму, яка зчитує '+t.size+' дійсних чисел, упорядковує їх за незростанням методом '+(i?'обміну':'вибору')+' і виводить впорядкований список. Однакові числа мають зберегтися. Вбудовані sort() і sorted() тут не використовуй.',brief);
+ n('h4','Зразок для самоперевірки',brief);
+ n('pre','Вхідні дані: '+t.sample+'\nВідсортований список: ['+expected(t.sample).join(', ')+']',brief,{class:'sorting-example'});
+ n('p','Це приклад виводу, а не код для редактора.',brief);
  const grid=n('div',null,p,{class:'sorting-workspace'});
  const left=n('section',null,grid);
  const guide=n('section',null,left,{class:'sorting-line-guide','aria-labelledby':'sorting-line-title-'+i});
@@ -55,9 +59,6 @@ tasks.forEach((t,i)=>{
  const instructions=n('ul',null,guide,{class:'sorting-step-points'});
  const guideDone=n('p','Звір вивід зі зразком. Можеш змінити вхідні числа й запустити програму ще раз. Для бала натисни «Перевірити й зарахувати».',guide);
  const indentText=n('p',null,guide,{class:'sorting-indent'});
- n('h4','Зразок для самоперевірки',left);
- n('pre','Вхідні дані: '+t.sample+'\nВідсортований список: ['+expected(t.sample).join(', ')+']',left,{class:'sorting-example'});
- n('p','Це приклад виводу, а не код для редактора.',left);
  const right=n('section',null,grid);
  const label=n('label','Код Python',right);
  const editor=n('textarea',null,label,{spellcheck:'false',rows:'12',maxlength:'10000',class:'sorting-editor','data-sort-code':String(i),placeholder:'# Напиши свою програму тут','aria-describedby':'sorting-line-title-'+i});

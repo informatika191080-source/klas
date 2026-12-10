@@ -56,6 +56,6 @@ button:disabled{cursor:default}
 @media print{
 .header,.mission-switcher,.mission-team,.portal-tools,.help-intro,.skip-link,.mission-feedback{display:none!important}
 }
-main.stage [id$="-feedback"]:empty{display:none}
-main.stage [id$="-feedback"]:not(:empty){display:block!important;border:1px solid #f5bd81;border-left:5px solid #f5bd81;background:#493a33;color:#fff1df;padding:15px 18px;border-radius:14px;margin:18px 0;line-height:1.55;font-size:16px}
+main.stage [id$="-feedback"]:not(#sim-byte-feedback):empty{display:none}
+main.stage [id$="-feedback"]:not(#sim-byte-feedback):not(:empty){display:block!important;border:1px solid #f5bd81;border-left:5px solid #f5bd81;background:#493a33;color:#fff1df;padding:15px 18px;border-radius:14px;margin:18px 0;line-height:1.55;font-size:16px}
 

@@ -67,7 +67,6 @@
 }
 
 #root #theory.grade9-stage{background:transparent;border:0;padding:0;box-shadow:none}
-#root .grade9-mission .lw-tabs button{min-height:44px}
 /* Avoid translucent transitional content over readable lesson text. */
 #live-bip-root[data-grade9] .live-bip-panel{animation:none;opacity:1;background:#102f68}
 /* The shared assistant's secondary label was designed on a dark plate.

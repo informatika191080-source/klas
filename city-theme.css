@@ -1,8 +1,10 @@
+/* Common adventure shell: use the Grade 5 palette in all classes. */
+body[data-city-preview]{--adventure-header-fill:linear-gradient(155deg,#04163e,#0753a7)}
 
 /* Shared visual layer; existing simulator internals remain intact. */
 body[data-city-preview]{background:#9fcaff var(--city-bg) center top/cover fixed no-repeat;color:#081b53;color-scheme:light;font-family:Roboto,Arial,sans-serif}
 body[data-city-preview] .container{max-width:1600px}
-body[data-city-preview] .header{background:linear-gradient(145deg,#04163e,#0753a7);color:white;border-radius:22px;padding:16px;box-shadow:0 8px 20px #16488b55}
+body[data-city-preview] .header{background:var(--adventure-header-fill);color:white;border-radius:22px;padding:16px;box-shadow:0 8px 20px #16488b55}
 body[data-city-preview] .header .logo{color:white!important}
 body[data-city-preview] .header .logo small{color:#e2f4ff!important}
 body[data-city-preview] .logo-icon{background:var(--city-logo) center/contain no-repeat!important;color:transparent!important;box-shadow:none;border:0}
@@ -98,7 +100,7 @@ body[data-city-preview] .lw-tabs button[data-lw="tab4"]{grid-column:5;grid-row:1
 body[data-city-preview] .city-menu-toggle{display:none}
 @media(min-width:900px){
 body[data-city-preview][data-grade="5"] #root{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start;padding:16px;max-width:1600px}
-body[data-city-preview][data-grade="5"] #root>.student-header{grid-column:1;grid-row:1/span 2;position:sticky;top:16px;display:flex!important;flex-direction:column;align-items:stretch;min-height:calc(100dvh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;background:linear-gradient(155deg,#04163e,#0753a7);margin:0}
+body[data-city-preview][data-grade="5"] #root>.student-header{grid-column:1;grid-row:1/span 2;position:sticky;top:16px;display:flex!important;flex-direction:column;align-items:stretch;min-height:calc(100dvh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--adventure-header-fill);margin:0}
 body[data-city-preview][data-grade="5"] #root>.student-header .logo{flex:0 0 auto!important;white-space:normal}
 body[data-city-preview][data-grade="5"] #root>.student-header .toplinks{display:flex!important;flex-direction:column;align-items:stretch;flex:0 0 auto!important;margin-top:20px;gap:10px}
 body[data-city-preview][data-grade="5"] #root>.student-header .toplinks .navbtn{flex-direction:row;justify-content:flex-start;text-align:left;min-height:52px}
