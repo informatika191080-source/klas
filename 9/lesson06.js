@@ -20,7 +20,12 @@ c.cards.forEach(([title,diagram,body,tip])=>{
  const t=n('template',null,$('theory-reference'),{'data-theory-card':''}),f=t.content;
  n('h2',title,f);
  const figure=n('figure',null,f),scheme=n('div',null,figure,{class:'review06-scheme',role:'img','aria-label':diagram});
- diagram.split(/ → | · | \+ | ≠ /).forEach(part=>n('span',part,scheme));
+ const parts=diagram.split(/ (→|·|\+|≠) /);
+ for(let i=0;i<parts.length;i+=2){
+  const row=n('p',null,scheme,{class:'review06-scheme-step'});
+  if(i)n('span',' '+parts[i-1]+' ',row,{class:'review06-scheme-connector','aria-hidden':'true'});
+  n('span',parts[i],row);
+ }
  const article=n('div',null,f);n('p',body,article);n('p',tip,article,{class:'note'});
 });
 const titles=['Підготуй сумісний пакет','Звільни місце без втрати роботи','Передай оголошення без звуку'];

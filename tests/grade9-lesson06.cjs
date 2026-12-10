@@ -14,7 +14,21 @@ try{await Promise.all((process.env.WIDTHS||'320,390,768,1440').split(',').map(Nu
  A.equal(await L('#voice-catalog').evaluate(e=>e.nextElementSibling.dataset.adventureCard),'software-review');
  await p.evaluate(()=>localStorage.setItem(window.CyfroLesson21.key,'{"schema":2,"opened":true}'));
  await card.locator('.adventure-card-button').click();await L('#theory').waitFor();
- for(let i=1;i<=8;i++){await wait('#theory-position',i+' із 8');await fit();if(i<8)await btn('Наступна картка').click();}
+ for(let i=1;i<=8;i++){
+  await wait('#theory-position',i+' із 8');await fit();
+  const diagram=L('#theory-art .review06-scheme');
+  const readable=await diagram.evaluate(el=>{
+   const rows=[...el.querySelectorAll('.review06-scheme-step')];
+   const boxes=rows.map(r=>r.getBoundingClientRect());
+   return {name:el.getAttribute('aria-label'),text:el.textContent,rows:rows.length,
+    separated:boxes.every((b,j)=>b.width>0&&b.height>0&&(j===0||b.top>=boxes[j-1].bottom))};
+  });
+  A.equal(readable.text.trim(),readable.name,'Diagram text must retain all separators, even when copied');
+  A.ok(readable.rows>=3&&readable.separated,'Diagram labels must be on separate, visible rows at '+w);
+  if(i===7)A.equal(readable.text,'Офіційне джерело → перевірка → рішення');
+  if(i===8)A.equal(readable.text,'Текст · введення · звук');
+  if(i<8)await btn('Наступна картка').click();
+ }
  await p.reload();await wait('#theory-position','8 із 8');await L('#theory-next').click();
  async function sim(wrong=false){
   if(wrong){await L('[data-review-package="1"]').click();await L('[data-review-select="1"]').click();

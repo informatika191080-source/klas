@@ -12,5 +12,6 @@
 [data-grade9-lesson="06"] .review06-risk label{display:grid;grid-template-columns:1.35rem minmax(0,1fr);align-items:start;gap:.45rem;padding:.45rem;border:1px solid #b4cfee;border-radius:.7rem;background:#f4faff;color:#17376b}
 [data-grade9-lesson="06"] .review06-risk input{width:1.15rem;height:1.15rem;margin:.2rem 0 0}
 [data-grade9-lesson="06"] .review06-scheme{width:min(100%,30rem);display:grid;gap:.6rem;background:#e3f3ff;border:1px solid #a3c8ee;border-radius:1rem;padding:clamp(.6rem,2vw,1.25rem);color:#153769}
-[data-grade9-lesson="06"] .review06-scheme span{padding:.55rem;background:#fff;border-radius:.55rem;overflow-wrap:anywhere;text-align:center;font-weight:800}
+[data-grade9-lesson="06"] .review06-scheme .review06-scheme-step{margin:0;padding:.55rem;background:#fff;border-radius:.55rem;overflow-wrap:anywhere;text-align:center;font-weight:800}
 [data-grade9-lesson="06"] #theory .lw-card figure{min-width:0}
+[data-grade9-lesson="06"] .review06-scheme-connector{color:#315d91}
