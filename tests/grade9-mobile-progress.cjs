@@ -11,7 +11,7 @@ const opts=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,a
   await p.goto(base+'/9/progress.html');
   await p.evaluate(zoom=>{document.documentElement.style.fontSize=zoom+'%';},zoom);
   const lines=p.locator('.pupil-lesson h3 a');
-  A.equal(await lines.count(),7);
+  A.equal(await lines.count(),8);
   const rects=await lines.evaluateAll(links=>links.map(a=>{
    const r=a.getBoundingClientRect(), box=a.closest('.pupil-lesson').getBoundingClientRect();
    return {fragments:a.getClientRects().length,display:getComputedStyle(a).display,fits:r.left>=box.left-.5&&r.right<=box.right+.5&&a.scrollWidth<=a.clientWidth+.5};

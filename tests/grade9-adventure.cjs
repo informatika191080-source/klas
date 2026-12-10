@@ -137,7 +137,7 @@ await p.getByRole('button',{name:'Попередня практична робо
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
 await click('[data-route=progress]');
 console.log(width,await txt('#result-heading'),await txt('#g9-pending'));assert(!(await txt('#result-heading')).includes('поточний'));
-await p.goto(base+'/9/progress.html');await wait('#g9Completed','1 із 7');
+await p.goto(base+'/9/progress.html');await wait('#g9Completed','1 із 8');
 await p.goto(base+'/9/game.html#sim');await wait('#sim-trophy-title','Симулятор завершено!');
 await click('#sim-replay');await wait('#sim-activities-count','0 із 3');
 await wait('#g9-part-sim','50%');

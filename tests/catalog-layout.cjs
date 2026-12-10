@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
 const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/klas').replace(/\/$/,'');
 const paths=['/5/game.html#topics','/5/game.html#city','/9/'];
 const key='cyfropomich.catalog-layout.v1';
-const expectedCounts=[11,8,9];
+const expectedCounts=[11,8,10];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox'],...(process.env.PLAYWRIGHT_PROXY?{proxy:{server:process.env.PLAYWRIGHT_PROXY}}:{})});
  try{for(const w of (process.env.WIDTHS||'320,390,768,1024,1440').split(',').map(Number)){

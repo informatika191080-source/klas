@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 380" role="img" aria-labelledby="title desc">
+<title id="title">Навчальна схема вікна текстового процесора</title>
+<desc id="desc">Угорі вкладки й стрічка, посередині документ, унизу рядок стану й масштаб.</desc>
+<rect x="8" y="8" width="504" height="364" rx="20" fill="#f5faff" stroke="#6591bf" stroke-width="3"/>
+<path d="M28 10h464q18 0 18 18v32H10V28q0-18 18-18z" fill="#245b91"/>
+<g font-family="Arial,sans-serif" font-size="19" font-weight="700">
+<text x="31" y="44" fill="white">Документ · текстовий процесор</text>
+<rect x="24" y="71" width="123" height="37" rx="8" fill="#d2ebff"/><text x="39" y="95" fill="#173e64">Основне</text>
+<text x="166" y="95" fill="#173e64">Вставлення</text><text x="319" y="95" fill="#173e64">Подання</text>
+<rect x="25" y="119" width="470" height="62" rx="8" fill="#e0eefb" stroke="#93b7da"/>
+<path d="M183 128v44m141-44v44" stroke="#80a4c7" stroke-width="2"/>
+<text x="36" y="157" fill="#19446c">Буфер обміну</text><text x="206" y="157" fill="#19446c">Шрифт</text><text x="351" y="157" fill="#19446c">Абзац</text>
+<rect x="137" y="198" width="246" height="120" rx="7" fill="white" stroke="#aac4e0" stroke-width="2"/>
+<text x="177" y="228" fill="#19446c">Сторінка документа</text>
+<path d="M171 250h140m-140 18h166m-166 18h112" stroke="#739ec5" stroke-linecap="round" stroke-width="5"/>
+<rect x="25" y="334" width="470" height="27" rx="7" fill="#e0eefb"/>
+<text x="37" y="353" fill="#173e64" font-size="16">Рядок стану</text><text x="353" y="353" fill="#173e64" font-size="16">Масштаб 100%</text>
+</g></svg>
