@@ -74,10 +74,10 @@ const widths=(process.env.WIDTHS||'390,1440').split(',').map(Number);
   await visible.waitFor({state:'hidden'});
   const root9=base+'/9/';
   await p.goto(root9);
-  const routes9=await p.evaluate(()=>CyfroGrade9Lessons.map(x=>[x.url,x.config.key,x.config.length,x.config.quiz.map(q=>q.answer)]));
-  for(const [url,key,length,answers] of routes9){
+  const routes9=await p.evaluate(()=>CyfroGrade9Lessons.map(x=>[x.url,x.config.key,x.config.length,x.config.quiz.map(q=>q.answer),x.config.jobCount||2]));
+  for(const [url,key,length,answers,count] of routes9){
    await p.goto(root9+url+'#progress');
-   await p.evaluate(([key,length,answers])=>localStorage.setItem(key,JSON.stringify({schema:2,opened:true,theory:true,sim:Array(length).fill(true),simBest:100,begun:true,answers,jobs:[{best:100,attempts:1},{best:100,attempts:1}]})),[key,length,answers]);
+   await p.evaluate(([key,length,answers,count])=>localStorage.setItem(key,JSON.stringify({schema:2,opened:true,theory:true,sim:Array(length).fill(true),simBest:100,begun:true,answers,jobs:Array.from({length:count},()=>({best:100,attempts:1}))})),[key,length,answers,count]);
    await p.reload();
    const before=await storage();
    await result();assert.deepEqual(await storage(),before);

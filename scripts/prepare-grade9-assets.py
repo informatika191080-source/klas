@@ -12,7 +12,7 @@ def main() -> int:
     args = p.parse_args()
     scripts = Path(__file__).resolve().parent
     opts = ["--check"] if args.check else []
-    for task in ("build-grade9-css.py", "stamp-grade9-assets.py"):
+    for task in ("build-grade9-css.py", "build-grade9-game-entry.py", "stamp-grade9-assets.py"):
         result = subprocess.run([sys.executable, str(scripts / task), *opts], check=False)
         if result.returncode:
             return result.returncode

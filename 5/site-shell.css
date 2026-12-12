@@ -95,16 +95,8 @@ body[data-city-preview][data-grade="5"] #root > .student-header .nav-icon {
   body[data-city-preview][data-grade="5"] #root > .student-header .toplinks {display:flex!important; width:auto}
   body[data-city-preview][data-grade="5"] #root > .student-header .city-menu-toggle {display:none}
 }
-body[data-city-preview][data-grade="5"] #root .game-layout > .mission-switcher{
-  display:block;
-  order:-1;
-  width:100%;
-  margin:0;
-  color:#163b78;
-  background:#eef7ff;
-  border:1px solid #b3d5ff;
-  box-shadow:0 3px 0 #b0cff0;
-}
+/* The class header and the city map already provide these destinations. */
+body[data-city-preview][data-grade="5"] #root .game-layout > .mission-switcher{display:none}
 body[data-city-preview][data-grade="5"] #root .mission-switcher > summary{
   list-style:none;
   min-height:44px;
@@ -369,3 +361,13 @@ body[data-city-preview][data-grade="5"] #root article.mission-card .adventure-ca
   body[data-city-preview][data-grade="5"] #live-bip-root .live-bip-launch{display:none!important}
   body[data-city-preview][data-grade="5"] #live-bip-root .live-bip-panel{bottom:0;max-height:calc(100dvh - 105px)}
 }
+
+/* Device-level backup belongs to progress rather than the site footer. */
+body[data-city-preview][data-grade="5"] #root main > .portal-tools{
+  margin:1rem 0 0;
+  padding:clamp(.75rem,2vw,1.1rem);
+  color:#18365f;
+  text-align:start;
+}
+body[data-city-preview][data-grade="5"] #root main > .portal-tools > p{margin:0 0 .5rem}
+body[data-city-preview][data-grade="5"] #root main > .portal-tools .portal-tool-buttons{flex-wrap:wrap}

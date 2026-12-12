@@ -62,13 +62,14 @@ const colors=async l=>l.evaluate(e=>{
   await go('/9/');
   const art=p.locator(cardSymbol);
   await art.evaluate(x=>x.decode());
-  A.ok((await art.boundingBox()).height>100);
+  A.equal(await art.locator('xpath=ancestor::*[@data-catalog-layout][1]').getAttribute('data-catalog-layout'),'compact');
+  A.ok((await art.boundingBox()).height>=60,'The compact cover must still show the illustration');
   A.ok(await art.evaluate(e=>e.getBoundingClientRect().top>e.parentElement.querySelector('.card-status-pill').getBoundingClientRect().bottom));
   A.equal(await p.locator('[data-adventure-card=os] .card-status-pill svg').count(),1);
   const lessons=[...new Set(await p.locator('.adventure-card-button').evaluateAll(links=>links.map(a=>new URL(a.href).search)))];
   for(const query of lessons){
    await go('/9/game.html'+query+'#theory');await checkTabs();
-   A.equal(await p.locator('[data-bip-open]').isVisible(),width>=1540,'Grade 9 floating help visibility');
+   A.equal(await p.locator('.live-bip-launch[data-bip-open]').isVisible(),false,'Use the header help, not a duplicate floating launcher');
    const opener=p.locator(':is([data-header-help],[data-bip-open]):visible').first();
    await opener.click();
    A.ok(await p.locator('#bip-dialog').isVisible());

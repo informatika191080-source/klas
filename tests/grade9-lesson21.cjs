@@ -16,7 +16,7 @@ try{await Promise.all(widths.map(async width=>{
  await p.goto(base+'/9/');const card=loc('[data-adventure-card=search]');
  await card.waitFor();A.match(await card.innerText(),/Пригода 21/);
  await card.locator('img').evaluate(e=>e.decode());
- await p.evaluate(()=>localStorage.setItem(window.CyfroLesson20.key,'{"schema":2,"opened":true}'));
+ const unrelatedKey=await p.evaluate(()=>{const key=window.CyfroLesson20.key;localStorage.setItem(key,'{"schema":2,"opened":true}');return key;});
  await card.locator('.adventure-card-button').click();
  for(let i=1;i<=8;i++){await visible('#theory-position',i+' із 8');await fit();if(i<8)await btn('Наступна картка').click();}
  await p.reload();await visible('#theory-position','8 із 8');await loc('#theory-next').click();
@@ -72,7 +72,7 @@ try{await Promise.all(widths.map(async width=>{
  await p.goto(base+'/9/progress.html');await visible('.pupil-lesson:has(a[href*="lesson=21"])','Підсумок: 12 із 12');
  await p.goto(base+'/9/game.html?lesson=21#progress');p.once('dialog',d=>d.accept());await loc('#reset-adventure').click();
  await p.waitForURL('**/game.html?lesson=21#theory');await visible('#theory-position','1 із 8');
- A.equal(await p.evaluate(()=>localStorage.getItem(window.CyfroLesson20.key)),'{"schema":2,"opened":true}');
+ A.equal(await p.evaluate(key=>localStorage.getItem(key),unrelatedKey),'{"schema":2,"opened":true}');
  A.deepEqual(faults,[]);await p.close();console.log(width+' px: full learner path, 6 Python programs, correct/incorrect branch, F5, 12/12 and isolated reset');
 }));}finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -64,12 +64,16 @@
  const theory=get('theory'), controlPanel=get('control'), resultPanel=get('results'), go=get('to-practice');
  const stageLinks=[...document.querySelectorAll('[data-pr4-stage]')];
  const readKey=P.KEY+':theory', pageKey=readKey+':page';
- let theoryReady=started(), theoryPage=0;
- try{theoryReady ||= localStorage.getItem(readKey)==='1';theoryPage=Number(sessionStorage.getItem(pageKey)||0);}catch{}
+ let theoryReady=false, theoryPage=0;
+ try{
+  const savedTheory=localStorage.getItem(readKey);
+  // The old sequence blocked work until theory was read. Preserve that evidence
+  // for pre-existing drafts, but do not infer completion from newly direct work.
+  theoryReady=savedTheory==='1'||(savedTheory===null&&started());
+  theoryPage=Number(sessionStorage.getItem(pageKey)||0);
+ }catch{}
  const control=C.connected(get('quiz-body'),started(),()=>{syncControl();result();});
  function syncControl(){
-  stageLinks.find(link=>link.dataset.pr4Stage==='control').setAttribute('aria-disabled',String(!theoryReady));
-  stageLinks.find(link=>link.dataset.pr4Stage==='work').setAttribute('aria-disabled',String(!theoryReady));
   get('control-download').hidden=!C.complete(control.s);
  }
  get('control-download').addEventListener('click',control.download);
@@ -83,7 +87,7 @@
    try{localStorage.setItem(readKey,'1');}catch{}
   }
   syncControl();
-  get('theory-intro').textContent=theoryReady?'Можеш перейти до практичної або повернутися до потрібної картки.':'Спочатку пригадай, як працювати зі списками. Після останньої картки відкриється практична.';
+  get('theory-intro').textContent=theoryReady?'Можеш перейти до практичної або повернутися до потрібної картки.':'Спочатку пригадай, як працювати зі списками. До практичної можна перейти в будь-який момент.';
  }
  const theoryPager=window.CyfroAdventure.theory(theory,{index:theoryPage,onPage(i){
   theoryPage=i;theoryControls();
@@ -106,7 +110,7 @@
  function guideView(){
   const d=drafts[index], steps=allSteps(),step=currentStep(),done=!step;
   work.dataset.verified=String(d.verified);
-  get('step-count').textContent='Перевірено '+d.verified+' із '+steps.length+' рядків';
+  get('step-count').textContent='Перевірено рядків: '+d.verified+' із '+steps.length;
   checkLine.hidden=done;
   get('new-attempt').textContent=done?'Пройти завдання ще раз':'Почати спочатку';
   get('restore-attempt').hidden=!d.backup;
@@ -188,6 +192,8 @@
   get('restore-all').hidden=!drafts.some(d=>d.backup);
  }
  function store(){
+  // Store explicit incomplete state before a new direct-route draft is saved.
+  try{if(!theoryReady&&localStorage.getItem(readKey)===null)localStorage.setItem(readKey,'0');}catch{}
   const saved=P.save(drafts,index);
   if(!saved){message.textContent='Браузер не зберіг чернетку. Завантаж файл .py, щоб не втратити код.';return;}
   saved.forEach((d,i)=>{if(i!==index)drafts[i]=d;});
@@ -233,7 +239,7 @@
  function fromHash(scroll=false){
   const hash=location.hash;
   const isWork=['#pr4-work','#4-1','#4-2'].includes(hash);
-  const view=hash==='#pr4-results'?'results':!theoryReady?'theory':isWork?'work':hash==='#pr4-control'?'control':'theory';
+  const view=hash==='#pr4-results'?'results':isWork?'work':hash==='#pr4-control'?'control':'theory';
   const views={theory,control:controlPanel,work,results:resultPanel};
   for(const [name,section] of Object.entries(views))section.hidden=name!==view;
   for(const a of stageLinks){
@@ -264,7 +270,7 @@
  taskButtons.forEach((button,i)=>button.addEventListener('click',()=>selectTask(i)));
  stageLinks.forEach(a=>a.addEventListener('click',()=>{
   const stage=a.dataset.pr4Stage;
-  if(active||a.getAttribute('aria-disabled')==='true')return;
+  if(active)return;
   const next={theory:'#pr4-theory',control:'#pr4-control',work:'#pr4-work',results:'#pr4-results'}[stage];
   if(location.hash===next)fromHash(true);else location.hash=next;
  }));
@@ -272,7 +278,7 @@
  get('theory-intro').tabIndex=-1;
  let bipOpen=false,bipOrigin=null,bipDemo=null;
  stageLinks[0].dataset.ready='true';
- fromHash(location.hash==='#pr4-results'||(theoryReady&&['#pr4-work','#4-1','#4-2'].includes(location.hash)));
+ fromHash(['#pr4-results','#pr4-control','#pr4-work','#4-1','#4-2'].includes(location.hash));
  result();
  editor.addEventListener('input',()=>{
   if(active)return;
@@ -322,7 +328,7 @@
  const view=window.CyfroVisual;
  function helpContext(){
   if(bipDemo)return {title:'Крок · Список Python',text:bipDemo.text,target:bipDemo.target};
-  if(!theory.hidden)return {title:'Теорія',text:'Прочитай пояснення і перегортай картки кнопками під ним. Після останньої відкриється практична.',target:theory.querySelector('#theory-title')};
+  if(!theory.hidden)return {title:'Теорія',text:'Прочитай пояснення і перегортай картки кнопками під ним. До практичної можна перейти в будь-який момент.',target:theory.querySelector('#theory-title')};
   if(!controlPanel.hidden)return {title:'Контрольні питання',text:'Обери відповідь самостійно. Після кожної відповіді буде пояснення. Шість контрольних питань дають 30% підсумкової оцінки; незавершені відповіді збережуться.',target:controlPanel.querySelector('[data-quiz-answer]:not(:disabled),#quiz-begin,[data-quiz-next]')||get('control-title')};
   if(!resultPanel.hidden)return {title:'Результат',text:'Тут зберігається твій найкращий результат. «Пройти ще раз» повертає на початок, не стираючи бал.',target:get('replay')};
   const step=currentStep();

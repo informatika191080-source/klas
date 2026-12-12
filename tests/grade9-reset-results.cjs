@@ -11,8 +11,8 @@ const opts=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,a
    p.on('pageerror',e=>errors.push(e.message));
    for(const id of ['01','02','03','04','06','07','20','21']){
     const url=base+'/9/game.html?lesson='+id;
-    await p.goto(url+'#progress');
-    await p.locator('#reset-adventure').waitFor();
+    await p.goto(base+'/9/');
+    await p.locator('[data-adventure-card]').last().waitFor();
     const expected=await p.evaluate(id=>{
      const all=window.CyfroGrade9Lessons.map(l=>l.config),c=window.CyfroGrade9Lessons.find(l=>l.id===id).config;
      const program='cyfropomich/9/practice04-lists-v1';
@@ -24,7 +24,7 @@ const opts=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,a
      const unaffected=[...all.filter(v=>v.key!==c.key).map(v=>v.key),program];
      return {key:c.key,oldKey:c.oldKey,unaffected:Object.fromEntries(unaffected.map(k=>[k,localStorage.getItem(k)]))};
     },id);
-    await p.reload();
+    await p.goto(url+'#progress');
     await p.locator('#result-heading').getByText(/12 із 12/).waitFor();
     const cancel=p.waitForEvent('dialog').then(async d=>{A.match(d.message(),/Бали.*Інші пригоди/);await d.dismiss();});
     await Promise.all([cancel,p.locator('#reset-adventure').click()]);

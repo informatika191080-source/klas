@@ -368,3 +368,9 @@ body[data-city-preview][data-grade="5"] #root .final-feature button:disabled{
   cursor:not-allowed;
   box-shadow:none;
 }
+
+/* This privacy notice sits on the white chat surface, not inside a bubble. */
+html body .container .stage .m3-chatapp > .m3-mute {
+  color:#173762;
+  font-size:14px;
+}

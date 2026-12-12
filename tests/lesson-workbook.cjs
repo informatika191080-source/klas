@@ -21,7 +21,7 @@ const id='slide-studio',s=api.get(id),u=units[id];s.jobs[0].best=100;s.jobs[0].a
 simulator={stage:0,errors:0,finished:false};
 s.answers=Array.from({length:12},(_,i)=>api.question(u,i).answer);
 s.tab=4;
-const pending=api.view(id);assert(pending.includes('Тест: 12 із 12 відповідей, 12 правильних'));
+const pending=api.view(id);assert(pending.includes('Тест: 12 із 12 відповідей. Правильних відповідей: 12'));
 assert(pending.includes('залишилося виконати: симулятор'));
 assert(!pending.includes('виконай дві роботи, симулятор і тест'));
 simulator={stage:3,errors:2,finished:true};

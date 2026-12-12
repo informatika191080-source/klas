@@ -16,14 +16,15 @@ const config={key:QK,quiz,length:0}, quizApp=A.open(config), qs=quizApp.s;
 const fields=['mode','name','a0','a1','a2','edit','first','reflect'];
 const modes={docs:'Диктування в Google Документах (за твоєю позначкою)',system:'Диктування системною клавіатурою (за твоєю позначкою)',rehearsal:'Тренування без мікрофона'};
 const fallbackText='розпізнаваня мовленя перетворює голос на текст крапка';
-const initial=()=>({best:null,mode:'',started:false,theory:false,theoryPage:0,section:'theory'});
+const initial=()=>({best:null,mode:'',started:false,theory:false,theoryConfirmed:true,theoryPage:0,section:'theory'});
 function read(storage,key){
  try{return JSON.parse(storage().getItem(key)||'null');}catch{return null;}
 }
 function record(){
  const x=read(()=>localStorage,KEY)||{};
  return {...initial(),best:Number.isInteger(x.best)&&x.best>=0&&x.best<=6?x.best:null,
- mode:Object.hasOwn(modes,x.mode)?x.mode:'',started:x.started===true,theory:x.theory===true,
+ mode:Object.hasOwn(modes,x.mode)?x.mode:'',started:x.started===true||x.theory===true,
+ theory:x.theory===true&&(x.theoryConfirmed===true||x.theoryPage===5||Number.isInteger(x.best)&&x.best>=0&&x.best<=6),
  theoryPage:Number.isInteger(x.theoryPage)&&x.theoryPage>=0&&x.theoryPage<6?x.theoryPage:0,
  section:['theory','work','control','result'].includes(x.section)?x.section:'theory'};
 }
@@ -42,7 +43,7 @@ function snapshot(s,qstate){
 function breakdown(s,g){
  return [
   'Практична робота · 70%: '+(s.best===null?'не перевірено':s.best+' із 6 критеріїв · '+fmt.format(g.p)+' із 8,4 бала')+'.',
-  'Контрольні питання · 30%: '+(g.n?g.c+' правильних, '+g.n+' із 6 відповідей · '+fmt.format(g.points)+' із 3,6 бала':'ще немає відповідей')+'.'
+  'Контрольні питання · 30%: '+(g.n?'правильних відповідей: '+g.c+'; дано '+g.n+' із 6 відповідей · '+fmt.format(g.points)+' із 3,6 бала':'ще немає відповідей')+'.'
  ];
 }
 const modeLabel=s=>s.mode?modes[s.mode]+'.':'Спосіб введення ще не зафіксовано.';
@@ -131,14 +132,20 @@ function stageView(focus=true){
   const yes=b.dataset.pr4Stage===next;b.classList.toggle('active',yes);
   if(yes)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
  }
- s.section=next;if(next==='theory')s.theory=true;
- if(next==='work')s.started=true;
+ s.section=next;
+ if(next==='theory'||next==='work')s.started=true;
+ if(next==='theory'&&s.theoryPage===lastTheoryCard)s.theory=true;
  persist();paint();if(focus)m(next).querySelector('h2').focus();
  if(helpOpen)drawHelp();
 }
 document.querySelectorAll('[data-pr4-stage]').forEach(b=>b.onclick=()=>{const hash='#voice-'+b.dataset.pr4Stage;if(hash===location.hash)stageView();else location.hash=hash;});
 window.addEventListener('hashchange',()=>stageView());
-A.theory(m('theory'),{index:s.theoryPage,onPage(i){s.theoryPage=i;persist();}});
+const lastTheoryCard=m('theory').querySelectorAll('[data-theory-card]').length-1;
+A.theory(m('theory'),{index:s.theoryPage,onPage(i){
+ s.theoryPage=i;
+ if(!m('theory').hidden&&stage==='theory'&&i===lastTheoryCard)s.theory=true;
+ persist();paint();
+}});
 A.quiz(quizApp,config,m('quiz'),paint,quizApp.save,{title:'Контрольні питання',intro:'Питання дають 30% результату. Зараховується перша відповідь, а після неї можна прочитати пояснення.',begin:'Почати контрольні питання →',finish:'Переглянути підсумок →',completed:'Контрольні питання завершено'});
 m('retry').onclick=()=>{
  if(!confirm('Очистити чернетку практичної й почати знову? Попередній бал і контрольні відповіді залишаться.'))return;

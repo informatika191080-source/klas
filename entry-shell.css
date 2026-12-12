@@ -216,3 +216,17 @@ body[data-portal-entry] .entry-menu .live-bip-panel {
   body[data-portal-entry] .campaign-hero .campaign-art { min-height: clamp(115px, 39vw, 180px); }
   body[data-portal-entry] :is(.campaign-hero, .portal-grade-hero)::after { content: none; }
 }
+
+/* An unpublished class is a current location, not a link back to itself. */
+[data-portal-entry] .portal-grades span.academy-grade[aria-current="page"] {
+  cursor: default;
+  transform: none;
+  outline: 2px solid #304f8b;
+  outline-offset: 2px;
+}
+[data-portal-entry] .grade-availability {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin-block-start:.8rem;
+}

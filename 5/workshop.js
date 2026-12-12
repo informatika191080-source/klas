@@ -62,7 +62,9 @@ function renderChecklist(){
 }
 function renderObjects(){
  $('obj-ribbon').style.backgroundColor=colors[state.color][1];$('obj-ribbon').style.width=(state.width/320*100)+'%';
- $('obj-title').textContent=state.title||'…';$('obj-title').style.setProperty('--font-size',state.size);
+ const title=$('obj-title');title.textContent=state.title||'…';
+ title.setAttribute('aria-label',state.title?state.title+', заголовок афіші':'Заголовок афіші без тексту');
+ title.style.setProperty('--font-size',state.size);
  $('obj-title').style.top={top:'23%',middle:'34%',bottom:'57%'}[state.place];
  $('obj-copy').hidden=!state.copy;$('obj-copy').style.left=state.right?'70%':'42%';$('obj-triangle').hidden=!state.triangle;
  document.querySelectorAll('[data-object]').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.object===selected)));

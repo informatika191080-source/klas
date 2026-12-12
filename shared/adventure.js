@@ -1,6 +1,8 @@
 'use strict';
 (() => {
  const routes=['theory','sim','quiz','practice','progress'],weights={practice:50,sim:20,quiz:30};
+ const questionForm=new Intl.PluralRules('uk');
+ const questionCount=n=>n+' '+({one:'запитання',few:'запитання',many:'запитань',other:'запитання'}[questionForm.select(n)]);
  const labels={theory:'Теорія',sim:'Симулятор',quiz:'Тест',practice:'Практика',progress:'Результат'};
  const gradeData=(s,c)=> {
   const completedSim=c.length>0&&s.sim.every(Boolean),sc=s.simBest??(s.sim.some(Boolean)?Math.round(s.sim.filter(Boolean).length/c.length*Math.max(40,100-10*s.simErrors)):null);
@@ -15,6 +17,21 @@
   if(!complete.quiz)pending.push('тест ('+answered+' із '+c.quiz.length+' відповідей)');
   return {p:pr,s:sc,t:test,answered,correct,complete,pending,final,mark:Math.max(1,Math.round(12*raw/100)),pct:Math.round(raw),has:[pr,sc,test].some(x=>x!==null)};
  };
+ // Balanced, non-cyclic display positions. Banks and stored answer IDs remain canonical.
+ const quizPresentation={
+  'cyfropomich/9/install-remove-v1':'102120121002',
+  'cyfropomich/9/accessibility-v1':'022010121102',
+  'cyfropomich/9/software-review-06-v1':'113300120332213210012203',
+  'cyfropomich/9/text-documents-07-v1':'110312232003',
+  'cyfropomich/9/list-sorting-20-v1':'131203102032'
+ };
+ function displayOrder(q,target){
+  const ids=q.choices.map((_,i)=>i);
+  if(Number.isInteger(target)&&target>=0&&target<ids.length){
+   ids.splice(q.answer,1);ids.splice(target,0,q.answer);
+  }
+  return ids;
+ }
  const range=(x,lo,hi)=>Number.isInteger(x)&&x>=lo&&x<=hi;
  function open(c,storage=localStorage){
   const emptyJob=()=>({draft:{},best:null,attempts:0,hint:false,feedback:[]});
@@ -34,9 +51,11 @@
   if(range(raw?.simRunRetries,0,10000))s.simRunRetries=raw.simRunRetries;
   else s.simRunRetries=s.simErrors;
   if(range(raw?.simRunHints,0,10000))s.simRunHints=raw.simRunHints;
+  if(raw?.schema===2&&raw.quizPresentation===1)s.quizPresentation=1;
   if(raw?.quizReview===true&&s.begun&&s.answers.length)s.quizReview=true;
   if(range(raw?.practicePage,0,(c.practiceCount||s.jobs.length)-1))s.practicePage=raw.practicePage;
   if(range(raw?.theoryPage,0,100))s.theoryPage=raw.theoryPage;
+  if(raw?.theoryConfirmed===true)s.theoryConfirmed=true;
   if(c.scenario && raw?.scenario && typeof raw.scenario==='object')s.scenario=raw.scenario;
   if(c.legacySimLength){
    const old=c.legacySimLength;
@@ -55,7 +74,8 @@
    const g=grade(),n=Object.values(g.complete).filter(Boolean).length;
    const started=s.opened||s.theory||s.sim.some(Boolean)||s.begun||s.jobs.some(j=>Object.values(j.draft).some(x=>String(x).trim()));
    const t=routes.slice(1,4).includes(s.tab)&&!g.complete[s.tab]?s.tab:routes.slice(1,4).find(k=>!g.complete[k]);
-   return {g,n,started,target:g.final?'progress':!s.theory&&!n&&!g.has&&s.tab==='theory'?'theory':t??'theory'};
+   const theoryDone=s.theory&&(s.theoryConfirmed||g.has);
+   return {g,n,started,target:g.final?'progress':!theoryDone&&s.tab==='theory'?'theory':t??'theory'};
   }
   function job(i,criteria){
    const j=s.jobs[i];if(j.attempts>=3||j.best===100)return false;
@@ -84,7 +104,7 @@
   make('h3','Що вже вдалося');const list=make('ul','');
   make('li','Практика: '+s.jobs.filter(x=>x.best!==null).length+' із '+s.jobs.length+' робіт перевірено.',list);
   make('li','Симулятор: '+s.sim.filter(Boolean).length+' із '+c.length+' етапів виконано.',list);
-  make('li','Тест: '+g.answered+' із '+c.quiz.length+' відповідей, '+g.correct+' правильних.',list);
+  make('li','Тест: '+g.answered+' із '+c.quiz.length+' відповідей. Правильних відповідей: '+g.correct+'.',list);
   make('h3','Орієнтири 12-бальної шкали НУШ');
   const criteria=make('ul','');
   levels.forEach((x,i)=>make('li',(i*3+1)+'–'+(i*3+3)+', '+x+': '+rubrics[i],criteria));
@@ -92,7 +112,7 @@
   const groups=make('ul','',d);
   ['Працює з інформацією, даними, моделями','Створює інформаційні продукти','Працює в цифровому середовищі','Безпечно та відповідально працює з інформаційними технологіями'].forEach(x=>make('li',x,groups));
   make('p','Учитель співвідносить конкретну роботу з групами результатів. Гра не виставляє окремі бали за групами.',d);
-  make('small','Це оцінка за правилами пригоди, не оцінка в журнал. Учитель перевіряє зміст вільних відповідей і застосовує критерії закладу.');
+  make('small','Це навчальний бал у «ЦифроПомочі», а не оцінка в журналі. Оцінку в журналі виставляє вчитель.');
  }
 
  function pager(host,{count,index=0,previousLabel,nextLabel,change,cardCounter=null}){
@@ -136,7 +156,7 @@
   logo.href=cfg.portal;logo.setAttribute('aria-label','ЦифроПоміч — головна порталу');
   E('div','logo-icon',logo).setAttribute('aria-hidden','true');const label=E('span','',logo,'ЦифроПоміч');E('small','',label,'ІНФОРМАТИКА · '+cfg.grade+' КЛАС');
   const toggle=E('button','city-menu-toggle',host);E('span','',toggle).innerHTML=window.CyfroVisual.icon('menu');E('span','',toggle,'Меню');toggle.type='button';toggle.id='g9MenuToggle';toggle.setAttribute('aria-controls','city-main-menu');toggle.setAttribute('aria-expanded','false');
-  const quick=E('button','city-menu-toggle g9-bip-dock',host);
+  const quick=E('button','city-menu-toggle g9-bip-dock class-bip-dock',host);
   quick.type='button';quick.dataset.headerHelp='';quick.setAttribute('aria-label','БІП · швидка допомога');quick.setAttribute('aria-controls','bip-dialog');quick.setAttribute('aria-expanded','false');
   E('span','nav-icon adventure-icon-bip',quick).setAttribute('aria-hidden','true');E('span','',quick,'БІП');
   const local=E('nav','toplinks adventure-class-nav',host);local.id='city-main-menu';local.setAttribute('aria-label','Головне меню');
@@ -160,9 +180,9 @@ function quiz(app,c,host,score,save,presentation={}){
  const n=s.answers.length-Number(reviewing);
  const action=(label,cls='btn')=>{const b=node('button',label,p,cls);b.type='button';return b;};
  if(!s.begun){
-  node('h3',(presentation.title||'Тест')+' · '+c.quiz.length+' запитань',p);
+  node('h3',(presentation.title||'Тест')+' · '+questionCount(c.quiz.length),p);
   node('p',presentation.intro||'Тест дає 30% оцінки за пригоду. Зараховується перша відповідь на кожне запитання.',p);
-  const begin=action(presentation.begin||'Почати тест →');begin.id='quiz-begin';begin.onclick=()=>{s.begun=true;save();quizView(true);};return;
+  const begin=action(presentation.begin||'Почати тест →');begin.id='quiz-begin';begin.onclick=()=>{s.begun=true;if(quizPresentation[c.key])s.quizPresentation=1;save();quizView(true);};return;
  }
  if(n===c.quiz.length){
   node('h3',(presentation.completed||'Тест завершено')+' · '+app.grade().correct+' із '+c.quiz.length,p);
@@ -173,10 +193,12 @@ function quiz(app,c,host,score,save,presentation={}){
  const q=c.quiz[n];node('small','Запитання '+(n+1)+' із '+c.quiz.length,p);
  const h=node('h3',q.prompt,p);h.tabIndex=-1;
  const choices=node('div',null,p,'lw-answers');
- q.choices.forEach((v,i)=>{
+ const position=s.quizPresentation===1?Number(quizPresentation[c.key]?.[n]):NaN;
+ displayOrder(q,position).forEach((i,display)=>{
+  const v=q.choices[i];
   const chosen=reviewing&&s.answers[n]===i;
   const b=node('button',chosen?v+' · Твоя відповідь':v,choices,'navbtn');
-  b.type='button';b.dataset.quizAnswer=String(i);b.dataset.choiceLetter=['А','Б','В','Г'][i];b.disabled=reviewing;
+  b.type='button';b.dataset.quizAnswer=String(i);b.dataset.choiceLetter=['А','Б','В','Г'][display];b.disabled=reviewing;
   b.onclick=()=>{if(s.answers.length!==n)return;s.answers.push(i);s.quizReview=true;save();score();quizView(true);};
  });
  if(reviewing){
@@ -192,5 +214,5 @@ function quiz(app,c,host,score,save,presentation={}){
 
  quizView();
  }
- window.CyfroAdventure={routes,labels,weights,open,levels,rubrics,value,heading,pending,breakdown,result,pager,theory,header,quiz};
+ window.CyfroAdventure={questionCount,routes,labels,weights,open,levels,rubrics,value,heading,pending,breakdown,result,pager,theory,header,quiz};
 })();

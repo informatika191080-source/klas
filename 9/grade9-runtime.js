@@ -19,6 +19,19 @@ function score(){
  document.querySelectorAll('[data-route]').forEach((b,i)=>{b.textContent=(done[b.dataset.route]?'✓ ':'')+(i+1)+'. '+A.labels[b.dataset.route];});
 }
 function boot(){
+ // Older versions checked theory on opening it. Never touch graded sections;
+ // correct the old badge when there is no record of assessed work.
+ if(!s.theoryConfirmed){
+  if(!app.grade().has)s.theory=false;
+  s.theoryConfirmed=true;
+ }
+ const theoryHost=$('theory-reference'),lastCard=theoryHost.querySelectorAll('[data-theory-card]').length-1;
+ function checkTheory(){
+  if(!$('theory').hidden&&lastCard>=0&&s.theoryPage===lastCard&&!s.theory){
+   s.theory=true;save();score();
+  }
+ }
+ $('theory-pager').addEventListener('click',checkTheory);
 $('reset-adventure').addEventListener('click',()=>{
  const title=c.title||document.querySelector('main h1')?.textContent.trim()||'ця пригода';
  if(!window.confirm('Скинути результат пригоди «'+title+'»? Бали, відповіді, чернетки й поступ цієї пригоди буде стерто. Інші пригоди не зміняться.'))return;
@@ -38,7 +51,7 @@ function route(focus=false){
  for(const r of A.routes)$(r).hidden=r!==id;
  document.querySelectorAll('button[data-route]').forEach(b=>{const current=b.dataset.route===id;b.classList.toggle('active',current);if(current)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  if(focus)$(id).querySelector('h2').focus();
- s.opened=true;s.tab=id;if(id==='theory')s.theory=true;save();score();dispatch('stage',id);
+ s.opened=true;s.tab=id;checkTheory();save();score();dispatch('stage',id);
 }
 document.querySelectorAll('button[data-route]').forEach(b=>b.addEventListener('click',()=>{if(location.hash==='#'+b.dataset.route)route(true);else location.hash=b.dataset.route;}));
 window.addEventListener('hashchange',()=>route(true));A.quiz(app,c,$('quiz-body'),score,save);route();

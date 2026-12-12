@@ -355,3 +355,6 @@ body[data-city-preview][data-grade="5"] #root > .game-layout > main.academy-miss
     .lw-grid:has(.city-practice-window),.city-practice-window,.practice-product,.practice-pool,[data-isp-workspace],.isp-columns
   ){box-sizing:border-box;inline-size:100%;max-inline-size:100%;min-inline-size:0}
 }
+
+/* The workshop title is on the blue toolbar, not the light editor surface. */
+.academy-mission [data-lesson-simulator] .editor-bar > span:first-child{color:#fff}

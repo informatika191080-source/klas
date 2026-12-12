@@ -119,12 +119,14 @@ else:
    await p.reload();
    await get('code').waitFor();
    const choices=await p.evaluate(()=>window.CyfroPractice04Control.quiz.map(q=>q.answer));
+   const oneCorrect=process.env.AUDIT_ONE_CONTROL==='1',firstCorrect=oneCorrect?1:5,firstFinal=oneCorrect?9:11;
    const answerRemaining=async (start)=>{
-    for(const a of choices.slice(start)){
+    for(const [i,key] of choices.slice(start).entries()){
+     const a=oneCorrect&&start===1&&i>0?(key+1)%4:key;
      await p.locator('[data-quiz-answer="'+a+'"]').click();
      await p.locator('[data-quiz-next]').click();
     }
-    await get('quiz-body').getByText('Контрольні питання пройдено · '+(start===1?5:6)+' із 6',{exact:true}).waitFor();
+    await get('quiz-body').getByText('Контрольні питання пройдено · '+(start===1?firstCorrect:6)+' із 6',{exact:true}).waitFor();
    };
    A.equal(await get('code').inputValue(),'');
    A(await get('output').isHidden());
@@ -273,11 +275,11 @@ else:
    await answerRemaining(1);
    const answersFile=p.waitForEvent('download');await get('control-download').click();
    A.equal((await answersFile).suggestedFilename(),'Практична 4. Контрольні питання.txt');
-   A.match(await fs.readFile(await (await answersFile).path(),'utf8'),/5 із 6 правильних/);
+   A.match(await fs.readFile(await (await answersFile).path(),'utf8'),new RegExp(firstCorrect+' із 6 правильних'));
    await press(get('control-next'));
    await get('results').waitFor();
-   A.match(await get('total').textContent(),/Підсумкова оцінка: 11 із 12/);
-   A.match(await get('scores').textContent(),/8,4 із 8,4.*3 із 3,6/);
+   A.match(await get('total').textContent(),new RegExp('Підсумкова оцінка: '+firstFinal+' із 12'));
+   A.match(await get('scores').textContent(),new RegExp('8,4 із 8,4.*'+(oneCorrect?'0,6':'3')+' із 3,6'));
    await press(workTab);
    await code.waitFor();
    const rawRace=race.split('\n').filter(x=>x.trim()).join('\n');
@@ -293,19 +295,19 @@ else:
    await code.fill(rawRace.replace(/^a =/,'b ='));
    await status.filter({hasText:'повторну перевірку з кроку 1'}).waitFor();
    A(await get('output').isHidden());
-   A.match(await get('total').textContent(),/11 із 12/);
+   A.match(await get('total').textContent(),new RegExp(firstFinal+' із 12'));
    await code.fill(rawRace.replace(/^a =/,'a ='));
    await get('new-attempt').click();
    A.equal(await code.inputValue(),'');
    await get('restore-attempt').click();
    A.equal(await code.inputValue(),rawRace);
-   A.match(await get('total').textContent(),/11 із 12/);
+   A.match(await get('total').textContent(),new RegExp(firstFinal+' із 12'));
    await p.locator('[data-pr4-stage=results]').click();
    await get('replay').waitFor();
    A(await get('results').evaluate(c=>c.classList.contains('grade9-stage')&&c.classList.contains('lw-panel')));
-   A.match(await get('achieved').textContent(),/5 із 6 правильних/);
+   A.match(await get('achieved').textContent(),new RegExp(firstCorrect+' із 6 правильних'));
    A.equal(await get('medal').getAttribute('src'),'../assets/scenes/success.png');
-   A(await get('medal').isVisible());
+   A.equal(await get('medal').isVisible(),!oneCorrect);
    await get('replay').click();
    A.equal(await p.locator('#theory-position').textContent(),'Картка 1 із 8');
    A.notEqual(await workTab.getAttribute('aria-disabled'),'true');

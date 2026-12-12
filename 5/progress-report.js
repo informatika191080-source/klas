@@ -107,7 +107,7 @@ function view(){
    <p>Симулятор дає до 20% результату, тест — до 30%, а дві практичні роботи — до 50%. Розгорни складники пригоди, щоб побачити, що вже зараховано й що лишилося зробити.</p>
    ${available.length?`<ul class="pupil-marks">${available.map(({lesson:x,grade:g,report})=>pupilMark(x,g,report)).join('')}</ul>`:'<p class="pupil-empty">Тут з’являться оцінки, коли почнеш виконувати завдання.</p>'}
    ${cityMarks.length?`<details id="pupil-city-grades"><summary>Оцінки за міські місії</summary><p>Диплом і 12-бальний результат місії рахуються окремо.</p><ul class="pupil-marks">${cityMarks.map(({lesson:x,grade:g,report})=>pupilMark(x,g,report)).join('')}</ul></details>`:''}
-   <p class="pupil-note">Це бали у грі. Оцінку в школі виставляє вчитель.</p>
+   <p class="pupil-note">Це навчальний бал у «ЦифроПомочі», а не оцінка в журналі. Оцінку в журналі виставляє вчитель.</p>
   </section>
   <section class="panel pupil-panel no-print" aria-labelledby="pupil-skills"><h2 id="pupil-skills">${symbol('✦')} Мої вміння за НУШ</h2>
    <p>Чотири групи результатів простими словами. Лічильники показують тренування, а не оцінки.</p>

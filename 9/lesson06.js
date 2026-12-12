@@ -89,7 +89,7 @@ function render(msg='',focus=false){
   packages.forEach(([title,details],j)=>{
    const box=n('section',null,row,{class:'practice-exchange'});n('h4',title,box);
    const b=btn(box,'Переглянути відомості',()=>{d.seen[j]=true;render(details,true);});
-   b.dataset.reviewPackage=j;b.setAttribute('aria-label','Відомості: '+title);b.setAttribute('aria-expanded',String(d.seen[j]));
+   b.dataset.reviewPackage=j;b.setAttribute('aria-label','Переглянути відомості: '+title);b.setAttribute('aria-expanded',String(d.seen[j]));
    if(d.seen[j])n('p',details,box);
    if(d.seen[j]&&!done){const action=btn(box,'Позначити пакет',()=>{
     const ok=j===0;answer(ok,ok?explanations[i]:j===1?'28 ГБ не вміщуються у 20 ГБ. Звір вільне місце.':'Для ПК x64 потрібна сумісна версія, а це ARM64.');

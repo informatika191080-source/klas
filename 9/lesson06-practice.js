@@ -87,7 +87,7 @@ const panels=tasks.map(([title,prompt],i)=>{
   picked=[...new Set(picked)];
   heading('Інстальовані програми · навчальний ПК');
   const catalog=mk(zone,'div',null,{class:'review06-grid'});
-  const table=mk(zone,'div',null,{class:'review06-grid','aria-label':'Записи інвентаризації'});
+  const table=mk(zone,'div',null,{class:'review06-grid',role:'group','aria-label':'Записи інвентаризації'});
   const usage=[['yes','Користуюся'],['no','Не користуюся']];
   function refresh(){table.replaceChildren();catalog.replaceChildren();
    apps.forEach(([key,name,info])=>{

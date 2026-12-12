@@ -13,9 +13,9 @@ const browser=()=>chromium.launch(process.env.CHROMIUM_PATH?{executablePath:proc
   await p.goto(base+'/9/');
   await el('[data-adventure-card="os"]').waitFor();
   assert.equal(await el('.curriculum-grid .mission-card[data-adventure-card]').count(),8);
-  const original=await p.evaluate(()=>{
+  const [oldKey,original]=await p.evaluate(()=>{
    const c=window.CyfroLesson01,value=JSON.stringify({schema:2,opened:true,tab:'progress',theory:true,sim:[true,true,true,true,true],simBest:100,answers:c.quiz.map(q=>q.answer),jobs:[{best:100,attempts:1,draft:{org:'Школа'}},{best:100,attempts:1}]});
-   localStorage.setItem(c.key,value);return value;
+   localStorage.setItem(c.key,value);return [c.key,value];
   });
   await p.reload();await check('#grade9-cta','Повернутися до пригоди');
   await click('[data-adventure-card=os] .adventure-card-button');
@@ -79,8 +79,8 @@ const browser=()=>chromium.launch(process.env.CHROMIUM_PATH?{executablePath:proc
   await replay(false);await check('#os-run-score','Це проходження: 100%. Найкращий результат: 100%.');
   await click('#sim-replay');await replay(true);await check('#os-run-score','Це проходження: 90%. Найкращий результат: 100%.');
   await p.reload();await check('#os-run-score','Це проходження: 90%. Найкращий результат: 100%.');
-  assert.equal(await p.evaluate(()=>localStorage.getItem(window.CyfroLesson01.key)),original);
-  await p.goto(base+'/9/progress.html');await check('#g9Completed','2 із 7');await check('#g9PracticeCount','4 із 19');
+  assert.equal(await p.evaluate(key=>localStorage.getItem(key),oldKey),original);
+  await p.goto(base+'/9/progress.html');await check('#g9Completed','2 із 8');await check('#g9PracticeCount','4 із 21');
   assert.equal(await el('#g9LessonResults .pupil-lesson').count(),8);await fit();
   await p.goto(base+'/9/game.html#practice');assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem(window.CyfroLesson01.key)).jobs[0].draft.org),'Школа');
   assert.deepEqual(errors,[]);console.log(width,'two lessons, 8 theory cards, simulation/BIP, 12 quiz, practice/refresh/download, reports, old draft');await p.close();

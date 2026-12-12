@@ -95,3 +95,13 @@
 @media(max-width:720px){.academy-cards{grid-template-columns:1fr}.academy-cards .mission-card{min-height:250px}.academy-mission .class-stations,.class-property-grid{grid-template-columns:1fr}.class-summary{grid-template-columns:1fr}.academy-mission .workbench{grid-template-columns:1fr}.academy-mission .class-bins{gap:8px}.class-bin{padding:10px}.academy-mission .route span{font-size:10px}.academy-mission .mission-scene{padding:9px}.academy-mission .mission-avatar{width:48px}.academy-mission .mission-avatar svg{width:48px;height:60px}.academy-mission .canvas{width:calc(100% - 24px)}.academy-mission .editor-bar{font-size:10px}.academy-mission .actions{padding-bottom:50px}.academy-mission .task-heading h2{font-size:23px}.academy-title{font-size:24px}.academy-mission .title-object{max-width:89%}}
 
 @media(max-width:720px){.academy-aside{display:none}}
+
+/* Keep the interactive poster legible when the workspace is narrow. */
+@container core-workspace (max-width: 460px) {
+ .academy-mission .canvas{aspect-ratio:4/5}
+ .academy-mission .title-object{min-height:24px;font-size:max(13px,calc(var(--font-size,18) * .3125cqw));white-space:normal;overflow-wrap:anywhere}
+ .academy-mission .title-object::after{content:none}
+ .academy-mission .star-object{top:67%;min-width:24px;min-height:24px;font-size:clamp(20px,11cqw,32px);line-height:1}
+ .academy-mission .triangle-object{min-width:24px;min-height:24px;font-size:clamp(23px,15cqw,36px);line-height:1}
+ .academy-mission .canvas .paper-caption{bottom:4%;line-height:1.2}
+}

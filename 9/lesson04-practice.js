@@ -75,7 +75,6 @@ function paint(i){
   for(let k=0;k<3;k++){
    const row=n('div','',table,{class:'access-cue-row'});
    const seek=btn(row,'Слухати '+segment(k),'listen:'+k);
-   seek.setAttribute('aria-label','Почати прослуховування з '+segment(k));
    const f=field(row,'Субтитр для '+segment(k),'slot:'+k,choices,d.slots[k]);
    f.disabled=d.submitted;
    if(!d.submitted)f.addEventListener('change',()=>{d.slots[k]=f.value;d.reviewed=false;p.preview.hidden=true;persist(i);});

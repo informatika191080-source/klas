@@ -66,7 +66,7 @@
    const body=make('div',null,d);
    body.innerHTML=window.CyfroVisual.scoreBreakdown({g,pending:g.pending,parts:{
     sim:{done:g.complete.sim,started:!!(completed||s.simErrors||s.simRunHints),detail:completed+' із '+l.config.length+' етапів виконано'},
-    quiz:{done:g.complete.quiz,started:s.begun||g.answered>0,detail:g.answered+' із '+l.config.quiz.length+' відповідей · '+g.correct+' правильних'},
+    quiz:{done:g.complete.quiz,started:s.begun||g.answered>0,detail:g.answered+' із '+l.config.quiz.length+' відповідей · правильних: '+g.correct},
     practice:{done:g.complete.practice,started:jobs>0||s.jobs.some(j=>j.hint||Object.values(j.draft).some(v=>String(v).trim())),detail:jobs+' із '+s.jobs.length+' робіт перевірено'}
    }});
   });

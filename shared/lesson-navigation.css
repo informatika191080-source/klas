@@ -1,0 +1,131 @@
+/* Shared pupil navigation; toolbars inside simulators retain their own controls. */
+body[data-city-preview][data-grade] #root main .lesson-stage-links {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+}
+body[data-city-preview][data-grade] #root main .lesson-stage-links:is(.lw-foot,.adventure-footer):not([hidden]) > :is(.btn,.navbtn) {
+  box-sizing:border-box;
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  min-height:48px;
+  max-width:100%;
+  padding:10px 14px;
+  border:1px solid var(--control-border,#9cbee8);
+  border-radius:13px;
+  font:750 1rem/1.25 Roboto,Arial,sans-serif;
+  text-align:center;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-decoration:none;
+}
+body[data-city-preview][data-grade] #root main .lesson-stage-links:is(.lw-foot,.adventure-footer):not([hidden]) > .navbtn {
+  background:var(--control-secondary,linear-gradient(150deg,#fff,#e1efff));
+  color:var(--control-ink,#153769);
+  box-shadow:0 3px 0 #b0cff0;
+}
+body[data-city-preview][data-grade] #root main .lesson-stage-links:is(.lw-foot,.adventure-footer):not([hidden]) > .btn {
+  background:var(--control-primary,linear-gradient(150deg,#0861c7,#114698));
+  color:#fff;
+  border-color:#124d99;
+  box-shadow:0 3px 0 #103b78;
+  margin-inline-start:auto;
+}
+/* Keep destructive actions outside the row of normal section links. */
+body[data-city-preview][data-grade] #root main .lesson-reset-zone {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.6rem;
+  margin-block:1rem .35rem;
+}
+body[data-city-preview][data-grade] #root main .lesson-reset-zone > button.navbtn {
+  --ctrl-fill:#fff6f3;
+  --ctrl-border:#ce8f82;
+  --ctrl-color:#76302a;
+  --ctrl-depth:#eac4ba;
+  min-height:46px;
+  padding:.55rem .85rem;
+  border:1px solid var(--ctrl-border);
+  border-radius:13px;
+  background:var(--ctrl-fill);
+  color:var(--ctrl-color);
+  box-shadow:0 3px 0 var(--ctrl-depth);
+  white-space:normal;
+}
+
+/* One class-header layout for both active courses, including a permanent
+   mobile spot for help. The full-width dropdown is a separate grid row. */
+body[data-city-preview]:is([data-grade="5"],[data-grade="9"]) #root > .student-header .class-bip-dock {display:none}
+@media (max-width:939px) {
+  body[data-city-preview]:is([data-grade="5"],[data-grade="9"]) #root > .student-header {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) auto auto;
+    justify-content:stretch;
+    gap:clamp(4px,1.5vw,10px);
+    padding:10px clamp(6px,2vw,14px);
+    min-height:0;
+  }
+  body[data-city-preview]:is([data-grade="5"],[data-grade="9"]) #root > .student-header .logo {
+    min-width:0;
+    min-height:44px;
+    gap:clamp(4px,1.5vw,9px);
+    font-size:clamp(1rem,4.4vw,1.25rem);
+    line-height:1.18;
+  }
+  body[data-city-preview]:is([data-grade="5"],[data-grade="9"]) #root > .student-header .logo>span {
+    min-width:0;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  body[data-city-preview]:is([data-grade="5"],[data-grade="9"]) #root > .student-header .logo small {
+    display:block;
+    font-size:clamp(.65rem,2.4vw,.8rem);
+    letter-spacing:0;
+    line-height:1.2;
+  }
+  body[data-city-preview]:is([data-grade="5"],[data-grade="9"]) #root > .student-header .logo-icon {
+    inline-size:clamp(26px,8vw,42px);
+    block-size:clamp(26px,8vw,42px);
+    flex:none;
+  }
+  body[data-city-preview]:is([data-grade="5"],[data-grade="9"]) #root > .student-header > .city-menu-toggle {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:48px;
+    gap:4px;
+    padding-inline:clamp(6px,1.8vw,12px);
+    min-inline-size:44px;
+    font-size:clamp(.875rem,3.65vw,1.05rem);
+    line-height:1.2;
+    white-space:nowrap;
+  }
+  body[data-city-preview]:is([data-grade="5"],[data-grade="9"]) #root > .student-header .city-menu-toggle svg,
+  body[data-city-preview]:is([data-grade="5"],[data-grade="9"]) #root > .student-header .class-bip-dock .nav-icon {
+    inline-size:16px;
+    block-size:16px;
+    flex:none;
+    display:block;
+  }
+  body[data-city-preview]:is([data-grade="5"],[data-grade="9"]) #root > .student-header .class-bip-dock .nav-icon {
+    background:var(--city-logo) center/contain no-repeat;
+  }
+  body[data-city-preview]:is([data-grade="5"],[data-grade="9"]) #root > .student-header[data-menu-open="true"] .toplinks {
+    grid-column:1/-1;
+  }
+  body[data-city-preview]:is([data-grade="5"],[data-grade="9"]) #root > .student-header .toplinks .navbtn {
+    font-size:clamp(.875rem,3.65vw,1rem);
+  }
+}
+@media (max-width:480px) {
+  body[data-city-preview]:is([data-grade="5"],[data-grade="9"]) #root > .student-header > .class-bip-dock {
+    inline-size:44px;
+    padding-inline:0;
+  }
+  body[data-city-preview]:is([data-grade="5"],[data-grade="9"]) #root > .student-header .class-bip-dock span:last-child {display:none}
+}
