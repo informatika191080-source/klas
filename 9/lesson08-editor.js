@@ -75,21 +75,20 @@ function mount(where,{kind,d,change,n,btn,download}){
  if(onlySymbols&&d.tab==='equation')d.tab='insert';
  if(!d.equation&&d.tab==='equation')d.tab='insert';
  let selected=new Set(),anchor=-1,selectedEquation=false,category=0,selectedSymbol='',start=0,end=0;
- const bar=n('header','Редактор документів · ЦифроПоміч',editor,{class:'word08-title'});
- const tabs=n('div',null,editor,{class:'word08-tabs','aria-label':'Вкладки редактора'});
- const ribbon=n('div',null,editor,{class:'word08-ribbon','aria-label':'Команди активної вкладки'});
+ const Shell=window.CyfroWordShell;
+ const {ribbon:tabs,tools:ribbon,group,markPage}=Shell.mount(editor,n,isList?'Багаторівневий список.docx':onlySymbols?'Спеціальні символи.docx':'Рівняння.docx');
  const pop=n('div',null,editor,{class:'word08-pop',hidden:''});
- const page=n('div',null,editor,{class:'word08-paper','aria-label':'Аркуш документа'});
- const message=n('p','Зміни зберігаються в цьому браузері.',editor,{role:'status',class:'word08-status'});
+ const area=n('div',null,editor,{class:'word07-area word08-area'});
+ const page=n('article',null,area,{class:'word08-paper','aria-label':'Аркуш документа'});markPage(page);
+ const message=n('p','Аркуш 1 із 1',editor,{role:'status',class:'word07-status word08-status'});
  function say(t){message.textContent=t;}
- const command=(p,t,id,fn)=>{const b=btn(p,t,fn);b.dataset.word08=id;return b;};
+ const command=(p,t,id,fn)=>{const b=btn(p,t,fn);b.dataset.word08=id;return p.closest('.word07-tools')?Shell.adorn(b,({'list-menu':'list','new-equation':'equation'})[id]||id):b;};
  function select(p,label,id,options,value,onChange){
   const l=n('label',label,p);const s=n('select',null,l,{'aria-label':label,'data-word08':id});
   for(const [v,t] of options)n('option',t,s,{value:v});s.value=value;
   s.onchange=()=>onChange(s.value);
   return s;
  }
- function group(label){const box=n('div',null,ribbon,{class:'word08-group'});n('small',label,box);return box;}
  function close(){pop.hidden=true;pop.replaceChildren();}
  function tab(key,focus=false){d.tab=key;close();drawRibbon();change();if(focus)tabs.querySelector('[data-word08="tab-'+key+'"]')?.focus();}
  function choose(nth,shift,toggle){
@@ -118,6 +117,9 @@ function mount(where,{kind,d,change,n,btn,download}){
  }
  function showList(){
   close();pop.hidden=false;n('strong','Бібліотека списків',pop);const b=command(pop,'1 → 1.1 → 1.1.1','list-template',()=>{applyList();if(pop.hidden)ribbon.querySelector('[data-word08="list-menu"]')?.focus();});b.focus();
+ }
+ function symbolMenu(){
+  close();pop.hidden=false;command(pop,'Інші символи…','more-symbols',symbolDialog).focus();
  }
  function symbolDialog(){
   close();pop.hidden=false;
@@ -153,8 +155,8 @@ function mount(where,{kind,d,change,n,btn,download}){
   if(d.tab==='home'&&isList){
    const g=group('Абзац');command(g,'Багаторівневий список ▾','list-menu',showList);
    command(g,'Зменшити відступ','outdent',()=>shiftLevel(-1));command(g,'Збільшити відступ','indent',()=>shiftLevel(1));
-   command(g,'Виділити всі пункти','select-all',()=>{selected=new Set(lines.map((_,i)=>i));updateList();say('Виділено всі пункти без заголовка.');});
-   command(g,'Зняти виділення','clear',()=>{selected.clear();anchor=-1;updateList();say('Виділення знято.');});return;
+   const selection=group('Редагування');command(selection,'Виділити всі пункти','select-all',()=>{selected=new Set(lines.map((_,i)=>i));updateList();say('Виділено всі пункти без заголовка.');});
+   command(selection,'Зняти виділення','clear',()=>{selected.clear();anchor=-1;updateList();say('Виділення знято.');});return;
   }
   if(d.tab==='home'){
    const g=group('Шрифт');
@@ -164,7 +166,7 @@ function mount(where,{kind,d,change,n,btn,download}){
    select(g,'Колір шрифту','color',[['202020','Чорний'],['7030A0','Фіолетовий'],['134F9D','Синій']],d.color,v=>format('color',v));return;
   }
   if(d.tab==='insert'){
-   const g=group('Символи');if(!onlyMath)command(g,'Символ · Інші символи…','symbols',symbolDialog);
+   const g=group('Символи');if(!onlyMath)command(g,'Символ ▾','symbols',symbolMenu);
    if(!onlySymbols)command(g,'Рівняння','new-equation',()=>{d.equation=true;tab('equation',true);drawEquation();say('Поле рівняння відкрите.');});return;
   }
   if(d.tab==='equation'){

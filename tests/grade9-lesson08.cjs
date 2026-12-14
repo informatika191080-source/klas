@@ -19,7 +19,7 @@ const widths=(process.env.WIDTHS||'320,390,1440').split(',').map(Number);
   await click(section,'indent');await click(section,'clear');await fit();
  };
  async function symbols(section,pairs){
-  await click(section,'tab-insert');await click(section,'symbols');
+  await click(section,'tab-insert');await click(section,'symbols');await click(section,'more-symbols');
   for(const [group,id] of pairs){
    await tool(section,'symbol-group').selectOption(String(group));
    await click(section,'symbol-'+id);await click(section,'symbol-apply');

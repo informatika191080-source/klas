@@ -33,7 +33,7 @@ const sim=[
   directions:['На «Основне» натисни «Виділити всі пункти», тоді «Багаторівневий список» → шаблон 1 → 1.1.','Зніми виділення. Виділи «Карта», «Квитки», «Музей» і «Вежа». Натисни «Збільшити відступ».','Звір: основні пункти 1 і 2, підпункти 1.1, 1.2, 2.1, 2.2.'],
   ok:'Нумерація перерахувалася автоматично: тепер видно, які пункти до чого належать.'},
  {kind:'train-symbols',title:'Знайди два спеціальні символи',brief:'Встав у рядок знаки ° та ≈ саме в такому порядку.',
-  directions:['Постав курсор у рядок і відкрий «Вставлення» → «Символ · Інші символи…».','Знак ° у наборі «Додаток Latin-1», а ≈ у наборі «Математичні оператори».','Для кожного знака вибери його в таблиці й натисни «Вставити».'],ok:'Знаки стали частиною звичайного тексту. Для них не треба створювати формулу.'},
+  directions:['Постав курсор у рядок і відкрий «Вставлення» → «Символ» → «Інші символи…».','Знак ° у наборі «Додаток Latin-1», а ≈ у наборі «Математичні оператори».','Для кожного знака вибери його в таблиці й натисни «Вставити».'],ok:'Знаки стали частиною звичайного тексту. Для них не треба створювати формулу.'},
  {kind:'train-math',title:'Збери вертикальний дріб',brief:'Створи рівняння з одним дробом: a + 1 над рискою, 3 під рискою.',
   directions:['Відкрий «Вставлення» → «Рівняння».','На вкладці «Конструктор формул» натисни «Дріб».','Заповни чисельник і знаменник окремо, не вводь косу риску.'],ok:'Чисельник і знаменник збережено окремо. Дріб можна редагувати як математичну структуру.'}
 ];
@@ -43,7 +43,7 @@ const jobs=[
   directions:['На «Основне» виділи всі пункти й застосуй шаблон 1 → 1.1 через «Багаторівневий список».','Натисни «Зняти виділення». Вибери тільки приклади кожного виду й застосуй «Збільшити відступ». Можна вибирати по рядку або діапазоном через Shift + клік.','Звір чотири головні номери: 1, 2, 3, 4. У кожній групі підпункти мають починатися з .1. За потреби завантаж DOCX через «Файл».']},
  {kind:'symbols-math',title:'Таблиця символів і рівняння з двома дробами',
   brief:'Встав у рядок знаки π Σ € ∫ ≈ ∞ § ¼ ± у цьому порядку. Створи рівняння (3x + 7) / 4 = (x − 3) / 2 з двома вертикальними дробами; відформатуй усе рівняння фіолетовим кольором і розміром 16 пт.',
-  directions:['Відкрий таблицю через «Вставлення» → «Символ · Інші символи…». Шукай π і Σ у грецькому наборі, € — серед валют, ∫ ≈ ∞ — серед математичних операторів, § ¼ ± — у Latin-1. Пробіли між знаками не обов’язкові.','Встав «Рівняння», а в конструкторі додай «Дріб», «Знак рівності =», «Дріб». Впиши у чисельники 3x + 7 і x − 3, у знаменники 4 і 2.','Натисни «Виділити рівняння», відкрий «Основне», встанови 16 пт та фіолетовий колір. За потреби збережи DOCX через вкладку «Файл».']}
+  directions:['Відкрий таблицю через «Вставлення» → «Символ» → «Інші символи…». Шукай π і Σ у грецькому наборі, € — серед валют, ∫ ≈ ∞ — серед математичних операторів, § ¼ ± — у Latin-1. Пробіли між знаками не обов’язкові.','Встав «Рівняння», а в конструкторі додай «Дріб», «Знак рівності =», «Дріб». Впиши у чисельники 3x + 7 і x − 3, у знаменники 4 і 2.','Натисни «Виділити рівняння», відкрий «Основне», встанови 16 пт та фіолетовий колір. За потреби збережи DOCX через вкладку «Файл».']}
 ];
 const fresh=()=>({index:0,done:sim.map(()=>false),finish:false,steps:sim.map(()=>E.fresh())});
 const prev=s.scenario?.word08;
@@ -96,7 +96,7 @@ $('sim-replay').onclick=()=>{run=fresh();s.simRunRetries=0;s.simRunHints=0;simPa
 next.onclick=()=>{const i=run.done.indexOf(false);if(i<0){run.finish=true;saveRun();showSim();$('sim-trophy-title').focus();}else simPager.go(i);};
 document.addEventListener('grade9:sim-hint',()=>{s.simRunHints=Math.min(10000,s.simRunHints+1);$('sim-hint-count').textContent=s.simRunHints;saveRun();});
 window.CyfroWordSimHelp08=()=>{const i=run.index,t=sim[i];
- return run.done[i]?['Завдання зараховано.','Скористайся кнопкою Байта «Далі».',next]:[E.problems(t.kind,run.steps[i])[0]||'Результат готовий до перевірки.',t.directions[0],panel.querySelector('.word08-ribbon button,.word08-tabs button')];};
+ return run.done[i]?['Завдання зараховано.','Скористайся кнопкою Байта «Далі».',next]:[E.problems(t.kind,run.steps[i])[0]||'Результат готовий до перевірки.',t.directions[0],panel.querySelector('.word07-tools button,.word07-ribbon button')];};
 const practice=$('practice'),footer=practice.querySelector('.adventure-footer'),pagerHost=$('practice-pager');
 practice.replaceChildren();
 n('p','04 / Самостійна робота',practice,{class:'eyebrow'});n('h2','Практика в навчальному редакторі',practice,{tabindex:'-1'});
@@ -121,7 +121,7 @@ const showJob=i=>{
  btn(pane,'Почати цю чернетку заново',()=>{if(!confirm('Повернути вихідний стан цієї роботи? Зарахований бал залишиться.'))return;states[i]=E.fresh();saveJob(i);showJob(i);pane.querySelector('h3')?.scrollIntoView({block:'nearest'});});
 };
 const jobPager=A.pager(pagerHost,{count:2,index:s.practicePage,previousLabel:'Попереднє практичне завдання',nextLabel:'Наступне практичне завдання',change:showJob});
-window.CyfroWordPracticeHelp08=()=>{const i=s.practicePage,info=jobs[i];return [E.problems(info.kind,states[i])[0]||'Усі умови виконано. Перевір роботу.',info.directions[0],pane.querySelector('.word08-ribbon button,.word08-tabs button')];};
+window.CyfroWordPracticeHelp08=()=>{const i=s.practicePage,info=jobs[i];return [E.problems(info.kind,states[i])[0]||'Усі умови виконано. Перевір роботу.',info.directions[0],pane.querySelector('.word07-tools button,.word07-ribbon button')];};
 document.addEventListener('grade9:practice-hint',()=>{s.jobs[s.practicePage].hint=true;save();});
 A.theory($('theory-reference'),{index:s.theoryPage,onPage(i){s.theoryPage=i;save();}});
 boot();

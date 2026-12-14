@@ -1,0 +1,63 @@
+.word-window{
+ display:grid;background:#f4f6fa;color:#1b2b40;border:1px solid #a8bfd9;border-radius:.7rem;
+ overflow:hidden;box-shadow:0 .2rem .7rem #204a7820;container-type:inline-size;
+}
+.word-window .word07-title{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.45rem .65rem;background:#245b96;color:white;font-size:.92rem;min-width:0}
+.word-window .word07-title strong{color:white}
+.word-window .word07-brand{opacity:.92;font-size:.78rem;white-space:nowrap}
+.word-window .word07-ribbon{display:flex;flex-wrap:wrap;gap:.15rem;padding:.18rem .35rem 0;background:#f7f9fc;border-bottom:1px solid #d8e0ed}
+.word-window :is(button.navbtn,select){
+ min-width:0;max-width:100%;min-height:34px;line-height:1.2;padding:.33rem .48rem;white-space:normal;
+ font:600 .85rem/1.2 Roboto,Arial,sans-serif;border:1px solid #c9d5e4;border-radius:.28rem;background:white;color:#183a64;box-shadow:none;
+}
+.word-window .word07-ribbon button.navbtn{background:transparent;border-color:transparent;border-bottom:3px solid transparent;border-radius:3px 3px 0 0}
+.word-window .word07-ribbon button[aria-pressed="true"]{background:white;border-bottom-color:#205fa9;color:#154678}
+.word-window :is(.word07-controls,.word07-pane-nav) button[aria-pressed="true"]{background:#dcecff;color:#173f70;border-color:#82b1e0}
+.word-window :is(button.navbtn,select):hover:not(:disabled){background:#edf5ff}
+.word-window :is(button,select,input,[tabindex]):focus-visible{outline:2px solid #166bd2;outline-offset:2px}
+.word-window :is(button,select):disabled{opacity:.57;cursor:not-allowed}
+.word-window .word07-tools{display:flex;flex-wrap:wrap;gap:.35rem .45rem;align-items:stretch;padding:.35rem .45rem;background:#fff;border-bottom:1px solid #d1dbe8}
+.word-window .word07-group{display:grid;min-width:0;padding:.1rem .45rem .08rem .13rem;border-right:1px solid #dbe3ef}
+.word-window .word07-group:last-child{border:0}
+.word-window .word07-group>small{justify-self:center;align-self:end;font-size:.72rem;color:#4a617c;line-height:1.2;margin:.18rem 0 0}
+.word-window .word07-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.23rem;min-width:0}
+#root .word-window button.navbtn{
+ width:auto!important;min-height:34px!important;min-width:34px!important;
+ padding:.28rem .45rem!important;border:1px solid #cdd7e5!important;border-radius:4px!important;
+ background:#fdfdff!important;color:#1a3d66!important;box-shadow:none!important;font-size:.82rem!important;
+}
+#root .word-window select{
+ width:auto!important;min-width:0!important;height:auto!important;min-height:32px!important;
+ padding:.18rem .36rem!important;border:1px solid #bbc9da!important;border-radius:4px!important;font-size:.82rem!important;
+}
+#root .word-window .word07-ribbon button.navbtn{
+ border:1px solid transparent!important;border-bottom:2px solid transparent!important;background:transparent!important;border-radius:3px 3px 0 0!important;
+}
+#root .word-window .word07-ribbon button[aria-pressed="true"]{
+ border-bottom-color:#185eaa!important;color:#174e82!important;background:#fff!important;
+}
+#root .word-window .word07-controls button[aria-pressed="true"]{background:#dbeafc!important;border-color:#81afe4!important}
+#root .word-window button.navbtn:hover:not(:disabled){background:#eaf3ff!important}
+.word-window .word07-app-icon{
+ display:inline-flex;width:1.45rem;height:1.55rem;flex:0 0 auto;align-items:center;justify-content:center;margin-right:.05rem;
+}
+.word-window .word07-app-icon svg{width:1.35rem;height:1.35rem}
+.word-window .word07-title strong{flex:1 1 auto}
+
+/* Shared Word-style window; only the document objects vary by lesson. */
+.word-window .word07-title strong{overflow-wrap:anywhere}
+.word-window .word07-area{position:relative;background:#dde3eb;min-width:0}
+.word-window .word-paper{
+ box-sizing:border-box;margin:.7rem auto 1rem;width:calc(100% - clamp(.9rem,6cqw,3rem));
+ background:#fff;color:#182c42;border:1px solid #c8d0db;box-shadow:0 .12rem .44rem #314a651e;
+}
+.word-window .word07-status{
+ margin:0;padding:.35rem .65rem;min-height:1.9rem;background:#f8fafd;border-top:1px solid #d7e2ee;font-size:.79rem;color:#34506e;
+}
+#root .word-window .word07-controls button:has(svg,.word-command-glyph){display:inline-flex;gap:.33rem;align-items:center;text-align:start}
+#root .word-window .word07-controls :is(svg,.word-command-glyph){width:1rem;height:1rem;flex:0 0 1rem}
+.word-command-glyph{font:700 1rem/1 Georgia,serif;text-align:center}
+@container(max-width:420px){
+ .word-window .word07-brand{display:none}
+ #root .word-window .word07-tools button.navbtn{min-height:42px!important}
+}

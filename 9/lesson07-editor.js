@@ -93,12 +93,7 @@ function mount(host,{n,btn,d,update,kind,onGuide=()=>{}}){
  const F=window.CyfroTextFormats07, practice=kind.startsWith('work'), canCompare=kind==='work2', canFormats=kind==='work1';
  const sim1=kind==='sim1',sim2=kind==='sim2',sim3=kind==='sim3';
  const root=n('section',null,host,{class:'word07-editor','aria-label':'Навчальний текстовий редактор'});
- const title=n('div',null,root,{class:'word07-title'});
- const appIcon=n('span',null,title,{class:'word07-app-icon','aria-hidden':'true'});
- const fileTitle=n('strong','',title);
- n('span','Навчальний редактор',title,{class:'word07-brand'});
- const ribbon=n('div',null,root,{class:'word07-ribbon',role:'group','aria-label':'Вкладки редактора'});
- const tools=n('div',null,root,{class:'word07-tools',role:'group','aria-label':'Стрічка команд'});
+ const {fileTitle,ribbon,tools,group}=window.CyfroWordShell.mount(root,n);
  const workArea=n('div',null,root,{class:'word07-area'});
  const views=n('div',null,workArea,{class:'word07-views'}),inspector=n('section',null,workArea,{class:'word07-inspector','aria-label':'Властивості об’єкта'});
  const shelf=n('section',null,workArea,{class:'word07-files','aria-label':'Керування файлами'});
@@ -121,13 +116,11 @@ function mount(host,{n,btn,d,update,kind,onGuide=()=>{}}){
   for(const [name,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linejoin':'round','stroke-linecap':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(name,value);
   path.setAttribute('d',symbols[id]);svg.append(path);return svg;
  }
- appIcon.append(iconFor('document'));
  const button=(area,id,label,fn,on,face)=>{
   const b=btn(area,face||label,fn);b.dataset.word=id;
   if(face){b.setAttribute('aria-label',label);b.title=label;const svg=iconFor(id);if(svg)b.replaceChildren(svg);}
   if(on!==undefined)b.setAttribute('aria-pressed',String(on));return b;
  };
- const group=(label)=>{const g=n('section',null,tools,{class:'word07-group','aria-label':label});const controls=n('div',null,g,{class:'word07-controls'});n('small',label,g);return controls;};
  const invalidate=()=>{cache.clear();d.saved=[];d.opened=[];d.flags.exported=false;};
  const current=()=>docData(d.active).find(b=>b.id===d.selected);
  function paintSelected(){
