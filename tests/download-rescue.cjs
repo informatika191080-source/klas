@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-const values=new Map(),c={window:{},localStorage:{getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)},location:{hash:'#topics'}};vm.createContext(c);
+const values=new Map(),c={window:{},localStorage:{getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)},location:{hash:'#topics'}};vm.createContext(c);vm.runInContext(fs.readFileSync('shared/answer-feedback.js','utf8'),c);
 for(const f of ['download-rescue','global-network','academy'])vm.runInContext(fs.readFileSync('5/'+f+'.js','utf8'),c);
 const a=c.window.CyfroDownloads,academy=c.window.CyfroAcademy;
 for(const theme of ['space','forest']){

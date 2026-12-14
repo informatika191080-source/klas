@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const context={window:{}};
-vm.runInNewContext(fs.readFileSync('5/learning-guide.js','utf8'),context);
+vm.runInNewContext(fs.readFileSync('shared/answer-feedback.js','utf8'),context);vm.runInNewContext(fs.readFileSync('5/learning-guide.js','utf8'),context);
 const g=context.window.CyfroGuide;
 const classroom={stage:1,kind:['Предмет','Предмет','Явище','Предмет']};
 const before=JSON.stringify(classroom);

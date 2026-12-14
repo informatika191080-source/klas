@@ -115,7 +115,7 @@ const showJob=i=>{
  const check=btn(pane,'Перевірити роботу',()=>{
   const problems=E.problems(info.kind,states[i]);
   if(problems.length){status.textContent=problems.join(' ')+' Спробу не витрачено.';dispatch('feedback',{stage:'practice',item:i,status:'error',message:problems[0]});return;}
-  if(app.job(i,[{ok:true,label:'Усі вимоги виконано.'}])){job.hint=false;save();score();check.disabled=job.best===100||job.attempts>=3;status.textContent='Зараховано: '+job.best+'%.';dispatch('feedback',{stage:'practice',item:i,status:'success',message:'Роботу перевірено й зараховано.'});}
+  if(app.job(i,[{ok:true,label:'Усі вимоги виконано.'}])){job.hint=false;save();score();check.disabled=job.best===100||job.attempts>=3;status.textContent='Зараховано: '+job.best+'%.';dispatch('feedback',{stage:'practice',item:i,status:'success',message:'Роботу перевірено й зараховано.'});if(E.layoutMatch(info.kind,states[i]))window.CyfroAnswer.notice(window.CyfroAnswer.accepted);}
  },true);
  check.disabled=job.best===100||job.attempts>=3;
  btn(pane,'Почати цю чернетку заново',()=>{if(!confirm('Повернути вихідний стан цієї роботи? Зарахований бал залишиться.'))return;states[i]=E.fresh();saveJob(i);showJob(i);pane.querySelector('h3')?.scrollIntoView({block:'nearest'});});

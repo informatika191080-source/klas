@@ -1,7 +1,7 @@
 /* Real lesson gates and backup integration, including adversarial/partial progress. */
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const values=new Map(),context={window:{},URL,localStorage:{getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)},location:{hash:'#topics'}};
-vm.createContext(context);vm.runInContext(fs.readFileSync('5/global-network.js','utf8'),context);vm.runInContext(fs.readFileSync('5/academy.js','utf8'),context);
+vm.createContext(context);vm.runInContext(fs.readFileSync('shared/answer-feedback.js','utf8'),context);vm.runInContext(fs.readFileSync('5/global-network.js','utf8'),context);vm.runInContext(fs.readFileSync('5/academy.js','utf8'),context);
 const a=context.window.CyfroGlobal,academy=context.window.CyfroAcademy;
 const clone=x=>JSON.parse(JSON.stringify(x));
 for(const q of ['українські вчені-природознавці біографії','Життєписи природознавців України','Українські дослідники природничих наук біографії'])assert.equal(a.queryIssue(q),'',q);

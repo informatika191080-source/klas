@@ -203,7 +203,7 @@ function quiz(app,c,host,score,save,presentation={}){
   const chosen=reviewing&&s.answers[n]===i;
   const b=node('button',chosen?v+' · Твоя відповідь':v,choices,'navbtn');
   b.type='button';b.dataset.quizAnswer=String(i);b.dataset.choiceLetter=['А','Б','В','Г'][display];b.disabled=reviewing;
-  b.onclick=()=>{if(s.answers.length!==n)return;s.answers.push(i);s.quizReview=true;save();score();quizView(true);};
+  b.onclick=()=>{if(s.answers.length!==n)return;s.answers.push(i);s.quizReview=true;save();score();quizView(true);if(i!==q.answer)window.CyfroAnswer?.notice(document.getElementById("quiz-feedback")?.textContent);};
  });
  if(reviewing){
   const ok=s.answers[n]===q.answer;
@@ -211,7 +211,7 @@ function quiz(app,c,host,score,save,presentation={}){
   const feedback=node('p',message+' '+q.explain,p,'note');feedback.setAttribute('role','status');feedback.id='quiz-feedback';
   const next=action(n===c.quiz.length-1?(presentation.finish||'Переглянути підсумок тесту →'):'Далі →');
   next.dataset.quizNext='';next.setAttribute('aria-describedby',feedback.id);
-  next.onclick=()=>{delete s.quizReview;save();quizView(true);};
+  next.onclick=()=>{delete s.quizReview;save();window.CyfroAnswer?.clear();quizView(true);};
   if(focus)next.focus();
  }else if(focus)h.focus();
 }

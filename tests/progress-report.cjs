@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const values=new Map(),c={window:{},localStorage:{getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)},location:{hash:'#report'},state:{screen:'report',results:{}},levelsNames:Array.from({length:8},(_,i)=>'Заявка '+(i+1))};vm.createContext(c);
-vm.runInContext(fs.readFileSync('5/academy.js','utf8'),c);vm.runInContext(fs.readFileSync('5/progress-report.js','utf8'),c);
+vm.runInContext(fs.readFileSync('shared/answer-feedback.js','utf8'),c);vm.runInContext(fs.readFileSync('5/academy.js','utf8'),c);vm.runInContext(fs.readFileSync('5/progress-report.js','utf8'),c);
 const api=c.window.CyfroProgress,defs=c.window.CyfroAcademy.catalog();const make=(lessons={},primary={},catalog=defs)=>api.model({catalog,lessons,primary,cityTitles:c.levelsNames});
 let m=make();assert.equal(m.total,19);assert.equal(m.totalSteps,76);assert.equal(m.finished,0);assert.equal(m.unstarted,19);assert.equal(m.percent,0);
 assert.equal(api.outcomes(m).length,4);assert(api.outcomes(m).every(g=>g.completed===0&&g.evidence.length>0));

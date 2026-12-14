@@ -99,13 +99,14 @@
  const bipRoot=document.getElementById('live-bip-root'), help=[get('hint'),document.getElementById('python-help'),...document.querySelectorAll('[data-header-help]')];
  const attempts=[null,null];
  const runs=[null,null];
- let index=-1, active=null, assets=null;
+ let index=-1, active=null, assets=null, lastDiagnostic='';
  const allSteps=()=>G.sets[index];
  const currentStep=()=>allSteps()[drafts[index].verified];
  const checkLine=get('line-check'), lineStatus=get('line-status');
  const stepHeading=get('step-title');
  const feedback=(kind,text)=>{
   lineStatus.hidden=false;lineStatus.dataset.state=kind;lineStatus.textContent=text;
+  if(kind==='error')lastDiagnostic=text;else if(kind==='success')lastDiagnostic='';
  };
  function guideView(){
   const d=drafts[index], steps=allSteps(),step=currentStep(),done=!step;
@@ -276,7 +277,10 @@
  }));
  addEventListener('hashchange',()=>{if(!active)fromHash(true);});
  get('theory-intro').tabIndex=-1;
- let bipOpen=false,bipOrigin=null,bipDemo=null;
+ let bipOpen=false,bipOrigin=null,bipDemo=null,controlDiagnostic='';
+ document.addEventListener('cyfro:answer-feedback',({detail:d})=>{
+  if(!controlPanel.hidden){controlDiagnostic=d.clear?'':(d.message||'');if(bipOpen)updateBip(true);}
+ });
  stageLinks[0].dataset.ready='true';
  fromHash(['#pr4-results','#pr4-control','#pr4-work','#4-1','#4-2'].includes(location.hash));
  result();
@@ -337,8 +341,8 @@
  }
  function updateBip(focus=false){
   const context=helpContext();
-  const extra=context.step?'<div class="live-bip-actions live-bip-extra"><button type="button" data-bip-action="error">Поясни помилку</button><button type="button" id="pr4-hint-next" data-bip-action="sample">Показати зразок цього рядка</button></div><pre class="pr4-bip-example" id="pr4-line-example" hidden></pre>':'';
-  bipRoot.innerHTML=window.CyfroVisual.bipMarkup({context,open:bipOpen,branches:extra,locate:true,mode:context.step?'mission':'navigation'});
+  const extra=(context.step||lastDiagnostic)?'<div class="live-bip-actions live-bip-extra"><button type="button" data-bip-action="error">Поясни помилку</button><button type="button" id="pr4-hint-next" data-bip-action="sample">Показати зразок цього рядка</button></div><pre class="pr4-bip-example" id="pr4-line-example" hidden></pre>':'';
+  bipRoot.innerHTML=window.CyfroVisual.bipMarkup({context,open:bipOpen,reply:focus?(!controlPanel.hidden?controlDiagnostic:lastDiagnostic):'',branches:extra,locate:true,mode:context.step?'mission':'navigation'});
   bipRoot.querySelector('.live-bip-caption').textContent='За підказки в цій роботі бал не знімається.';
   bipRoot.querySelector('[data-bip-open]').setAttribute('aria-label','БІП: допомога');
   help.forEach(b=>b?.setAttribute('aria-expanded',String(bipOpen)));
@@ -369,7 +373,7 @@
    const pre=get('line-example');pre.textContent=context.step.line;pre.hidden=!pre.hidden;
    b.textContent=pre.hidden?'Показати зразок цього рядка':'Сховати зразок рядка';return;
   }
-  const error=lineStatus.dataset.state==='error'&&!lineStatus.hidden?lineStatus.textContent:'';
+  const error=lastDiagnostic;
   const explanation={
    context:context.step?.title,
    hint:context.step?.hint,
@@ -437,6 +441,11 @@
    feedback('error','Рядок '+line.number+': неправильний відступ. '+G.indentNote(step.indent));
    focusLine(line.number,true);return;
   }
+  const layout=window.CyfroAnswer.pythonIssue(line.text,step.line,candidate=>G.matches(step,candidate));
+  if(layout){
+   feedback('error','Рядок '+line.number+'. '+layout+' Спробу не витрачено.');
+   focusLine(line.number,true);bipOrigin=editor;bipDemo=null;bipOpen=true;updateBip(true);return;
+  }
   const currentCode=editor.value.split('\n').slice(0,line.number).join('\n')+'\n';
   // A control header can be checked before its first body line is written.
   const source=currentCode+(step.block?' '.repeat(step.indent+4)+'pass\n':'');
@@ -448,7 +457,7 @@
    const [engine,runner]=await loadRunner();
    const [checkedLine]=await runSandbox(task,engine,runner,source,[],true);
    if(checkedLine.error){
-    feedback('error','Рядок '+line.number+': Python не прийняв синтаксис. Перевір двокрапку, лапки й дужки. '+checkedLine.error.replace(/ on line \d+$/,''));
+    feedback('error','Рядок '+line.number+': Python не прийняв синтаксис. '+window.CyfroAnswer.pythonError(checkedLine.error));
     focusLine(line.number,true);
    }else if(!G.matches(step,line.text)){
     feedback('error','Рядок '+line.number+' має правильний синтаксис, але ще не виконує цей крок. '+step.hint);
@@ -538,7 +547,7 @@
   if(e.ctrlKey||e.metaKey){if(!checkLine.hidden){e.preventDefault();verifyLine();}return;}
   if(!e.altKey){e.preventDefault();enterWithIndent();}
  });
- const noteProblem=(error)=>/TimeLimitError|TimeoutError/.test(error)?'Виконання зупинено: перевір, чи цикл має умову завершення. '+error:error;
+ const noteProblem=error=>window.CyfroAnswer.pythonError(error);
  async function execute(grading){
   if(active||index<0||currentStep())return;
   const i=index,code=editor.value;
@@ -546,14 +555,14 @@
   if(!code.replace(/^\s*#.*$/gm,'').trim()){message.textContent='Спочатку напиши або доповни програму в редакторі.';return;}
   let inputs;
   try{inputs=grading?P.tasks[i].cases.map(x=>x.map(String)):[P.readInputs(i,values.value)];}
-  catch(e){message.textContent=e.message;values.focus();return;}
+  catch(e){message.textContent=e.message;lastDiagnostic=e.message;values.focus();return;}
   const act=active={cancelled:false,cancel:null};
   busy(true,grading);message.textContent=grading?'Перевіряю програму на чотирьох наборах…':'Запускаю Python…';
   try{
    const [engine,runner]=await loadRunner();
    if(act.cancelled)throw Error('Запуск зупинено.');
    const outputs=await runSandbox(act,engine,runner,code,inputs);
-   const first=outputs[0];
+   const first=outputs[0];lastDiagnostic=outputs.find(r=>r.error)?.error?noteProblem(outputs.find(r=>r.error).error):'';
    drafts[i].preview=runs[i]=consoleBox.textContent=[first.output,first.error?noteProblem(first.error):''].filter(Boolean).join('\n')||'Програма нічого не вивела. Перевір, чи є print().';
    if(!grading){
     message.textContent=first.error?'Є помилка. Подивись повідомлення у виводі.':('Запуск завершено. Зчитано '+first.read+' із '+inputs[0].length+' чисел.');

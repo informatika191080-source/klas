@@ -219,7 +219,7 @@ function validateImport(data){
    if(!['blue','mint','pink'].includes(x.color)||![120,160,200,240].includes(x.width)||typeof x.title!=='string'||x.title.length>24||![18,24,30].includes(x.size)||!['top','middle','bottom'].includes(x.place))throw Error('academy-properties');
    for(const b of ['copy','right','triangle'])if(typeof x[b]!=='boolean')throw Error('academy-flag');
    if(x.stage>=1&&(x.color!=='mint'||x.width!==240))throw Error('academy-milestone');
-   if(x.stage>=2&&(x.title.trim()!=='Цифрова майстерня'||x.size!==24||x.place!=='top'))throw Error('academy-title');
+   if(x.stage>=2&&(!window.CyfroAnswer.compare(x.title,'Цифрова майстерня').ok||x.size!==24||x.place!=='top'))throw Error('academy-title');
    if(x.stage===3&&(!x.copy||!x.right||x.triangle))throw Error('academy-commands');
   }else if(id==='slide-studio'){
    window.CyfroSlides.validate(x);

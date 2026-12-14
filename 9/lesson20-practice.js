@@ -128,13 +128,18 @@ tasks.forEach((t,i)=>{
   if(operation||!step)return;
   const row=G.lines(editor.value)[accepted.length];
   const problem=row?G.validate(row.value,step):'Спочатку напиши рядок за поясненням.';
-  if(problem){lineNote.textContent=problem+' Залікову спробу не витрачено.';feedback(lineNote.textContent,i,'error');editor.focus();if(row)editor.setSelectionRange(row.start,row.end);return;}
+  if(problem){
+   const layout=row&&window.CyfroAnswer.pythonIssue(row.value,step[2],candidate=>!G.validate(candidate,step));
+   lineNote.textContent=(layout?'Рядок '+row.number+'. '+layout:problem)+' Залікову спробу не витрачено.';
+   feedback(lineNote.textContent,i,'error');editor.focus();if(row)editor.setSelectionRange(row.start,row.end);
+   if(layout)window.CyfroAnswer.notice(lineNote.textContent,{auto:true,target:editor});return;
+  }
   const job={};operation=job;lineNote.textContent='Перевіряю синтаксис…';paint();
   let finished=false;
   try{
    const [result]=await window.CyfroSortingPython(job,G.prefix(editor.value,row),[],true);
    if(job.stopped)return;
-   if(result.error){lineNote.textContent='Python: '+result.error+' Залікову спробу не витрачено.';feedback(lineNote.textContent,i,'error');return;}
+   if(result.error){lineNote.textContent=window.CyfroAnswer.pythonError(result.error)+' Залікову спробу не витрачено.';feedback(lineNote.textContent,i,'error');return;}
    accepted.push(row.value);
    const next=steps[accepted.length];finished=!next;
    if(next)G.nextEdit(editor,row,next[1]);
@@ -148,7 +153,7 @@ tasks.forEach((t,i)=>{
   if(grade&&accepted.length!==steps.length)return;
   if(operation||!editor.value.trim()){if(!operation)note.textContent='Спочатку введи код.';return;}
   const sample=input.value.trim(),values=sample.split(/\s+/);
-  if(variant?!variant.valid(t,sample):(values.length!==t.size||!values.every(isNumber))){if(variant){note.textContent=variant.invalid(t);return;}note.textContent='Введи рівно '+t.size+' дійсних чисел. Для дробів використовуй крапку.';return;}
+  if(variant?!variant.valid(t,sample):(values.length!==t.size||!values.every(isNumber))){note.textContent=variant?variant.invalid(t):'Введи рівно '+t.size+' дійсних чисел. Для дробів використовуй крапку.';feedback(note.textContent,i,'error');return;}
   const code=editor.value;
   const checks=variant?[sample,...t.cases]:[sample,
    (i?'12 2 10 2 -4 -10 0 3.5 3.5 11':'12 2 10 2 -4 3.5'),
@@ -160,13 +165,13 @@ tasks.forEach((t,i)=>{
    if(job.stopped)return;
    const first=results[0];
    out.textContent=first.output||'';out.hidden=!first.output;
-   if(first.error){note.textContent='Python: '+first.error+' Спробу не витрачено.';feedback(note.textContent,i,'error');return;}
+   if(first.error){note.textContent=window.CyfroAnswer.pythonError(first.error)+' Спробу не витрачено.';feedback(note.textContent,i,'error');return;}
    if(!grade){note.textContent='Запуск завершено. Звір вивід зі зразком. Бал не змінено.';return;}
    if(variant){
     const criteria=checks.map((x,k)=>({ok:variant.correct(i,x,results[k]),label:k===0?'Правильно на введених даних':'Пройдено контрольний набір '+k,fix:'Не збігається вивід для набору '+(k+1)+'. Звір кількість, порядок і граничні випадки.'}));
     const good=criteria.every(x=>x.ok);
-    if(t.bonus){note.textContent=good?'Усі перевірки пройдено. Бал не змінено.':'Перевір вивід і спробуй ще раз.';return;}
-    if(app.job(i,criteria)){note.textContent=good?'Код пройшов усі перевірки. Результат зараховано.':'Перевірку завершено. Звір умову й діагностику.';feedback(note.textContent,i,good?'success':'error');score();}
+    if(t.bonus){note.textContent=good?'Усі перевірки пройдено. Бал не змінено.':criteria.find(x=>!x.ok).fix;feedback(note.textContent,i,good?'success':'error');return;}
+    if(app.job(i,criteria)){note.textContent=good?'Код пройшов усі перевірки. Результат зараховано.':'Перевірку завершено. Звір умову й діагностику.';feedback(good?note.textContent:criteria.find(x=>!x.ok).fix,i,good?'success':'error');score();}
     return;
    }
    const correct=(result,k)=>{const a=outputList(result.output),expectedValues=expected(checks[k]);return !result.error&&result.read===1&&a?.length===t.size&&a.every((v,j)=>v===expectedValues[j]);};

@@ -43,7 +43,8 @@ const criteria=i=>{
   ['Місце зустрічі передано точно.',d.slots[2]===proper[2],'Звір місце зустрічі в останньому фрагменті.'],
   ['Чернетку перевірено у програвачі.',d.reviewed,'Натисни «Переглянути мої субтитри».']
  ];
- const x=d.text.toLocaleLowerCase('uk').trim().replace(/\s+/g,' ');
+ const comparison=window.CyfroAnswer.compare(d.text,reference);
+ const x=comparison.ok?reference.toLocaleLowerCase('uk'):window.CyfroAnswer.human(d.text);
  return [
   ['День і дата відповідають оригіналу.',/^у четвер,\s*24 вересня,/.test(x),'Запиши «У четвер, 24 вересня, …» з комами.'],
   ['Правильно вказано кабінет.',/\b12\b/.test(x)&&/в кабінеті 12/.test(x),'Звір номер кабінету й напиши його цифрами.'],
@@ -145,8 +146,10 @@ panels.forEach((p,i)=>{
     dispatch('feedback',{stage:'practice',item:i,status:'error',message:missing[2]});return;
    }
    app.job(i,check.map(([label,ok,fix])=>({label,ok,fix})));
+   const layout=i===1&&window.CyfroAnswer.compare(d.text,reference).layout;
    d.submitted=true;persist(i);paint(i);score();msg(i,'Роботу прийнято. Можна завантажити результат.',true);
    dispatch('feedback',{stage:'practice',item:i,status:'success'});
+   if(layout)window.CyfroAnswer.notice(window.CyfroAnswer.accepted);
   }
  };
 });

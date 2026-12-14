@@ -82,8 +82,8 @@ function criteria(){
  const answers=['a0','a1','a2'].map(currentText), mode=m('mode').value;
  return [
  ...answers.map((t,i)=>({ok:fullSentence(t)&&answers.findIndex(a=>norm(a)===norm(t))===i,label:'Відповідь '+(i+1)+': окреме завершене речення.',tip:'Напиши окрему відповідь '+(i+1)+' своїми словами й постав розділовий знак.'})),
- {ok:currentText('edit')==='Розпізнавання мовлення перетворює голос на текст.',label:'Тренувальний рядок виправлено.',tip:'У тренувальному рядку звір «Розпізнавання», «мовлення», велику літеру та крапку.'},
- {ok:norm(currentText('name'))==='практична 1',label:'Правильна назва «практична 1».',tip:'Назви документ «практична 1».'},
+ {ok:window.CyfroAnswer.compare(currentText('edit'),'Розпізнавання мовлення перетворює голос на текст.',{caseSensitive:true}).ok,label:'Тренувальний рядок виправлено.',tip:'У тренувальному рядку звір «Розпізнавання», «мовлення», велику літеру та крапку.'},
+ {ok:window.CyfroAnswer.compare(currentText('name'),'практична 1').ok,label:'Правильна назва «практична 1».',tip:'Назви документ «практична 1».'},
  {ok:Object.hasOwn(modes,mode)&&(['first','retry','unavailable'].includes(m('first').value)&&mode!=='rehearsal'||m('first').value==='no-mic'&&mode==='rehearsal')&&(currentText('reflect').match(/\p{L}{2,}/gu)||[]).length>=4,label:'Спосіб роботи й короткий висновок зазначено.',tip:'Укажи, як вводив текст, що вдалося та чому цей спосіб був зручним або складним.'}
  ];
 }
@@ -112,6 +112,10 @@ function check(){
  m('feedback').replaceChildren(...lastChecks.map(c=>el('li',(c.ok?'✓ ':'• ')+(c.ok?c.label:c.tip))));
  set(m('note'),points===6?'Роботу перевірено. Можна зберегти текст.':'Перевірено '+points+' із 6 критеріїв. Подивись, що ще виправити.');
  m('export').disabled=points!==6;
+ const layout=window.CyfroAnswer.compare(currentText('edit'),'Розпізнавання мовлення перетворює голос на текст.',{caseSensitive:true}).layout||window.CyfroAnswer.compare(currentText('name'),'практична 1').layout;
+ const issue=lastChecks.find(c=>!c.ok)?.tip;
+ if(issue)window.CyfroAnswer.notice(issue);
+ else if(layout)window.CyfroAnswer.notice(window.CyfroAnswer.accepted);
 }
 m('check').onclick=check;
 m('export').onclick=()=>{
@@ -127,6 +131,7 @@ const display=['theory','work','control','result'];
 let stage='theory';
 function stageView(focus=true){
  const id=location.hash.slice('#voice-'.length),next=location.hash.startsWith('#voice-')&&display.includes(id)?id:'theory';
+ if(stage!==next&&stage==='control')answerInfo=null;
  stage=next;display.forEach(k=>m(k).hidden=k!==next);
  for(const b of document.querySelectorAll('[data-pr4-stage]')){
   const yes=b.dataset.pr4Stage===next;b.classList.toggle('active',yes);
@@ -164,23 +169,30 @@ const root=$('live-bip-root'), tips={
  control:['Прочитай питання й обери одну відповідь.','Після відповіді прочитай пояснення і натисни «Далі».'],
  result:['Звір два складники підсумку.','Якщо робота ще часткова, повернись до незавершеного розділу.']
 };
-let helpOpen=false,helpFrom=null,helpText='';
+let helpOpen=false,helpFrom=null,helpText='',answerInfo=null;
 function drawHelp(){
- root.innerHTML=V.bipMarkup({context:{title:'БІП · Голосове введення',text:tips[stage][0]},open:helpOpen,reply:helpText,locate:true,mode:'mission'});
+ root.innerHTML=V.bipMarkup({context:{title:'БІП · Голосове введення',text:tips[stage][0]},open:helpOpen,reply:helpText,locate:true,mode:'mission',branches:stage==='work'?'<div class="live-bip-actions"><button type="button" data-bip-action="error">Поясни результат перевірки</button></div>':''});
  document.querySelectorAll('[data-header-help]').forEach(b=>b.setAttribute('aria-expanded',String(helpOpen)));
 }
 function changeHelp(open,origin){
  helpOpen=open;helpText='';
- if(open){helpFrom=origin;drawHelp();root.querySelector('[data-bip-close]')?.focus();}
+ if(open){helpFrom=origin;helpText=answerInfo?.message||'';drawHelp();root.querySelector('[data-bip-close]')?.focus();}
  else{drawHelp();if(helpFrom?.isConnected)helpFrom.focus();}
 }
+document.addEventListener('cyfro:answer-feedback',({detail:d})=>{
+ if(d.clear){answerInfo=null;return;}
+ if(!['work','control'].includes(stage)||!d.message)return;
+ answerInfo=d;
+ if(d.auto){helpFrom=d.target||document.activeElement;helpOpen=true;helpText=d.message;drawHelp();root.querySelector('[data-bip-close]')?.focus();}
+ else if(helpOpen){helpText=d.message;drawHelp();}
+});
 for(const b of [...document.querySelectorAll('[data-header-help]'),m('hint')])b.onclick=()=>changeHelp(!helpOpen,b);
 root.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.hasAttribute('data-bip-close'))changeHelp(false);
  else if(b.hasAttribute('data-bip-open'))changeHelp(true,b);
  else if(b.dataset.bipAction==='locate'){changeHelp(false);(stage==='work'?m('mode'):m(stage).querySelector('h2')).focus();}
- else if(b.dataset.bipAction){helpText=tips[stage][1];set(root.querySelector('.live-bip-message'),helpText);}
+ else if(b.dataset.bipAction){helpText=b.dataset.bipAction==='error'?(answerInfo?.message||tips[stage][1]):tips[stage][1];set(root.querySelector('.live-bip-message'),helpText);}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&helpOpen){e.preventDefault();changeHelp(false);}});
 drawHelp();stageView(false);

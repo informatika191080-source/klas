@@ -45,7 +45,7 @@ else:
    p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
    await p.goto(base+'/9/');
    const card=p.locator('.curriculum-grid > #pr4-catalog-card');
-   A.equal(await p.locator('.curriculum-grid > .curriculum-card').count(),10);
+   A.equal(await p.locator('.curriculum-grid > .curriculum-card').count(),11);
    A.equal(await card.locator('xpath=following-sibling::article[1]').getAttribute('data-adventure-card'),'sorting');
    A(await card.locator('img').evaluate(img=>img.decode().then(()=>img.naturalWidth>0)));
    const boxes=await p.locator('.curriculum-grid > .curriculum-card').evaluateAll(cards=>cards.map(c=>{

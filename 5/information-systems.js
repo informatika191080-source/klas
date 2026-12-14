@@ -59,7 +59,7 @@ function mount(){
   window.CyfroUX.restore(focus,host);
  }
  function commit(){s.started=true;save();draw();evt();}
- function problem(msg,assess=true){if(assess)s.errors=Math.min(1000000,s.errors+1);note=msg;commit();}
+ function problem(msg,assess=true){if(assess)s.errors=Math.min(1000000,s.errors+1);note=msg;commit();window.CyfroAnswer.notice(msg);}
  function pass(){
   if(disposed||!s.pending)return;
   window.CyfroUX.pass({title:'Правильно!',text:explanations[s.stage],nextLabel:s.stage===2?'Переглянути підсумок →':'Далі →',onNext(){

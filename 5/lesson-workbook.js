@@ -351,10 +351,11 @@ function bind(id){
   const i=+a.slice(6),job=s.jobs[i],note=main.querySelector('[data-job-note="'+i+'"]');if(job.attempts>=3||job.best===100)return;
   if(!specs&&id==='slide-studio'&&simStatus(id).part<(i?1:2/3)){note.textContent='Спочатку виконай відповідну частину роботи в редакторі слайдів на вкладці «Симулятор». Спробу не витрачено.';return;}
   const resultData=specs?job.draft:job.choices;
-  if(resultData.includes(-1)){note.textContent=(specs?'Заповни усі рядки чернетки.':'Заповни обидва поля.')+' Спробу не витрачено.';return;}
+  if(resultData.includes(-1)){note.textContent=(specs?'Заповни усі рядки чернетки.':'Заповни обидва поля.')+' Спробу не витрачено.';window.CyfroAnswer.notice(note.textContent);return;}
   const correctness=specs?resultData.map((v,k)=>v===k):resultData.map(v=>v===0);
   const misses=(specs?specs[i][2]:assessment.tasks[i][2]).filter((_,k)=>!correctness[k]).map(f=>f[0]),hits=correctness.filter(Boolean).length,total=correctness.length;
   const result=Math.max(0,Math.round(100*hits/total*[1,.7,.4][job.attempts])-(job.hintPending?10:0));job.hintPending=false;job.attempts++;job.orders=job.orders.map(order=>randomOrder(order.length,order));job.best=Math.max(job.best??0,result);redraw();const out=document.querySelector('[data-job-note="'+i+'"]');if(out)out.textContent=(hits===total?'Правильно! ':'Перевір: '+misses.join(', ')+'. ')+hits+' із '+total+' критеріїв.';
+  if(hits!==total)window.CyfroAnswer.notice('Не збігається: '+misses.join(', ')+'. '+(specs?'Переклади матеріал у відповідний рядок чернетки.':'Звір кожен вибраний варіант з умовою.'));
  });
 }
 function report(){const entries=Object.keys(snapshot());if(!entries.length)return '';return '<details class="panel lw-report-summary"><summary>Оцінки за пригоди · 12-бальна шкала</summary><p class="tiny">Розгорни картку пригоди, щоб побачити складники оцінки та що залишилося виконати.</p><div class="lw-report-grid">'+entries.map(id=>'<details class="lw-report-item"><summary>'+esc(id.startsWith('city/')?'Міська заявка '+id.slice(5):units[id].title)+'<span>'+(!hasGrade(grade(id))?'Ще не оцінено':(grade(id).final?'Підсумкова':'Поточна')+' · '+grade(id).mark+'/12')+'</span></summary>'+bar(id)+'</details>').join('')+'</div></details>';}

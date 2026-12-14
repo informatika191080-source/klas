@@ -25,6 +25,11 @@ const formulaKey=x=>noSpaces(x)
  .replace(/[−‐‑–—]/gu,'-')
  .replace(/[ах]/gu,letter=>letter==='а'?'a':'x')
  .replace(/^\(([^()]*)\)$/u,'$1');
+function layoutMatch(kind,d){
+ if(!d.equation||!['symbols-math','train-math'].includes(kind))return false;
+ const fields=d.tokens.filter(t=>t.type==='frac').flatMap(t=>[t.top,t.bottom]),want=suggested(kind);
+ return fields.some((value,i)=>/[ах]/u.test(value)&&formulaKey(value)===want[i]);
+}
 function problems(kind,d){
  if(kind==='example'||kind==='list'){
   if(!d.levels)return ['Застосуй шаблон «1 → 1.1» до всіх абзаців під заголовком.'];
@@ -220,5 +225,5 @@ function mount(where,{kind,d,change,n,btn,download}){
  editor.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){close();ribbon.querySelector('button')?.focus();}});
  drawRibbon();
 }
-return {fresh,restore,inputs,numbering,problems,mount,needed};
+return {fresh,restore,inputs,numbering,problems,layoutMatch,mount,needed};
 })();

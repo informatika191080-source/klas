@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const values=new Map();let failOnce=false;
 const storage={getItem:k=>values.get(k)||null,setItem(k,v){if(failOnce&&k.includes('02')){failOnce=false;throw Error('QuotaExceeded');}values.set(k,v);},removeItem:k=>values.delete(k)};
-const context={window:{},localStorage:storage,location:{hash:""}};vm.createContext(context);vm.runInContext(fs.readFileSync('5/academy.js','utf8'),context);
+const context={window:{},localStorage:storage,location:{hash:""}};vm.createContext(context);vm.runInContext(fs.readFileSync('shared/answer-feedback.js','utf8'),context);vm.runInContext(fs.readFileSync('5/academy.js','utf8'),context);
 const api=context.window.CyfroAcademy;
 const lesson1={stage:3,errors:2,picks:['yes','yes','yes','Явище','Предмет','Явище','Предмет','Гума','Синій']};
 const lesson2={stage:3,color:'mint',width:240,title:'Цифрова майстерня',size:24,place:'top',copy:true,right:true,triangle:false,errors:1,hints:2,actions:8};

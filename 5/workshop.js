@@ -16,7 +16,7 @@ const names={ribbon:'Прямокутник',title:'Заголовок',star:'З
 let state=defaults(),selected=null,history=[],noticeTimer,storageOK=true,lastIssue='',hintLevel=0,failures=0,lastFailure='';
 function requirements(s=state){return [
  [{ok:s.color==='mint',text:'Прямокутник: м’ятний колір заливки.'},{ok:s.width===240,text:'Ширина прямокутника — 240 умовних одиниць.'}],
- [{ok:s.title.trim()==='Цифрова майстерня',text:'Заголовок: «Цифрова майстерня».'},{ok:s.size===24,text:'Розмір символів заголовка — 24.'},{ok:s.place==='top',text:'Заголовок розміщено вгорі афіші.'}],
+ [{ok:window.CyfroAnswer.compare(s.title,'Цифрова майстерня').ok,text:'Заголовок: «Цифрова майстерня».'},{ok:s.size===24,text:'Розмір символів заголовка — 24.'},{ok:s.place==='top',text:'Заголовок розміщено вгорі афіші.'}],
  [{ok:s.copy,text:'Створено одну копію зірки.'},{ok:s.copy&&s.right,text:'Копію зірки переміщено праворуч.'},{ok:!s.triangle,text:'Зайвий трикутник видалено.'}]
 ];}
 try{
@@ -151,9 +151,10 @@ $('check').addEventListener('click',()=>{
  const missing=requirements()[state.stage].filter(r=>!r.ok);
  if(missing.length){const failureKey=state.stage+':'+missing[0].text;failures=failureKey===lastFailure?failures+1:1;lastFailure=failureKey;state.errors++;lastIssue=window.CyfroGuide.workshopProblem(state,selected)||missing[0].text;save();pose('think');feedbackSlot.innerHTML=window.CyfroGuide.feedback(lastIssue);feedbackSlot.scrollIntoView({block:'nearest',behavior:'instant'});
  document.dispatchEvent(new CustomEvent('cyfro-mission-result',{detail:{ok:false,step:state.stage,card:0}}));
- if(failures===2)document.dispatchEvent(new CustomEvent('cyfro-assist-offer'));return;}
+ window.CyfroAnswer.notice(lastIssue);return;}
  const messages=['Основу налаштовано! Змінилися колір і ширина, а висота залишилася сталою.','Заголовок готовий! Ти змінив вміст, розмір символів і положення об’єкта.','Замовлення виконано! Афіша готова.'];
  const message=messages[state.stage];window.CyfroUX.pass({role:['pixel','bayt','kiber'][state.stage],text:message,title:state.stage===2?'Афішу створено!':'Правильно!',nextLabel:state.stage===2?'Переглянути афішу →':'Далі →',onNext:()=>{state.stage++;save();showStage(true);document.dispatchEvent(new CustomEvent('cyfro-mission-result',{detail:{ok:true,step:state.stage,completed:state.stage===3}}));}});
+ if(state.stage===1&&window.CyfroAnswer.compare(state.title,'Цифрова майстерня').layout)window.CyfroAnswer.notice(window.CyfroAnswer.accepted);
 });
 $('help').addEventListener('click',()=>document.dispatchEvent(new CustomEvent('cyfro-assist-open')));
 window.CyfroMission={title:"Програмні об’єкти: "+scenes[Math.min(state.stage,2)][2],help(type){
@@ -175,7 +176,7 @@ window.CyfroMission={title:"Програмні об’єкти: "+scenes[Math.mi
   }
   if(state.stage===1){
    if(selected!=='title')return 'Натисни слово заголовка на афіші. Панель має показати «Заголовок».';
-   if(state.title.trim()!=='Цифрова майстерня')return 'У полі «Вміст заголовка» введи назву із замовлення. Поле змінює текст; решта інструментів — його вигляд.';
+   if(!window.CyfroAnswer.compare(state.title,'Цифрова майстерня').ok)return 'У полі «Вміст заголовка» введи назву із замовлення. Поле змінює текст; решта інструментів — його вигляд.';
    if(state.size!==24)return 'Відкрий список «Розмір символів» і звір значення із замовленням.';
    if(state.place!=='top')return 'Відкрий список «Положення заголовка». Обери розміщення, зазначене в замовленні.';
    return 'Три вимоги виконано. Перевір результат кнопкою під замовленням.';
@@ -194,7 +195,7 @@ window.CyfroMission={title:"Програмні об’єкти: "+scenes[Math.mi
 },branches(){if(state.stage===3)return [];if(state.stage===1)return [['Змінити текст заголовка','Зміниться його вміст. Це редагування текстового об’єкта.'],['Змінити розмір символів','Зміниться вигляд заголовка. Його текст залишиться тим самим.']];return state.stage===2?[['Перемістити оригінал замість копії','Оригінал змінить положення, а копія залишиться посередині. Умова про переміщення копії не буде виконана.'],['Видалити зайвий трикутник','З афіші зникне трикутник. Інші об’єкти залишаться; помилкове видалення можна скасувати.']]:[['Змінити колір вибраного об’єкта','Зміниться його колір. Ширина, положення та інші об’єкти залишаться без змін.'],['Змінювати параметри без вибору потрібного об’єкта','Можна змінити не той об’єкт. Перевіряй напис «Вибрано» перед дією.']];},locate(){
  let id=state.stage===3?'final-title':'check';
  if(state.stage===0)id=selected!=='ribbon'?'obj-ribbon':state.color!=='mint'?'ribbon-tools':state.width!==240?'width':'check';
- if(state.stage===1)id=selected!=='title'?'obj-title':state.title.trim()!=='Цифрова майстерня'?'title-input':state.size!==24?'font-size':state.place!=='top'?'title-place':'check';
+ if(state.stage===1)id=selected!=='title'?'obj-title':!window.CyfroAnswer.compare(state.title,'Цифрова майстерня').ok?'title-input':state.size!==24?'font-size':state.place!=='top'?'title-place':'check';
  if(state.stage===2)id=!state.copy?(selected==='star'?'context-toggle':'obj-star'):!state.right?(selected==='copy'?'context-toggle':'obj-copy'):state.triangle?(selected==='triangle'?'context-toggle':'obj-triangle'):'check';
  const n=$(id);if(!n)return;n.scrollIntoView({block:'center',behavior:'instant'});n.classList.add('academy-highlight');n.focus?.({preventScroll:true});clearTimeout(highlightTimer);highlightTimer=setTimeout(()=>n.classList.remove('academy-highlight'),4500);
 }};

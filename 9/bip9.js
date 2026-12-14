@@ -19,8 +19,8 @@
  const hasPracticeHelp=()=>Boolean(lesson==='08'?window.CyfroWordPracticeHelp08:lesson==='07'?window.CyfroTextPracticeHelp07:lesson==='06'?window.CyfroReviewPracticeHelp06:lesson==='21'?window.CyfroSearchPracticeHelp:lesson==='20'?window.CyfroSortingPracticeHelp:lesson==='04'?window.CyfroPractice04Help:lesson==='03'?window.CyfroPractice03Help:lesson==='02'?window.CyfroPractice02Help:window.CyfroPractice01Help);
  const practiceHelp=()=>lesson==='08'?window.CyfroWordPracticeHelp08?.():lesson==='07'?window.CyfroTextPracticeHelp07?.():lesson==='06'?window.CyfroReviewPracticeHelp06?.():lesson==='21'?window.CyfroSearchPracticeHelp?.():lesson==='20'?window.CyfroSortingPracticeHelp?.():lesson==='04'?window.CyfroPractice04Help?.():lesson==='03'?window.CyfroPractice03Help?.():lesson==='02'?window.CyfroPractice02Help?.():window.CyfroPractice01Help?.();
  const stageNow=()=>stages.includes(location.hash.slice(1))?location.hash.slice(1):'theory';
- let open=false,stage=stageNow(),reply='',origin,lit,wait;
- const feedback=new Map(),levels=new Map(),fails=new Map();
+ let open=false,stage=stageNow(),reply='',origin,lit,wait,answer=null;
+ const feedback=new Map(),levels=new Map();
  const rentalHints=[["Зчитай бірку велосипеда на стійці. Код з’явиться в рядку «Результат сканування».","Шукай кнопку «Зчитати бірку» під малюнком велосипеда. Журнал ще не має змінитися."],["Тепер онови журнал: там досі записано, що B-017 у прокаті.","Натисни «Записати повернення». Звір стан B-017, час і кількість вільних велосипедів."],["Запис збережено. Видай квитанцію, щоб відвідувач отримав підтвердження.","Натисни «Видати квитанцію» і звір, що в ній правильна бірка й час."],["Повернення завершено. Перейди до наступного завдання симулятора або повтори це.","Кнопка «Пройти ще раз» скине пульт, але не зітре твій найкращий бал."]];
  rentalHints.push(
   ['Обери файл на робочому столі й запусти відповідну програму.','Текстовий документ відкриває Word. Перевір, яка програма працює з архівами ZIP.'],
@@ -53,6 +53,7 @@
  }
  function error(){const f=(stage==='practice'&&(modern||hasPracticeHelp())?feedback.get('practice:'+get('practice')?.querySelector('[data-practice-card]:not([hidden])')?.dataset.practiceCard):feedback.get(stage));return f?.status==='error'?f.message:'Немає нової помилки для пояснення. '+context().text;}
  function target(){
+  if(answer?.target?.isConnected)return answer.target;
   if(!mission)return get('grade9-cta')||document.querySelector('main a');
   if(stage==='sim'){
    if(get('sim-trophy')&&!get('sim-trophy').hidden)return get('sim-trophy-quiz');
@@ -78,7 +79,7 @@
  root.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-bip-open')){
-   if(open)close();else{origin=b;reply='';show(true,true);}return;
+   if(open)close();else{origin=b;reply=answer?.message||latestError();show(true,true);}return;
   }
   if(b.hasAttribute('data-bip-close')){close();return;}
   const action=b.dataset.bipAction;
@@ -87,19 +88,28 @@
    if(t){if(!t.matches('a,button,input,textarea,[tabindex]'))t.tabIndex=-1;t.focus({preventScroll:true});t.scrollIntoView({block:'center'});t.classList.add('bip-highlight9');clearTimeout(lit);lit=setTimeout(()=>t.classList.remove('bip-highlight9'),4200);}return;
   }
   if(action==='hint')speak(hint());
-  else if(action==='error'||action==='risk')speak(error());
+  else if(action==='error'||action==='risk')speak(answer?.message||error());
   else if(action==='steps')speak('Послідовність: теорія → симулятор → тест → практика → результат. Зараз: '+context().text);
   else if(action==='consequences')speak(hint());
   else if(action==='context')speak(context().text);
  });
- document.querySelectorAll('[data-header-help]').forEach(b=>b.addEventListener('click',e=>{if(open)close();else{origin=e.currentTarget;reply='';show(true,true);}}));
+ document.querySelectorAll('[data-header-help]').forEach(b=>b.addEventListener('click',e=>{if(open)close();else{origin=e.currentTarget;reply=answer?.message||latestError();show(true,true);}}));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){e.stopImmediatePropagation();close();}},true);
  const offer=()=>get('bip-offer');
  function offerHelp(text){if(!offer()||open)return;get('bip-offer-text').textContent=text;offer().hidden=false;}
  function idle(){clearTimeout(wait);if(stage==='sim'||stage==='practice')wait=setTimeout(()=>offerHelp('Не знаєш, із чого почати? БІП покаже наступний крок.'),50000);}
- get('bip-offer-open')?.addEventListener('click',e=>{origin=e.currentTarget;reply='';show(true,true);});
+ get('bip-offer-open')?.addEventListener('click',e=>{origin=e.currentTarget;reply=answer?.message||latestError();show(true,true);});
+ document.addEventListener('cyfro:answer-feedback',({detail:d})=>{
+  if(d.clear){answer=null;if(offer())offer().hidden=true;return;}
+  if(!d.message||!mission)return;
+  answer=d;
+  if(d.auto){origin=d.target?.isConnected?d.target:document.activeElement;reply=d.message;if(offer())offer().hidden=true;show(true,true);}
+  else if(open){speak(d.message);}
+  else offerHelp('БІП може пояснити результат перевірки.');
+ });
+ function latestError(){const f=feedback.get(stage+':'+selected())||feedback.get(stage);return f?.status==='error'?f.message:'';}
  document.addEventListener('grade9:stage',e=>{
-  stage=e.detail;if(offer())offer().hidden=true;idle();
+  stage=e.detail;answer=null;if(offer())offer().hidden=true;idle();
   if(open){reply='';show(true);} 
  });
  document.addEventListener('grade9:rental',()=>{feedback.delete('sim');if(open){reply='';show(true);} });
@@ -107,10 +117,9 @@
  document.addEventListener('grade9:feedback',({detail:d})=>{
   feedback.set(d.stage,d);
   feedback.set(d.stage+':'+(d.stage==='sim'||d.stage==='theory'||((modern||hasPracticeHelp())&&d.stage==='practice')?d.item:0),d);
-  if(d.status==='success'){fails.set(key(),0);if(offer())offer().hidden=true;clearTimeout(wait);return;}
+  if(d.status==='success'){answer=null;if(offer())offer().hidden=true;clearTimeout(wait);return;}
   if(d.status==='error'){
-   const count=(fails.get(key())||0)+1;fails.set(key(),count);
-   if(count>=2&&d.stage===stage)offerHelp('БІП може пояснити, що не вийшло, і показати, де виправити.');
+   if(d.stage===stage){answer={message:d.message};if(open)speak(d.message);else offerHelp('БІП може пояснити, що не вийшло, і показати, де виправити.');}
   }
  });
  window.CyfroBip9={isOpen:()=>open};show(false);if(mission)idle();

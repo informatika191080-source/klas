@@ -12,7 +12,7 @@ const targetOrder=['cover','observe','experiment','measure'];
 const extra = () => ({layout:'',ink:'',outline:['experiment','cover','observe','copy'],question:'',goal:false});
 const defaults = () => ({...extra(),stage:0,started:false,finished:false,errors:0,hints:0,found:0,theme:false,heading:'',author:'',photos:0,preview:0});
 const escape = value => value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
-const titleOK = value => value.trim().toLocaleLowerCase('uk') === 'вивчення природи';
+const titleOK = value => window.CyfroAnswer.compare(value,'Вивчення природи').ok;
 function validate(s) {
  const integer = (n,max) => Number.isInteger(n) && n >= 0 && n <= max;
  if(s?.outline!==undefined){
@@ -65,7 +65,7 @@ function mount() {
   host.innerHTML=steps+'<section class="ss-task"><h2 tabindex="-1">'+(parts[s.stage]||'Фотовиставка готова!')+'</h2><p class="ss-tip" role="status">'+tip()+'</p>'+(!s.finished?'<div class="sim-window ss-work-window"><div class="sim-caption">Редактор презентацій · навчальна модель</div><div class="sim-work-content">'+body+'</div></div>':body)+'<p class="ss-feedback" role="status"></p></section>';
   host.querySelector('.ss-feedback').textContent=note+(saved?'':' Автозбереження недоступне.');
  }
- function wrong(message){s.errors++;note=message;save();host.querySelector('.ss-feedback').textContent=note;}
+ function wrong(message){s.errors++;note=message;save();host.querySelector('.ss-feedback').textContent=note;window.CyfroAnswer.notice(message);}
  function change(message=''){note=message;save();draw();document.dispatchEvent(new CustomEvent('cyfro-mission-stage'));}
  host.oninput=e=>{const field=e.target.dataset.field;if(!['author','heading','question'].includes(field))return;s[field]=e.target.value;save();host.querySelector('.ss-tip').textContent=tip();host.querySelector('.ss-feedback').textContent='';};
  host.onclick=async e=>{
@@ -86,6 +86,7 @@ function mount() {
   if(a==='check'){
    if(s.stage===1&&(!s.theme||!titleOK(s.heading)||s.layout!=='pair'||s.ink!=='dark'||s.outline.join()!==targetOrder.join()))return wrong(tip());
    window.CyfroUX.pass({title:'Правильно!',text:['Ти впізнав обидва об’єкти слайда.','Слайд має тему оформлення й заголовок.','Усі сім слайдів готові до виставки.'][s.stage],nextLabel:s.stage===2?'До результату':'Далі',onNext(){s.stage++;s.finished=s.stage===3;change();window.CyfroUX.step(host);}});
+   if(s.stage===1&&window.CyfroAnswer.compare(s.heading,'Вивчення природи').layout)window.CyfroAnswer.notice(window.CyfroAnswer.accepted);
   }
  };
  window.CyfroMission={title:meta[id].title,help(kind){if(kind==='hint'){s.hints++;save();}return tip();},branches(){return [['Макет слайда','Макет визначає, де будуть заголовок, текст і зображення.'],['Тема оформлення','Тема задає узгоджені кольори та шрифти презентації.']];},locate(){host.querySelector('.ss-tip')?.scrollIntoView({block:'center'});}};

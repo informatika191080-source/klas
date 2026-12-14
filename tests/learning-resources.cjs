@@ -1,6 +1,6 @@
 /* Verify the learning gates and the real document package without browser globals. */
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-const values=new Map(),c={window:{},TextEncoder,Uint8Array,DataView,localStorage:{getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)},location:{hash:'#learning-resources'}};vm.createContext(c);
+const values=new Map(),c={window:{},TextEncoder,Uint8Array,DataView,localStorage:{getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)},location:{hash:'#learning-resources'}};vm.createContext(c);vm.runInContext(fs.readFileSync('shared/answer-feedback.js','utf8'),c);
 for(const f of ['research-docx','learning-resources','academy','progress-report','replay'])vm.runInContext(fs.readFileSync('5/'+f+'.js','utf8'),c);
 const a=c.window.CyfroResources,s=a.defaults(),clone=x=>JSON.parse(JSON.stringify(x));
 function advance(){assert.equal(a.issue(s),'',s.phase);s.done.push(s.phase);s.stage=Math.floor(s.done.length/2);s.phase=a.phases[Math.min(s.done.length,5)];s.finished=s.done.length===6;a.validate(s);}

@@ -222,18 +222,20 @@ let jobDraft=s.jobs.map(j=>E.restore(j.draft.text07));
 const saveJob=i=>{s.jobs[i].draft.text07=jobDraft[i];save();};
 const checks=i=>{
  const d=jobDraft[i], valid=(ok,label,fix)=>({ok:Boolean(ok),label,fix});
+ const same=(x,y)=>window.CyfroAnswer.compare(x,y,{caseSensitive:true}).ok;
+ const formats=(d.reflections.format||'').match(/\p{L}+/gu)||[];
  if(i===0)return [
   valid(d.seen.length===4,'Зафіксовано чотири об’єкти.','Зафіксуй властивості всіх чотирьох об’єктів.'),
   valid(d.saved.length===5,'Створено всі п’ять копій.','Створи всі п’ять форматів.'),
   valid(d.opened.length===5,'Переглянуто всі копії.','Відкрий кожну копію з переліку.'),
   valid(d.modes.length===3,'Перевірено три режими.','Перемкни всі три режими в «Поданні».'),
-  valid(/(?:^|[^\p{L}])(?:txt|тхт|текстов(?:ий|ому))(?:$|[^\p{L}])/iu.test(d.reflections.format||''),'Розпізнано простий текст.','Звір, який формат лишив тільки текст.'),
+  valid(formats.some(word=>/^(тхт|текстов(?:ий|ому))$/iu.test(word)||window.CyfroAnswer.compare(word,'TXT').ok),'Розпізнано простий текст.','Звір, який формат лишив тільки текст.'),
   valid(['size','appearance','mode'].every(k=>(d.reflections[k]||'').trim().length>=12),'Записано спостереження для вчителя.','Додай три осмислені спостереження; зміст перевіряє вчитель.')
  ];
  const o=d.docs[0], first=o.find(b=>b.id==='first'),last=o.find(b=>b.id==='last');
  return [
   valid(d.flags.splitScroll&&d.splitAt!==50,'Перевірено обидві області й змінено межу.','Зміни межу й прокрути окремо в обох областях.'),
-  valid(d.copyStart&&d.copyEnd&&o.length===E.master.length+2&&o[0].id.startsWith('copy-')&&o.at(-1).id.startsWith('copy-')&&o[0].text===last.text&&o.at(-1).text===first.text&&first.text===E.text1.text&&last.text===E.text2.text,'Копії на правильних місцях.','На початку має бути копія останнього абзацу, у кінці — копія першого. Не стирай оригінали.'),
+  valid(d.copyStart&&d.copyEnd&&o.length===E.master.length+2&&o[0].id.startsWith('copy-')&&o.at(-1).id.startsWith('copy-')&&same(o[0].text,last.text)&&same(o.at(-1).text,first.text)&&same(first.text,E.text1.text)&&same(last.text,E.text2.text),'Копії на правильних місцях.','На початку має бути копія останнього абзацу, у кінці — копія першого. Не стирай оригінали.'),
   valid(d.flags.exported,'Створено вихідний файл.','Завантаж «вправа 2.1-2.docx».'),
   valid(d.flags.switched&&d.pair,'Перемкнуто документи й відкрито їх поруч.','Перемкни документи й залиш відкритий перегляд поруч.'),
   valid(d.flags.syncScroll&&!d.sync&&d.flags.independent,'Перевірено синхронне й окреме прокручування.','Прокрути разом, вимкни синхронізацію і прокрути лише один документ.'),

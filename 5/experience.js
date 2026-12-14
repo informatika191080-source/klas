@@ -43,7 +43,7 @@ function dismissSuccess(){
 function pass({text,title='Правильно!',nextLabel='Далі →',role='bayt',onNext}){
  if(success||typeof onNext!=='function')return;
  const scope=document.querySelector('main.stage,main.final-layout,main.panel.lab-activity');if(!scope){onNext();return;}
- closeGameNotice();document.getElementById('mission-notice')?.remove();bipPanelOpen=false;updateBip();
+ closeGameNotice();document.getElementById('mission-notice')?.remove();document.getElementById('bip-answer-offer')?.remove();bipPanelOpen=false;updateBip();
  const trigger=actionSelector(lastAction?.isConnected?lastAction:document.activeElement);
  const box=window.CyfroSuccessCard.create({role,title,text,nextLabel});
  const anchor=[...scope.querySelectorAll('.foot,.m1-foot,.m2-footer,.m3-actions:last-child,.m6-footer,.v4-footer,.actions,.final-options')].find(n=>n.getClientRects().length);
@@ -74,17 +74,37 @@ function feedback({title,text,kind='info',actions=[]}){
  if(!box){box=document.createElement('section');box.id='mission-notice';box.className='mission-feedback';box.setAttribute('role','status');box.setAttribute('aria-live','polite');box.setAttribute('tabindex','-1');const anchor=[...scope.querySelectorAll('.foot,.m1-foot,.m2-footer,.m3-actions:last-child,.m6-footer,.v4-footer,.actions')].find(n=>n.getClientRects().length);if(anchor)anchor.before(box);else scope.append(box);}
  if(!box.getClientRects().length){const anchor=[...scope.querySelectorAll('.foot,.actions')].find(n=>n.getClientRects().length);if(anchor)anchor.before(box);else scope.append(box);}
  box.dataset.kind=kind;box.replaceChildren();const strong=document.createElement('strong'),p=document.createElement('p');strong.textContent=title;p.textContent=text;box.append(strong,p);
- if(actions.includes('pixel')){const b=document.createElement('button');b.type='button';b.className='navbtn';b.textContent='БІП, поясни цей крок';b.onclick=()=>openHelper('context');box.append(b);}
+ if(actions.includes('pixel')||['bad','error'].includes(kind)){const b=document.createElement('button');b.type='button';b.className='navbtn';b.textContent='БІП, поясни цей крок';b.onclick=()=>openHelper('feedback',{message:text,origin:b});box.append(b);}
  if(['error','bad'].includes(kind)){box.focus({preventScroll:true});box.scrollIntoView({block:'nearest',behavior:'instant'});}
  return true;
 }
-let helperOrigin=null;
-function openHelper(action='context'){
- helperOrigin=document.activeElement;closeGameNotice();bipPanelOpen=true;bipIsNew=false;bipWhatIf=false;
- if(action==='hint')bipOpenHint();else if(action==='risk')bipReply=window.CyfroMission?window.CyfroMission.help('risk'):state.screen==='game'?KIBER_RULES[state.ticket][coachPhase()==='b'?1:0]:'Усі дії відбуваються у навчальній симуляції.';else bipReply=bipContext().text;
+let helperOrigin=null, answerTarget=null;
+function openHelper(action='context',detail={}){
+ helperOrigin=detail.origin||document.activeElement;
+ answerTarget=detail.target||null;closeGameNotice();bipPanelOpen=true;bipIsNew=false;bipWhatIf=false;
+ if(action==='feedback')bipReply=detail.message;else if(action==='hint')bipOpenHint();else if(action==='risk')bipReply=window.CyfroMission?window.CyfroMission.help('risk'):state.screen==='game'?KIBER_RULES[state.ticket][coachPhase()==='b'?1:0]:'Усі дії відбуваються у навчальній симуляції.';else bipReply=bipContext().text;
  updateBip();document.querySelector('[data-bip-close]')?.focus({preventScroll:true});
 }
-function closeHelper(){bipPanelOpen=false;updateBip();const origin=helperOrigin;helperOrigin=null;if(origin?.isConnected)origin.focus({preventScroll:true});else document.querySelector('[data-bip-open]')?.focus({preventScroll:true});}
+document.addEventListener('cyfro:answer-feedback',({detail:d})=>{
+ const scope=root.querySelector('main.stage,main.final-layout,main.panel.lab-activity');
+ const prior=document.getElementById('bip-answer-offer');
+ if(d.clear){prior?.remove();return;}
+ if(!scope||!d.message)return;
+ if(d.auto){prior?.remove();openHelper('feedback',{message:d.message,target:d.target,origin:d.target});return;}
+ const button=prior||document.createElement('button');
+ button.id='bip-answer-offer';button.type='button';button.className='navbtn no-print';button.textContent='БІП: пояснити перевірку';
+ button.onclick=()=>openHelper('feedback',{message:d.message,target:d.target,origin:button});
+ if(!prior){
+  const anchor=[...scope.querySelectorAll('.foot,.actions,.adventure-footer')].find(e=>e.getClientRects().length);
+  if(anchor)anchor.before(button);else scope.append(button);
+ }
+});
+document.addEventListener('cyfro-mission-stage',()=>document.getElementById('bip-answer-offer')?.remove());
+function locateAnswer(){
+ if(!answerTarget?.isConnected)return false;
+ const target=answerTarget;closeHelper(false);target.focus({preventScroll:true});target.scrollIntoView({block:'center'});return true;
+}
+function closeHelper(restore=true){bipPanelOpen=false;updateBip();const origin=helperOrigin;helperOrigin=null;answerTarget=null;if(!restore)return;if(origin?.isConnected)origin.focus({preventScroll:true});else document.querySelector('[data-bip-open]')?.focus({preventScroll:true});}
 function revealFeedback(){const el=document.querySelector('main.stage [id$="-feedback"]');if(el&&el.textContent.trim()){el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',behavior:'instant'});}}
 function afterRender(){
  document.body.dataset.screen=state.screen;
@@ -104,5 +124,5 @@ function afterRender(){
  resumeSuccess();
 }
 document.addEventListener('click',e=>{if(!e.target.closest('.skip-link'))return;e.preventDefault();const main=root.querySelector('main');if(main)step(main);});
-window.CyfroUX={pass,dismissSuccess,focusSuccess,successText:()=>success?.text||'',revealFeedback,capture,restore,step,feedback,openHelper,closeHelper,afterRender};
+window.CyfroUX={pass,dismissSuccess,focusSuccess,successText:()=>success?.text||'',revealFeedback,capture,restore,step,feedback,openHelper,closeHelper,locateAnswer,afterRender};
 })();

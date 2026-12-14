@@ -291,9 +291,12 @@ function pdfAction(key){
  }
  if(p.step===2&&key==='pdf:save'&&p.confirm){
   if(p.folder!=='documents')return feedback('Файл ще не збережено. Вибери папку «Документи», щоб його було легко знайти.','error');
-  const filename=(p.filename||'').trim().toLocaleLowerCase('uk').replace(/\s+/g,' ');
-  if(!/^пам[’ʼ']ятка класу(?:\.pdf)?$/u.test(filename))return feedback('Файл ще не збережено. Введи ім’я «Пам’ятка класу». Якщо не дописати .pdf, воно додасться автоматично.','error');
-  p.step=3;feedback();return;
+  const filename=window.CyfroAnswer.human(p.filename),suffix=filename.match(/\.[^.]+$/u)?.[0];
+  const layoutIssue=suffix&&window.CyfroAnswer.technicalIssue(suffix,'.pdf');
+  if(layoutIssue){feedback(layoutIssue);window.CyfroAnswer.notice(layoutIssue,{auto:true,target:document.querySelector('[data-install-filename]')});return;}
+  const name=window.CyfroAnswer.compare(filename.replace(/\.pdf$/u,''),'Пам’ятка класу');
+  if(!name.ok||suffix&&suffix!=='.pdf')return feedback('Файл ще не збережено. Введи ім’я «Пам’ятка класу». Якщо не дописати .pdf, воно додасться автоматично.','error');
+  p.step=3;feedback();if(name.layout)window.CyfroAnswer.notice(window.CyfroAnswer.accepted);return;
  }
  if(p.step===3&&key==='pdf:verify'){feedback('','success');}
 }

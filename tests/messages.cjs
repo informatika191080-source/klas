@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 const values=new Map(),context={window:{},localStorage:{getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)},location:{hash:''}};vm.createContext(context);
-vm.runInContext(fs.readFileSync('5/messages.js','utf8'),context);vm.runInContext(fs.readFileSync('5/academy.js','utf8'),context);
+vm.runInContext(fs.readFileSync('5/messages.js','utf8'),context);vm.runInContext(fs.readFileSync('shared/answer-feedback.js','utf8'),context);vm.runInContext(fs.readFileSync('5/academy.js','utf8'),context);
 const m=context.window.CyfroMessages,a=context.window.CyfroAcademy;
 const untouched=m.defaults(),before=JSON.stringify(untouched);
 assert.equal(m.guideId(untouched),'senses');
