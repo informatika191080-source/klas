@@ -508,6 +508,25 @@ html[data-grade9-lesson="03"] #sim{scroll-margin-top:5rem}
 #root .word-window .word10-doc-heading:hover,#root .word-window .word10-doc-heading:focus-visible{background:#edf5ff!important}
 #root .word-window .word10-select-body{align-self:flex-start;margin:.25rem 0}
 
+
+.word10-document{max-height:clamp(15rem,55dvh,38rem);overflow:auto;min-width:0;scrollbar-gutter:stable;scroll-padding-block:1rem}
+.word10-document .word10-paper{margin-block:.45rem 1rem}
+.word10-part-title{display:flex;align-items:center;gap:.42rem;flex-wrap:wrap;margin:.3rem 0;min-width:0;color:#173c68}
+#root .word-window .word10-part-title .word10-doc-heading{font-size:1rem!important;border-color:transparent!important;background:transparent!important;font-family:Georgia,serif;cursor:text}
+#root .word-window .word10-part-title .word10-doc-heading:hover,#root .word-window .word10-part-title .word10-doc-heading:focus-visible{background:#edf5ff!important}
+.word10-caret{font-size:.72rem;padding:.19rem .38rem;background:#e4effd;border-left:2px solid #1b63a2;border-radius:.24rem}
+.word10-document .word10-text+.word10-text{margin-top:.38rem}
+.word10-document .word10-select-body{margin-top:.4rem}
+.word10-editor .word10-paper-status{margin:0;padding:.45rem .65rem;background:#e8eff8;border-bottom:1px solid #cad8e9;overflow-wrap:anywhere}
+.word10-step{background:#fff;border:1px solid #c7d9ef;border-radius:.5rem;margin:.42rem 0;padding:.5rem .55rem}
+.word10-step[data-current]{border-color:#4e84bd}
+.word10-step summary{cursor:pointer;line-height:1.3}
+.word10-step-status:not(:empty){display:block;font-size:.75rem;color:#285d37;margin:.15rem 0 .25rem}
+.word10-step[data-current] .word10-step-status{color:#155083}
+.word10-step ol{font-size:.93rem}
+.word10-step .navbtn{margin-top:.55rem;white-space:normal}
+.word10-guide-status{margin:.6rem 0 .25rem;color:#254e7a;font-size:.87rem}
+
 /* 9/workspace-desktop.css */
 @media screen and (min-width:1000px){
   body[data-city-preview][data-grade="9"] #root > .grade9-mission:has(

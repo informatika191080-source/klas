@@ -35,8 +35,30 @@ const sim=[
   directions:['Виділи текст під назвою. «Макет» → «Стовпці»: два стовпці, 5 і 11 см, з роздільником. Вимкни «Однакова ширина».','На вкладці «Вставлення» відкрий верхній колонтитул. Впиши «Шкільний вісник» без лапок, обери «По центру».','Перейди до нижнього колонтитула, відкрий «Дата й час», встав коротку дату і вирівняй її ліворуч.'],ok:'Заголовок лишився на всю ширину, а дата й назва збереглися в колонтитулах, не в основному тексті.'}
 ];
 const project={kind:'full',title:'Вправа 2.3 · «Інформація для всіх»',
- brief:'Оформи всі п’ять частин документа. Друга має бути альбомною з полями по 1 см, преамбула — у стовпцях 3 і 14 см, назва — у верхньому колонтитулі, коротка дата — у нижньому.',
- directions:['Перед заголовками пунктів 2, 3, 4 і 5 встав розрив розділу «Наступна сторінка». На вкладці «Основне» ввімкни ¶, щоб побачити межі.','Вибери «2. Мандат». На вкладці «Макет» установи альбомну орієнтацію й чотири поля по 1 см. Решту частин не змінюй.','У «1. Преамбула» виділи текст під назвою. У «Стовпці» вимкни однакову ширину, задай 2 стовпці: 3 см і 14 см. Познач «Роздільник».','У верхньому колонтитулі першої частини введи «'+c.docTitle+'» (без зовнішніх лапок) і відцентруй. У нижньому встав коротку дату через «Дата й час» і вирівняй ліворуч. Перейди до іншого розділу й звір колонтитули.','Натисни «Перевірити роботу». За потреби завантаж «вправа 2.3.docx» через вкладку «Файл».']};
+ brief:'Оформи один документ, а не п’ять файлів. На початку всі п’ять заголовків стоять один під одним на спільному аркуші. Окремі сторінки з’являться, коли ти вставиш розриви. Текст уже введено: переписувати його не потрібно.',
+ directions:['Стань перед потрібним заголовком і вибери «Макет» → «Розриви» → «Розриви розділів» → «Наступна сторінка».']};
+const plan=[
+ {title:'Створи чотири розриви розділів',tests:[0,1,2,3,4],lines:[
+  'У редакторі відкрий «Основне» → «¶ Недруковані знаки». Так ти побачиш, що саме вставив.',
+  'Клацни заголовок «2. Мандат» прямо на аркуші. Позначка «Курсор тут» покаже місце вставлення.',
+  'Вибери «Макет» → «Розриви». У групі «Розриви розділів» натисни «Наступна сторінка». Не вибирай «Розрив сторінки» з верхньої групи.',
+  'Повтори перед заголовками 3, 4 і 5. Перед «1. Преамбула» нічого не вставляй. Після чотирьох розривів має бути п’ять сторінок одного документа.'],jump:'Знайти наступний заголовок'},
+ {title:'Поверни лише сторінку «Мандат»',tests:[5,6,7],target:1,jump:'Знайти «2. Мандат»',lines:[
+  'Клацни «2. Мандат». Перевір у рядку стану: курсор у розділі 2.',
+  'Вибери «Макет» → «Орієнтація» → «Альбомна».',
+  'Відкрий «Макет» → «Поля». Впиши 1 у кожне з чотирьох полів і натисни «Застосувати поля». Решта сторінок мають лишитися книжковими, зі старими полями.']},
+ {title:'Оформи преамбулу у два стовпці',tests:[8,9,10],target:0,jump:'Знайти «1. Преамбула»',lines:[
+  'Повернись на першу сторінку. Під абзацами натисни «Виділити преамбулу без назви». Назва програми має лишитися на всю ширину.',
+  'Вибери «Макет» → «Стовпці». У полі «Кількість» впиши 2. Вимкни «Однакова ширина».',
+  'Укажи 3 см для першого стовпця і 14 см для другого. Познач «Роздільник» і натисни «Застосувати стовпці».']},
+ {title:'Додай назву вгорі й дату внизу',tests:[11,12],target:0,jump:'Знайти першу сторінку',lines:[
+  'Залиш курсор на першій сторінці. Вибери «Вставлення» → «Верхній колонтитул». У поле над текстом впиши: '+c.docTitle+'. Натисни «По центру».',
+  'На стрічці натисни «До нижнього колонтитула» → «Дата й час» → «Вставити коротку дату». Обери «Ліворуч».',
+  'Натисни «Закрити колонтитули». Назва й дата повторяться на решті сторінок. Дублювати їх вручну не треба.']},
+ {title:'Перевір і збережи один файл',tests:[],lines:[
+  'Під редактором натисни «Перевірити роботу». Якщо щось пропущено, перевірка назве конкретний пункт.',
+  'Коли роботу зараховано, відкрий «Файл» → «Завантажити DOCX». У файлі «вправа 2.3.docx» мають бути всі п’ять сторінок.']}
+];
 const fresh=()=>({index:0,done:sim.map(()=>false),finish:false,steps:sim.map(t=>E.fresh(t.kind))});
 const previous=s.scenario?.word10;
 let run=fresh();
@@ -54,15 +76,45 @@ $('sim-trophy').innerHTML=window.CyfroSimFinish.markup({grade9:true,title:'До�
 function workspace(host,info,state,change,download){
  const grid=n('div',null,host,{class:'word10-workspace'}),task=n('aside',null,grid,{class:'word10-task'});
  n('h3',info.title,task);n('p',info.brief,task);
- const list=n('ol',null,task);info.directions.forEach(x=>n('li',x,list));
- if(info===project)n('p','Навчальний текст скорочено. Усі п’ять частин і параметри вправи збережено.',task,{class:'tiny'});
- E.mount(grid,{kind:info.kind,d:state,change,n,btn,download});
+ if(info!==project){
+  const list=n('ol',null,task);info.directions.forEach(x=>n('li',x,list));
+  return E.mount(grid,{kind:info.kind,d:state,change,n,btn,download});
+ }
+ const line=n('p','',task,{class:'word10-guide-status'});
+ let editor,previousStep=-1;
+ const blocks=plan.map((stage,i)=>{
+  const detail=n('details',null,task,{class:'word10-step','data-word10-guide':i});
+  const summary=n('summary',null,detail),tag=n('span','',summary,{class:'word10-step-status'});
+  n('strong',(i+1)+'. '+stage.title,summary);
+  const list=n('ol',null,detail);stage.lines.forEach(t=>n('li',t,list));
+  if(stage.jump)btn(detail,stage.jump,()=>{
+   const nextIndex=stage.target??state.splits.findIndex((v,j)=>j>0&&v!=='next');
+   editor.goTo(nextIndex>0?nextIndex:stage.target??1);
+  });
+  return {detail,tag};
+ });
+ function refreshGuide(){
+  const checks=E.criteria('full',state);
+  const done=plan.slice(0,-1).map(stage=>stage.tests.every(i=>checks[i]?.ok));
+  const current=done.indexOf(false)===-1?plan.length-1:done.indexOf(false);
+  line.textContent='Етапи оформлення: '+done.filter(Boolean).length+' із '+done.length+'.';
+  blocks.forEach(({detail,tag},i)=>{
+   tag.textContent=done[i]?'Виконано':i===current?'Наступний крок':'';
+   if(i===current)detail.setAttribute('data-current','');else detail.removeAttribute('data-current');
+   if(current!==previousStep&&i===current)detail.open=true;
+  });
+  previousStep=current;
+ }
+ editor=E.mount(grid,{kind:info.kind,d:state,change(){change();refreshGuide();},n,btn,download});
+ refreshGuide();return editor;
 }
+
 function issueInfo(info,state,host){
  const issue=E.criteria(info.kind,state).find(x=>!x.ok);
  const control=issue?.control;
  const node=host.querySelector('[data-word10="'+control+'"],[data-word10="tab-'+(['head','foot'].includes(control)?'insert':control==='marks'?'home':'layout')+'"]');
- return [issue?.fix||'Усі умови виконано. Перевір роботу.',info.directions[0],node];
+ const step=info===project?plan.find(stage=>stage.tests.some(i=>E.criteria('full',state)[i]?.control===control)):null;
+ return [issue?.fix||'Усі умови виконано. Перевір роботу.',step?'Дивись етап «'+step.title+'» поруч із документом.':info.directions[0],node];
 }
 function showSim(){
  const i=run.index,t=sim[i],state=run.steps[i],remaining=run.done.indexOf(false);
@@ -99,7 +151,7 @@ window.CyfroWordSimHelp10=()=>{const i=run.index,t=sim[i];return run.done[i]?['�
 const practice=$('practice'),footer=practice.querySelector('.adventure-footer');
 practice.replaceChildren();
 n('p','04 / Самостійна робота',practice,{class:'eyebrow'});n('h2','Практика в навчальному редакторі',practice,{tabindex:'-1'});
-n('p','Одна робота в браузері. П’ять частин документа редагуються в одному файлі. Після перевірки можеш завантажити DOCX. Залікова підказка БІПа зменшує результат наступної завершеної перевірки на 10 відсоткових пунктів.',practice,{class:'note'});
+n('p','Працюй у редакторі в браузері. Пояснення кроків не зменшують бал. Лише залікова підказка БІПа зменшує результат наступної завершеної перевірки на 10 відсоткових пунктів.',practice,{class:'note'});
 const pane=n('section',null,practice,{class:'lw-panel word10-work','data-practice-card':'0'});practice.append(footer);
 const job=s.jobs[0];
 let raw=null;try{raw=JSON.parse(job.draft.editor||'null');}catch{}
