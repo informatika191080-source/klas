@@ -51,7 +51,7 @@ function randomOrder(n, previous){
 }
 function orderOK(a,n){return Array.isArray(a)&&a.length===n&&new Set(a).size===n&&a.every(v=>Number.isInteger(v)&&v>=0&&v<n);}
 // Newly authored assessed tasks must not share a retry budget with replaced exercises.
-const cardPracticeRevision=id=>id==='slide-studio'?'studioPractice':window.CyfroSourceCardPractice?.has(id)?'sourceCard':null;
+const cardPracticeRevision=id=>id==='slide-studio'?'studioPractice':id==='information-systems'?'systemsPractice':window.CyfroSourceCardPractice?.has(id)?'sourceCard':null;
 const practiceBest=(s,i)=>{
  const current=s.jobs[i].best,history=s.previousCardPractice?.[i]?.best??null;
  return current===null?history:history===null?current:Math.max(current,history);
@@ -90,7 +90,7 @@ function clean(id,value){
   s.previousCardPractice=s.jobs.map((j,i)=>{
    const old=saved?.[i];
    if(x.cardPracticeRevision===1)return Number.isInteger(old?.best)?{best:Math.max(0,Math.min(100,old.best)),attempts:bound(old.attempts,3)}:null;
-   const legacy=j.attempts>0&&(!x[revision]||j.choices.some(v=>v>=0)||j.draft?.some(v=>v>=0)||j.hint||j.note);
+   const legacy=j.attempts>0&&(!x[revision]||(revision==='systemsPractice'&&!Array.isArray(x[revision]?.slides))||j.choices.some(v=>v>=0)||j.draft?.some(v=>v>=0)||j.hint||j.note);
    if(!legacy)return null;
    const record=j.best===null?null:{best:j.best,attempts:j.attempts};
    j.attempts=0;j.best=null;j.hint=false;j.hintPending=false;

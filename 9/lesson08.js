@@ -128,6 +128,7 @@ const showJob=i=>{
  s.practicePage=i;save();pane.replaceChildren();buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
  const info=jobs[i],job=s.jobs[i];workspace(pane,info,states[i],()=>saveJob(i),window.CyfroWordExport08.download,()=>showJob(i));
  const status=n('p',job.best===null?'Ще не перевірено.':'Зараховано: '+job.best+'%.',pane,{class:'note',role:'status'});
+ if(s.archivedJobBest?.[i]!=null)n('p','Зарахований результат за попередню вправу: '+s.archivedJobBest[i]+'%.',pane,{class:'note'});
  const check=btn(pane,'Перевірити роботу',()=>{
   const problems=E.problems(info.kind,states[i]);
   if(problems.length){status.textContent=problems.join(' ')+' Спробу не витрачено.';dispatch('feedback',{stage:'practice',item:i,status:'error',message:problems[0]});return;}

@@ -62,3 +62,10 @@ const palette=[
 return {key:'cyfropomich/9/word-lists-symbols-08-09-v1',title,cards,quiz,master,palette,length:3,jobCount:2,scenario:true,
  hints:{theory:['Рівень списку, символ і математична структура — три різні об’єкти.'],quiz:['Спочатку визнач, що змінюється: рівень пункту, місце символу чи поле формули.'],practice:['Працюй зі стрічкою над аркушем, а не з меню браузера.'],progress:['Результат включає симулятор, тест і обидві практичні.']}};
 })();
+
+// The revised equation replaces the right-hand fraction with a power.
+window.CyfroWord08.archivedPracticeJobs=(index,draft)=>{
+ if(index!==1)return false;
+ try{return !JSON.parse(draft.editor||'null')?.tokens?.some(t=>t.type==='pow');}
+ catch{return true;}
+};
