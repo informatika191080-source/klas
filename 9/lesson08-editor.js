@@ -19,7 +19,12 @@ function restore(kind,raw){
  d.color=['202020','7030A0','134F9D'].includes(raw.color)?raw.color:'202020';
  return d;
 }
-const clean=x=>x.replace(/\s+/gu,'').replace(/−/g,'-');
+const noSpaces=x=>x.replace(/\s+/gu,'');
+// Normalize keyboard variants only in the equation fields; e.g. Σ and σ stay distinct.
+const formulaKey=x=>noSpaces(x)
+ .replace(/[−‐‑–—]/gu,'-')
+ .replace(/[ах]/gu,letter=>letter==='а'?'a':'x')
+ .replace(/^\(([^()]*)\)$/u,'$1');
 function problems(kind,d){
  if(kind==='example'||kind==='list'){
   if(!d.levels)return ['Застосуй шаблон «1 → 1.1» до всіх абзаців під заголовком.'];
@@ -31,7 +36,7 @@ function problems(kind,d){
  }
  const a=[];
  if(kind!=='train-math'){
-  const actual=clean(d.symbols),want=needed(kind);
+  const actual=noSpaces(d.symbols),want=needed(kind);
   if(actual!==want){
    const first=[...want].findIndex((v,i)=>actual[i]!==v);
    a.push(first<0?'Після останнього символу є зайві знаки. Прибери їх.':'Звір рядок символів. На позиції '+(first+1)+' має бути «'+want[first]+'».');
@@ -44,8 +49,11 @@ function problems(kind,d){
  if(types!==(single?'frac':'frac,eq,frac'))return [...a,single?'Встав один вертикальний дріб.':'Розташуй у полі рівняння дріб, знак рівності й другий дріб, саме в такому порядку.'];
  const fractions=d.tokens.filter(t=>t.type==='frac'),exp=suggested(kind);
  for(const [i,t] of fractions.entries()){
-  if(clean(t.top)!==exp[i*2])a.push('Звір чисельник '+(single?'дробу':i===0?'лівого дробу':'правого дробу')+'.');
-  if(clean(t.bottom)!==exp[i*2+1])a.push('Звір знаменник '+(single?'дробу':i===0?'лівого дробу':'правого дробу')+'.');
+  const pos=single?'':i===0?'лівому ':'правому ';
+  const top=exp[i*2],bottom=exp[i*2+1];
+  const shown=top.replace('+',' + ').replace('-',' − ');
+  if(formulaKey(t.top)!==top)a.push('У '+pos+'чисельнику має бути «'+shown+'».');
+  if(formulaKey(t.bottom)!==bottom)a.push('У '+pos+'знаменнику має бути «'+bottom+'».');
  }
  if(!single&&(d.size!==16||d.color!=='7030A0'))a.push('Виділи все рівняння. На вкладці «Основне» встанови 16 пт і фіолетовий колір.');
  return a;
