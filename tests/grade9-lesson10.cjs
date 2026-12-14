@@ -52,6 +52,9 @@ const uri=base+'/9/game.html?lesson=10';
   for(const a of quiz){await hit('[data-quiz-answer="'+a+'"]');await hit('[data-quiz-next]');}
   await expect('#quiz-body','12 із 12');
   await hit('[data-route=practice]');await fit();
+  const statement=await L('#practice .word10-task > p').first().innerText();
+  A.match(statement,/^Відформатуй документ.*Збережи документ під іменем/s);
+  A.doesNotMatch(statement,/п’ять файлів|Текст уже введено/u);
   const sheets=L('#practice [data-word10-sheet]');
   const blocks=()=>sheets.evaluateAll(es=>es.map(e=>[...e.querySelectorAll('[data-word10-block]')].map(n=>Number(n.dataset.word10Block))));
   A.deepEqual(await blocks(),[[0,1,2,3,4]],'one source sheet with all five parts');
