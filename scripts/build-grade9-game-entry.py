@@ -11,11 +11,11 @@ GRADE = ROOT / '9'
 TARGET = GRADE / 'grade9-game-entry.js'
 PYTHON_PRACTICE = ('lesson20-python.js', '../shared/python-guided.js', 'python-line-explanations.js')
 ROUTES = {
-    '01': ('lesson01-content.js', 'lesson01-practice.js', 'lesson01.js'),
-    '02': ('lesson02-content.js', 'lesson02-view.js', 'lesson02-practice.js', 'lesson02.js'),
+    '01': ('lesson01-content.js', 'lesson07-formats.js', 'lesson01-practice.js', 'lesson01.js'),
+    '02': ('lesson02-content.js', 'lesson02-view.js', 'lesson07-formats.js', '../shared/pptx-template.js', '../shared/pptx-export.js', 'lesson02-practice.js', 'lesson02.js'),
     '03': ('lesson03-content.js', 'lesson03-practice.js', 'lesson03.js'),
     '04': ('lesson04-content.js', 'lesson04-practice.js', 'lesson04.js'),
-    '06': ('lesson06-content.js', 'lesson06-practice.js', 'lesson06.js'),
+    '06': ('lesson06-content.js', 'lesson07-formats.js', 'lesson06-practice.js', 'lesson06.js'),
     '07': ('lesson07-content.js', 'word-editor-shell.js', 'lesson07-formats.js', 'lesson07-editor.js', 'lesson07.js'),
     '08': ('lesson08-content.js', 'word-editor-shell.js', 'lesson07-formats.js', 'lesson08-editor.js', 'lesson08-export.js', 'lesson08.js'),
     '10': ('lesson10-content.js', 'word-editor-shell.js', 'lesson07-formats.js', 'lesson10-editor.js', 'lesson10-export.js', 'lesson10.js'),

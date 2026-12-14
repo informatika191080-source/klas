@@ -12,30 +12,30 @@ const stock=[['tftp','Клієнт TFTP'],['tcp','Прості служби TCP/
 const initial=[false,false,true,true],requested=[true,true,false,true],same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
 const files={pack:'recuva-setup-x64.exe',note:'Пам’ятка кабінету.txt'};
 const work=[
- {title:'Перевір навчальний ПК і поверни налаштування',intro:'Збери реєстр установлених програм. Потім випробуй три зміни у «Засобах Windows»: увімкни «Клієнт TFTP» і «Прості служби TCP/IP», вимкни «Засіб створення документів XPS». Друк до PDF не змінюй. Після випробування поверни всі позначки до початкового стану.'},
- {title:'Передай кабінету ПК із робочою Recuva',intro:'Recuva вже встановили. Підтвердь це у списку програм. У «Завантаженнях» прибери в Кошик лише її інсталятор, а пам’ятку залиш. Після цього запусти Recuva з меню «Пуск» і закрий без сканування.'}
+ {title:'Перевір навчальний ПК і поверни налаштування',intro:'Збери реєстр установлених програм. Потім випробуй три зміни у «Засобах Windows»: увімкни «Клієнт TFTP» і «Прості служби TCP/IP», вимкни «Засіб створення документів XPS». Друк до PDF не змінюй. Після пробних змін виконай перезапуск навчального ПК, а тоді поверни всі позначки до початкового стану. На справжньому ПК перезапускай систему тільки з дозволу вчителя.'},
+ {title:'Встанови й запусти Recuva',intro:'Відкрий джерело виробника Recuva в навчальній моделі, отримай інсталятор і заверши майстер встановлення. Перевір, чи Recuva є в списку програм. Запусти її з меню «Пуск» і закрий без сканування. На твій пристрій нічого не встановлюється.'}
 ];
-const makeData=i=>i===0?{tab:'inventory',sort:false,rows:[],inventory:false,snapshot:false,draft:[...initial],committed:[...initial],trial:false,returned:false,submitted:false}
- :{tab:'apps',inspected:false,bin:[],selected:'',confirm:false,running:false,launchAfterCleanup:false,launched:false,submitted:false};
-const validTabs=[['inventory','features'],['apps','files','bin','start']];
+const makeData=i=>i===0?{tab:'inventory',sort:false,rows:[],inventory:false,snapshot:false,draft:[...initial],committed:[...initial],trial:false,restarted:false,returned:false,submitted:false}
+ :{tab:'source',package:false,wizard:0,installed:false,inspected:false,running:false,launched:false,submitted:false};
+const validTabs=[['inventory','features'],['source','files','apps','start']];
 function restore(i){
  const d=makeData(i),raw=s.jobs[i].draft.work03;
- if(raw?.version!==1)return d;
+ if(raw?.version!==(i===0?1:2))return d;
  if(validTabs[i].includes(raw.tab))d.tab=raw.tab;
  Object.keys(d).forEach(k=>{if(typeof d[k]==='boolean')d[k]=raw[k]===true;});
  if(i===0){
+  if(d.returned)d.restarted=true;
   d.rows=programs.map(p=>p[0]).filter(x=>raw.rows?.includes(x));d.inventory=d.inventory&&d.rows.length===programs.length;
   for(const k of ['draft','committed'])if(Array.isArray(raw[k])&&raw[k].length===initial.length)d[k]=raw[k].map(x=>x===true);
  }else{
-  d.bin=Object.keys(files).filter(k=>raw.bin?.includes(k));
-  d.selected=files[raw.selected]?raw.selected:'';d.confirm=d.confirm&&Boolean(d.selected)&&!d.bin.includes(d.selected);
+  d.wizard=[1,2].includes(raw.wizard)?raw.wizard:0;
  }
  return d;
 }
 const data=work.map((_,i)=>restore(i));
 let current=s.practicePage;
 const msgs=['',''];
-const saveWork=i=>{s.jobs[i].draft.work03={version:1,...data[i]};save();};
+const saveWork=i=>{s.jobs[i].draft.work03={version:i===0?1:2,...data[i]};save();};
 const practice=$('practice'),pager=$('practice-pager');
 for(const el of [...practice.children])if(el!==pager&&!el.matches('.eyebrow,.adventure-footer'))el.remove();
 const body=node('div','',null,{class:'practice03'});
@@ -75,24 +75,25 @@ const results=i=>{
  return i===0?[
   [d.inventory,'Реєстр програм збережено','Додай до реєстру всі встановлені програми.'],
   [d.snapshot,'Початковий стан зафіксовано','Збережи початковий стан засобів Windows.'],
-  [d.trial,'Потрібні зміни застосовано','Застосуй три зміни із заявки.'],
+  [d.trial,'Потрібні зміни застосовано','Застосуй три зміни із завдання.'],
+  [d.restarted,'Навчальний ПК перезапущено','Підтвердь перезапуск у навчальній моделі, не перезапускаючи свій пристрій.'],
   [d.returned&&same(d.committed,initial)&&same(d.draft,initial),'Початковий стан відновлено','Віднови всі позначки й застосуй їх.']
  ]:[
-  [d.inspected,'Recuva підтверджено в списку програм','Знайди Recuva в списку програм і відкрий її відомості.'],
-  [d.bin.includes('pack'),'Інсталятор переміщено в Кошик','Знайди інсталятор Recuva в «Завантаженнях» і перемісти в Кошик.'],
-  [!d.bin.includes('note'),'Пам’ятка лишилася в папці','Поверни пам’ятку з Кошика в «Завантаження».'],
-  [d.launched&&!d.running&&d.bin.includes('pack'),'Recuva запущено й закрито після прибирання','Запусти Recuva з меню «Пуск» після прибирання й закрий вікно.']
+  [d.package,'Пакет отримано від виробника','Відкрий джерело виробника й отримай навчальний інсталятор.'],
+  [d.installed,'Майстер установлення завершено','Запусти інсталятор у «Завантаженнях» і заверши встановлення.'],
+  [d.inspected,'Recuva є у списку програм','Відкрий список установлених програм і знайди Recuva.'],
+  [d.launched&&!d.running,'Recuva запущено й закрито','Запусти Recuva з меню «Пуск» і закрий без сканування.']
  ];
 };
 const report=i=>i===0?[
  'Збережено реєстр: '+programs.length+' програми, '+programs.reduce((n,p)=>n+p[2],0)+' МБ.',
  ...programs.map(([,title,size])=>title+' · '+size+' МБ'),
- 'Під час випробування: TFTP і прості служби TCP/IP увімкнено; XPS вимкнено. Друк до PDF не змінено.',
+ 'Під час випробування: TFTP і прості служби TCP/IP увімкнено; XPS вимкнено. Друк до PDF не змінено. Навчальний ПК перезапущено.',
  'Після перевірки: усі початкові стани відновлено.'
  ]:[
- 'Recuva є в списку встановлених програм.',
- files.pack+' переміщено до Кошика. '+files.note+' залишено в папці «Завантаження».',
- 'Після переміщення файла Recuva відкрилася з меню «Пуск» і була закрита без сканування.'
+ 'У моделі отримано інсталятор Recuva з джерела виробника й завершено встановлення.',
+ 'Запис Recuva перевірено в списку встановлених програм.',
+ 'Recuva запущено з меню «Пуск» і закрито без сканування.'
  ];
 function windowTitle(parent,label){
  node('h4',label,parent,{class:'practice03-window-title'});return node('div','',parent,{class:'practice03-inner'});
@@ -121,6 +122,10 @@ function inventory(d,w,showSnapshot){
   stock.forEach(([,label],i)=>node('p',label+': '+(initial[i]?'увімкнено':'вимкнено'),p,{class:'practice03-state'}));
   btn(p,'Зберегти початковий стан','snapshot',true);return;
  }
+ if(d.trial&&!d.restarted){
+  node('p','Windows пропонує перезапуск, щоб завершити зміни. У навчальній моделі він безпечний; реальний ПК перезапускай тільки з дозволу вчителя.',p);
+  btn(p,'Перезапустити навчальний ПК','reboot',true);return;
+ }
  const set=node('fieldset','',p,{class:'practice03-set'});
  node('legend',d.trial?'Віднови налаштування за знімком':'Підготуй зміни із заявки',set);
  stock.forEach(([,label],i)=>toggle(set,label,'feat:'+i,d.draft[i],d.returned));
@@ -131,45 +136,36 @@ function inventory(d,w,showSnapshot){
  btn(p,'Застосувати зміни','apply',true);
 }
 function service(d,w){
- if(d.tab==='apps'){
-  const p=windowTitle(w,'Панель керування · Програми та засоби');
-  const list=node('ul','',p,{class:'practice03-list'});programs.slice(1).forEach(([,title])=>node('li',title,list));
-  const item=node('li','',list);btn(item,'Recuva · Piriform','inspect',false,{'aria-pressed':String(d.inspected)});
-  if(d.inspected)node('p','Запис Recuva є у списку встановлених програм. Інсталятор у «Завантаженнях» є окремим файлом.',p,{class:'practice03-proof'});
+ if(d.tab==='source'){
+  const p=windowTitle(w,'Браузер · сайт виробника Recuva');
+  node('p','Адреса джерела: ccleaner.com/recuva. У моделі ця дія лише додає навчальний пакет до «Завантажень».',p);
+  if(d.package)node('p','Пакет збережено в «Завантаженнях».',p,{class:'practice03-proof'});
+  else btn(p,'Отримати навчальний інсталятор','get',true);
   return;
  }
  if(d.tab==='files'){
-  const p=windowTitle(w,'Провідник · Завантаження');
-  if(d.confirm){
-   node('p','Перемістити в Кошик «'+files[d.selected]+'»?',p,{class:'note'});
-   const row=node('div','',p,{class:'actions'});
-   btn(row,'Перемістити в Кошик','remove',true);btn(row,'Скасувати','cancel');return;
-  }
-  const set=node('fieldset','',p,{class:'practice03-set'});node('legend','Файли в папці',set);
-  for(const [id,name] of Object.entries(files))if(!d.bin.includes(id)){
-   const e=toggle(set,name+(id==='pack'?' · застосунок-інсталятор':' · текстовий документ'),'file:'+id,d.selected===id,false,'radio');e.name='practice03-file';
-  }
-  if(d.bin.length===2)node('p','Папка порожня.',set);
-  if(d.bin.length<2)btn(p,'Видалити вибраний файл','confirm',true);
-  if(d.bin.includes('pack'))node('p','Інсталятора у папці більше немає.',p,{class:'practice03-proof'});
-  return;
+  const p=windowTitle(w,d.wizard?'Майстер встановлення Recuva':'Провідник · Завантаження');
+  if(!d.package){node('p','Інсталятора ще немає. Спочатку відкрий джерело виробника.',p);return;}
+  if(d.installed){node('p','Recuva встановлено в навчальній моделі.',p,{class:'practice03-proof'});return;}
+  if(!d.wizard){btn(p,files.pack,'setup');return;}
+  if(d.wizard===1){node('p','Майстер готовий установити Recuva. Підтвердь встановлення.',p);btn(p,'Установити','install',true);return;}
+  node('p','Установлення завершено.',p);btn(p,'Завершити','finish-setup',true);return;
  }
- if(d.tab==='bin'){
-  const p=windowTitle(w,'Робочий стіл · Кошик');
-  if(!d.bin.length)node('p','Кошик порожній.',p);
-  for(const id of d.bin)btn(node('div','',p,{class:'actions practice03-bin'}),'Відновити '+files[id],'restore:'+id);
+ if(d.tab==='apps'){
+  const p=windowTitle(w,'Панель керування · Програми та засоби');
+  const list=node('ul','',p,{class:'practice03-list'});
+  programs.forEach(([,t])=>node('li',t,list));
+  if(d.installed)btn(node('li','',list),'Recuva · Piriform','inspect');
+  else node('p','Recuva ще не встановлено.',p);
+  if(d.inspected)node('p','Запис Recuva є у списку встановлених програм.',p,{class:'practice03-proof'});
   return;
  }
  const p=windowTitle(w,d.running?'Recuva · Майстер відновлення':'Пуск · Усі програми');
- if(d.running){
-  node('p','Recuva відкрилася. Для перевірки запуску сканування не потрібне.',p);
-  btn(p,'Закрити Recuva','close',true);
- }else{
-  btn(p,'Запустити Recuva','launch',true);
-  if(d.launched)node('p','Повторний запуск після прибирання перевірено. Вікно закрите.',p,{class:'practice03-proof'});
- }
+ if(d.running){node('p','Для перевірки запуску сканування не потрібне.',p);btn(p,'Закрити Recuva','close',true);}
+ else if(d.installed){btn(p,'Запустити Recuva','launch',true);if(d.launched)node('p','Запуск перевірено. Вікно закрите.',p,{class:'practice03-proof'});}
+ else node('p','Після встановлення тут з’явиться Recuva.',p);
 }
-const tabs=[['Програми та засоби','Засоби Windows'],['Програми та засоби','Завантаження','Кошик','Пуск']];
+const tabs=[['Програми та засоби','Засоби Windows'],['Джерело виробника','Завантаження','Програми та засоби','Пуск']];
 function render(i,focus=''){
  const d=data[i],j=s.jobs[i],checks=get(i,'.practice03-checklist'),tools=get(i,'.practice03-tools'),w=get(i,'[data-practice-window]');
  checks.replaceChildren();for(const [ok,label] of results(i)){
@@ -209,12 +205,9 @@ function hints(i){
  else if(i===0&&!d.inventory){a='Почни зі списку встановлених програм.';b='Відсортуй програми за розміром, познач кожну й збережи реєстр.';if(d.tab!=='inventory')target=tab('inventory');}
  else if(i===0&&!d.snapshot){a='Перед змінами потрібна копія поточних налаштувань.';b='У «Засобах Windows» натисни «Зберегти початковий стан».';if(d.tab!=='features')target=tab('features');}
  else if(i===0&&!d.trial){a='Звір зміни із заявкою і не чіпай друк до PDF.';b='Познач TFTP та прості служби TCP/IP, зніми позначку XPS та застосуй зміни.';if(d.tab!=='features')target=tab('features');}
+ else if(i===0&&!d.restarted){a='Навчальні зміни очікують перезапуску.';b='Підтвердь перезапуск у моделі «Засобів Windows».';if(d.tab!=='features')target=tab('features');}
  else if(i===0&&!d.returned){a='Відкрий початковий знімок і порівняй позначки.';b='Вимкни TFTP і прості служби TCP/IP, поверни XPS. Друк до PDF лиши увімкненим.';if(d.tab!=='features')target=tab('features');}
- else if(i===1&&!d.inspected){a='Файл у «Завантаженнях» не підтверджує встановлення.';b='Відкрий «Програми та засоби» і натисни запис Recuva.';if(d.tab!=='apps')target=tab('apps');}
- else if(i===1&&d.bin.includes('note')){a='Пам’ятка має лишитися в «Завантаженнях».';b='Відкрий Кошик і віднови файл пам’ятки.';if(d.tab!=='bin')target=tab('bin');}
- else if(i===1&&!d.bin.includes('pack')){a='Прибираємо файл-пакет, а не встановлену програму.';b='У «Завантаженнях» вибери recuva-setup-x64.exe й підтвердь переміщення в Кошик.';if(d.tab!=='files')target=tab('files');}
- else if(i===1&&(!d.launched||d.running)){a='Тепер перевір, що Recuva працює без інсталятора.';b='Відкрий «Пуск», запусти Recuva та закрий вікно без сканування.';if(d.tab!=='start')target=tab('start');}
- else{a='Усі ознаки готовності зібрано.';b='Натисни «Здати роботу», щоб побачити оцінку та журнал.';target=get(i,'[data-check]');}
+ else if(i===1){const next=results(i).find(x=>!x[0]);if(next){a=next[2];b='Виконай цей крок у відповідному вікні навчального ПК.';}}
  return [a,b,target];
 }
 window.CyfroPractice03Help=()=>hints(current);
@@ -254,6 +247,7 @@ panels.forEach((p,i)=>{
     d.inventory=true;return lastNote(i,'Реєстр збережено: 3 програми, 72 МБ.');
    }
    if(key==='snapshot'){d.snapshot=true;return lastNote(i,'Знімок збережено. До застосування галочки не змінюють стан Windows.');}
+   if(key==='reboot'&&d.trial){d.restarted=true;return lastNote(i,'Навчальний ПК перезапущено. Тепер віднови початковий стан.');}
    if(key==='apply'){
     const goal=d.trial?initial:requested;
     d.committed=[...d.draft];
@@ -261,30 +255,17 @@ panels.forEach((p,i)=>{
      return lastNote(i,d.trial?'Стан не збігається з початковим. Звір позначки зі знімком і застосуй ще раз.':'Застосований стан не збігається із заявкою. Звір усі чотири засоби, включно з друком до PDF.','error');
     }
     if(d.trial)d.returned=true;else d.trial=true;
-    return lastNote(i,d.returned?'Початковий стан відновлено.':'Зміни застосовано. Тепер віднови початковий стан.');
+    return lastNote(i,d.returned?'Початковий стан відновлено.':'Зміни застосовано. Далі виконай навчальний перезапуск.');
    }
    return;
   }
-  if(key==='inspect'){d.inspected=true;return lastNote(i,'Recuva знайдено в списку програм.');}
-  if(key==='confirm'){
-   if(!d.selected)return lastNote(i,'Спочатку вибери файл.','error');
-   d.confirm=true;return lastNote(i,'');
-  }
-  if(key==='cancel'){d.confirm=false;return lastNote(i,'Жоден файл не переміщено.');}
-  if(key==='remove'&&d.confirm&&d.selected&&!d.bin.includes(d.selected)){
-   const id=d.selected;d.bin.push(id);d.selected='';d.confirm=false;
-   return lastNote(i,id==='note'?'До Кошика потрапила пам’ятка. Віднови її: за заявкою прибираємо лише інсталятор.':'Інсталятор у Кошику. Це не деінсталювало Recuva.',id==='note'?'error':'');
-  }
-  if(key.startsWith('restore:')){
-   const id=key.slice(8);d.bin=d.bin.filter(x=>x!==id);
-   if(id==='pack'){d.launched=false;d.launchAfterCleanup=false;}
-   return lastNote(i,files[id]+' повернено в «Завантаження».');
-  }
-  if(key==='launch'){d.running=true;d.launchAfterCleanup=d.bin.includes('pack');return lastNote(i,'Вікно Recuva відкрилося.');}
-  if(key==='close'&&d.running){
-   d.running=false;d.launched=d.launchAfterCleanup&&d.bin.includes('pack');
-   return lastNote(i,d.launched?'Запуск після прибирання підтверджено.':'Вікно закрито. Після прибирання інсталятора повтори перевірку запуску.');
-  }
+  if(key==='get'){d.package=true;return lastNote(i,'Навчальний інсталятор збережено в «Завантаженнях».');}
+  if(key==='setup'&&d.package&&!d.installed){d.wizard=1;return lastNote(i,'');}
+  if(key==='install'&&d.wizard===1){d.wizard=2;return lastNote(i,'');}
+  if(key==='finish-setup'&&d.wizard===2){d.wizard=0;d.installed=true;return lastNote(i,'Установлення завершено. Перевір список програм.');}
+  if(key==='inspect'&&d.installed){d.inspected=true;return lastNote(i,'Recuva знайдено у списку програм.');}
+  if(key==='launch'&&d.installed){d.running=true;return lastNote(i,'Вікно Recuva відкрилося.');}
+  if(key==='close'&&d.running){d.running=false;d.launched=true;return lastNote(i,'Запуск підтверджено. Recuva закрито без сканування.');}
  });
 });
 let ready=false;

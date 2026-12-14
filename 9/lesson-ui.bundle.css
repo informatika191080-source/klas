@@ -464,6 +464,17 @@ html[data-grade9-lesson="03"] #sim{scroll-margin-top:5rem}
 #root .word-window .word08-line{display:flex;width:100%;border-color:transparent!important;background:#fff!important;font-family:Arial,sans-serif;font-size:.97rem!important;color:#182c42!important}
 #root .word-window .word08-line:hover{background:#edf5ff!important}
 #root .word-window .word08-line[aria-pressed="true"]{background:#dbeafc!important;border-color:#81afe4!important}
+.word08-work .word08-list-row{display:flex;gap:.15rem;align-items:center;min-width:0}
+.word08-work .word08-list-row[data-level="1"]{padding-inline-start:clamp(.45rem,4vw,2rem)}
+#root .word-window .word08-list-row .word08-line{width:auto;flex:1 1 auto;min-width:0;padding-inline-start:.4rem!important;overflow-wrap:anywhere;flex-wrap:wrap}
+#root .word-window .word08-list-row .word08-num{flex:0 0 auto;min-width:2.65rem;min-height:40px;border:1px solid #bdcde0;border-radius:5px;background:#fff;cursor:pointer}
+#root .word-window .word08-list-row .word08-num[aria-pressed="true"]{outline:2px solid #2063a5;background:#edf5ff}
+.word08-work .word08-num[hidden],.word08-work .word08-paragraph-sign[hidden]{display:none!important}
+.word08-work .word08-paragraph-sign{color:#3d5d89}
+.word08-work .word08-power{display:flex;gap:.16rem;align-items:flex-end;max-width:100%;min-width:0}
+.word08-work .word08-power input{width:clamp(5rem,14vw,9rem);font:inherit;color:inherit;text-align:center}
+.word08-work .word08-power input:last-child{font-size:.77em;width:3.5rem;align-self:flex-start;margin-top:-.4rem}
+.word08-work .word08-documents{margin-block:.55rem}
 
 /* 9/lesson10.css */
 .word10-work{min-width:0}

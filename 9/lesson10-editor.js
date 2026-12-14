@@ -53,7 +53,7 @@ function criteria(kind,d){
    'У першій частині виділи тільки текст під назвою. У «Більше стовпців» задай два різні стовпці: '+a+' см і '+b+' см.','columns');
   add(d.fragment?.line,'Між стовпцями є роздільник.','Познач «Роздільник» у параметрах стовпців.','columns');
   add(d.labs.every(v=>!v.cols),'Назва документа й решта тексту поза стовпцями.','Стовпці застосовано до цілого розділу. Поверни йому один стовпець, тоді застосуй два лише до виділеного тексту.','columns');
-  add(bandsOK(d,'head',data[kind].title),'Угорі по центру — назва документа.','Відкрий «Вставлення» → «Верхній колонтитул». Введи назву документа та вирівняй її по центру.','head');
+  add(bandsOK(d,'head',data[kind].title),'Угорі по центру — назва документа.','Відкрий «Вставлення» → «Верхній колонтитул», обери шаблон. Введи назву документа та вирівняй її по центру.','head');
   add(bandsOK(d,'foot'),'Унизу ліворуч — коротка дата.','Відкрий нижній колонтитул, натисни «Дата й час», обери коротку дату та вирівнювання ліворуч.','foot');
  }
  return out;
@@ -188,7 +188,7 @@ function mount(host,{kind,d,change,n,btn,download}){
    b(g,'Недруковані знаки','marks',()=>{d.mark=!d.mark;announce(d.mark?'Службові позначки видно.':'Службові позначки сховано.');ribbon.querySelector('[data-word10=marks]')?.focus();},d.mark);
    if(!d.active&&(kind==='pub'||kind==='full'))b(group('Редагування'),'Виділити текст під назвою','select-body',()=>selectBody());
   }else if(d.tab==='insert'){
-   const g=group('Колонтитули');b(g,'Верхній колонтитул','head',()=>switchBand('head'));b(g,'Нижній колонтитул','foot',()=>switchBand('foot'));
+   const g=group('Колонтитули');b(g,'Верхній колонтитул'+(isPractice?' ▾':''),'head',()=>isPractice?open('header-gallery'):switchBand('head'));b(g,'Нижній колонтитул','foot',()=>switchBand('foot'));
   }else if(d.tab==='bands'&&d.editing){
    const k=d.editing,g=group('Вирівнювання');
    for(const [a,t] of [['left','Ліворуч'],['center','По центру'],['right','Праворуч']]){
@@ -202,8 +202,13 @@ function mount(host,{kind,d,change,n,btn,download}){
    const g=group('Файл');if(download)b(g,'Завантажити DOCX','download',()=>download(d));else n('span','Тренувальний документ. Завантаження доступне в практиці.',g);
   }
   if(menu){
-   const apply=(t,f)=>b(form,t,'apply',()=>{if(f()!==false){const last=menu;menu='';draw();ribbon.querySelector('[data-word10="'+last+'"]')?.focus();}});
-   if(menu==='break'){
+   const apply=(t,f)=>b(form,t,'apply',()=>{if(f()!==false){const last=menu==='columns-custom'?'columns':menu;menu='';draw();ribbon.querySelector('[data-word10="'+last+'"]')?.focus();}});
+   if(menu==='header-gallery'){
+    n('strong','Верхній колонтитул',form);
+    for(const [key,label,align] of [['blank','Порожній','left'],['centered','Заголовок по центру','center']]){
+     b(form,label,'header-'+key,()=>{switchBand('head');bandEdit('head').align=align;announce('Шаблон верхнього колонтитула: '+label+'. Введи назву документа.');root.querySelector('[data-word10-band]')?.focus();});
+    }
+   }else if(menu==='break'){
     n('p','Місце розриву: перед заголовком «'+D.parts[d.active][0]+'».',form);
     n('small','Розриви сторінок',form);
     for(const [key,label] of [['page','Розрив сторінки'],['next','Наступна сторінка'],['continuous','Неперервний'],['','Прибрати розрив']]){
@@ -217,8 +222,10 @@ function mount(host,{kind,d,change,n,btn,download}){
     const g=n('div',null,form,{class:'word10-fields'});
     inputs=['Верхнє','Праве','Нижнє','Ліве'].map((v,i)=>field(g,v,current().mar[i],i));
     apply('Застосувати поля',()=>{const a=inputs.map(e=>Number(norm(e.value)));if(a.some(x=>!Number.isFinite(x)||x<.5||x>5)){note('Введи чотири числа від 0,5 до 5 см.');return false;}current().mar=a;change();note('Поля змінено в розділі '+(section(d)+1)+'.');});
-   }else if(menu==='columns'){
-    n('strong','Більше стовпців',form);
+   }else if(menu==='columns'&&isPractice){
+    b(form,'Інші стовпці…','more-columns',()=>{menu='columns-custom';draw();form.querySelector('input')?.focus();});
+   }else if(menu==='columns'||menu==='columns-custom'){
+    n('strong',isPractice?'Інші стовпці':'Більше стовпців',form);
     const g=n('div',null,form,{class:'word10-fields'}), c=(d.selected==='body'?d.fragment:current().cols)||{count:1,a:8,b:8,line:false};
     const count=field(g,'Кількість',c.count,'count'),a=field(g,'Ширина першого, см',c.a,'a'),z=field(g,'Ширина другого, см',c.b,'b');
     const equal=n('label','Однакова ширина ',form),eq=n('input',null,equal,{type:'checkbox','data-word10-equal':''});eq.checked=c.a===c.b;z.readOnly=eq.checked;eq.onchange=()=>{z.readOnly=eq.checked;if(eq.checked)z.value=a.value;};a.oninput=()=>{if(eq.checked)z.value=a.value;};
@@ -239,7 +246,7 @@ function mount(host,{kind,d,change,n,btn,download}){
   if(row)D.parts.forEach(([t],i)=>b(row,t,'part-'+i,()=>selectPart(i),d.active===i));
   pageModel();
  }
- root.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu){const last=menu;menu='';draw();ribbon.querySelector('[data-word10="'+last+'"]')?.focus();e.stopPropagation();}});
+ root.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu){const last=menu==='columns-custom'?'columns':menu;menu='';draw();ribbon.querySelector('[data-word10="'+last+'"]')?.focus();e.stopPropagation();}});
  draw();if(isPractice)scrollToControl(d.editing?canvas.querySelector('[data-word10-band]'):heading());
  return {root,goTo:i=>selectPart(i,true)};
 }

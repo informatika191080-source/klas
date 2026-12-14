@@ -37,9 +37,11 @@ const runs=b=>b.marks?.length?window.CyfroTextEditor07.segments(b):[{text:b.text
 const pDoc=(text,b={})=>'<w:p><w:pPr><w:jc w:val="'+(b.align==='center'?'center':'left')+'"/></w:pPr>'+runs({...b,text}).map(x=>'<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:sz w:val="'+(x.size||12)*2+'"/>'+(x.bold?'<w:b/>':'')+'</w:rPr>'+String(x.text).split('\n').map((t,i)=>(i?'<w:br/>':'')+'<w:t xml:space="preserve">'+xml(t)+'</w:t>').join('')+'</w:r>').join('')+'</w:p>';
 function docx(blocks){
  const w='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+ const img=blocks.find(b=>b.type==='image');
+ const width=img?.width||2571750,height=img?.height||952500;
  const body=blocks.map(b=>{
   if(b.type==='table')return '<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>'<w:'+k+' w:val="single" w:sz="4" w:color="829BBC"/>').join('')+'</w:tblBorders></w:tblPr><w:tblGrid>'+b.rows[0].map(()=>'<w:gridCol w:w="2600"/>').join('')+'</w:tblGrid>'+b.rows.map(row=>'<w:tr>'+row.map(t=>'<w:tc><w:tcPr><w:tcW w:w="2600" w:type="dxa"/></w:tcPr>'+pDoc(t)+'</w:tc>').join('')+'</w:tr>').join('')+'</w:tbl>';
-  if(b.type==='image')return '<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="2571750" cy="952500"/><wp:docPr id="1" name="Навчальна схема" descr="Схема з трьох блоків"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="diagram.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="2571750" cy="952500"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+  if(b.type==='image')return '<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="'+width+'" cy="'+height+'"/><wp:docPr id="1" name="Навчальна схема" descr="'+xml(img?.alt||'Схема з трьох блоків')+'"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="diagram.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+width+'" cy="'+height+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
   return pDoc(b.text,b);
  }).join('');
  return zip([
@@ -47,7 +49,7 @@ function docx(blocks){
   ['_rels/.rels',lead+'<Relationships xmlns="'+pkg+'/relationships"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="word/document.xml"/></Relationships>'],
   ['word/document.xml',lead+'<w:document xmlns:w="'+w+'" xmlns:r="'+rel+'"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>'],
   ['word/_rels/document.xml.rels',lead+'<Relationships xmlns="'+pkg+'/relationships"><Relationship Id="rId1" Type="'+rel+'/image" Target="media/diagram.png"/></Relationships>'],
-  ['word/media/diagram.png',bitmap()]
+  ['word/media/diagram.png',img?.data||bitmap()]
  ],'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 }
 function odt(blocks){

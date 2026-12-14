@@ -72,6 +72,10 @@ try{await Promise.all((process.env.WIDTHS||'320,390,768,1440').split(',').map(Nu
  await p.reload();await L('#review06-task-0').waitFor();A.equal(await L('[data-review-field=win-type]').inputValue(),'system');
  await submit(pane);
  const [d]=await Promise.all([p.waitForEvent('download'),btn('Зберегти звіт (.txt)',pane).click()]);A.equal(d.suggestedFilename(),'практика-06-1.txt');
+ const [report]=await Promise.all([p.waitForEvent('download'),btn('Зберегти звіт (.docx)',pane).click()]);
+ A.equal(report.suggestedFilename(),'практика-06-1.docx');
+ const xml=require('node:fs').readFileSync(await report.path());
+ A.ok(xml.includes('<w:tbl>')&&xml.includes('Чи користуєшся?'));
  pane=await pick(1);for(let i=0;i<4;i++)await set('req'+i,'ok');await set('conclusion','yes');await type('extra','Звірити процесор, відеокарту, ліцензію і джерело.');await submit(pane);
  pane=await pick(2);for(const key of ['devices','queue','driver','official','apply','reboot','print'])await pane.locator('[data-review-printer="'+key+'"]').click();
  await type('driver','Драйвер допомагає операційній системі взаємодіяти з пристроєм.');await submit(pane);

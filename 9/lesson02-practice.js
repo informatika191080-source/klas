@@ -10,18 +10,25 @@ window.CyfroLesson02Practice=({A,s,app,save,score,dispatch,pc,startup,folder})=>
  };
  const keys=Object.keys(devices), startDefault=[true,true,false], startGoal=[false,true,false];
  const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
- const criteria=i=>i===0?keys.map(k=>[!!draft[0].report[k],devices[k].title+' перевірено', 'Відкрий вкладку «Драйвер», перевір роботу і додай результат: '+devices[k].title+'.']):[
+ const regions=[['Світ','https://gs.statcounter.com/os-market-share/mobile/worldwide'],['Україна','https://gs.statcounter.com/os-market-share/mobile/ukraine']];
+ const validShare=v=>/^(?:\d{1,3})(?:[.,]\d{1,3})?$/.test(v)&&Number(v.replace(',','.'))<=100;
+ const criteria=i=>i===2?[
+  [draft[2].months.every(m=>/^\d{4}-\d{2}$/.test(m))&&draft[2].months[1].slice(0,4)-draft[2].months[0].slice(0,4)===2&&draft[2].months[1].slice(5)===draft[2].months[0].slice(5),'Вибрано місяці з інтервалом два роки','Вкажи той самий місяць двох років з інтервалом у два роки.'],
+  ...regions.map(([name],n)=>[draft[2].regions[n].os.every(v=>v.trim())&&draft[2].regions[n].os[0].trim().toLowerCase()!==draft[2].regions[n].os[1].trim().toLowerCase()&&draft[2].regions[n].values.every(validShare),'Зібрано показники: '+name,'Для регіону «'+name+'» запиши дві різні ОС і їхні частки в обох місяцях (від 0 до 100%).']),
+  [draft[2].conclusion.trim().length>=12,'Сформульовано висновок','Порівняй початкові й кінцеві частки у світі та Україні, а потім запиши висновок.']
+ ]:i===0?keys.map(k=>[!!draft[0].report[k],devices[k].title+' перевірено', 'Відкрий вкладку «Драйвер», перевір роботу і додай результат: '+devices[k].title+'.']):[
   [draft[1].identity,'Відомості про систему додано','Додай у паспорт відомості з вікна «Про систему».'],
-  [draft[1].bootDone&&same(draft[1].options,startGoal),'Результат входу перевірено','Перевір контрольний вхід з автозапуском лише «Сповіщень школи».'],
+  [draft[1].bootDone,'Програми автозапуску записано','Переглянь список автозапуску й додай увімкнені програми до паспорта.'],
   [draft[1].path,'Папку з драйвером зафіксовано','Відкрий папку, що містить pv310.sys, і додай її шлях до паспорта.']
  ];
  const info=[
   ['Діагностика трьох пристроїв','Підготуй кабінет до уроку: відкрий внутрішню сторінку через мережу кабінету, перевір підключені навушники й виведи контрольний візерунок на проєктор. Для кожного пристрою відкрий вкладку «Драйвер» і додай перевірений запис до журналу.'],
-  ['Підготуй паспорт ПК до передавання','Додай відомості про Windows. Вимкни автозапуск «Нотатника класу», не змінюючи інші програми, і виконай контрольний вхід. У Провіднику знайди папку з pv310.sys і додай її шлях, а не ім’я файла.']
+  ['Підготуй паспорт ПК до передавання','Збери назву, версію, розробника й архітектуру ОС. Переглянь, які програми запускаються автоматично, та запиши їх, не змінюючи налаштувань. У Провіднику знайди папку з pv310.sys і додай її шлях.'],
+  ['Досліди популярність мобільних ОС','За даними Statcounter порівняй поширені мобільні ОС у світі й Україні за два роки. Запиши частки, побудуй дві діаграми, поясни зміни та збережи презентацію.']
  ];
  const source=s.scenario?.practice02;
- const fresh=i=>i===0?{device:'net',tab:'props',opened:{},options:{net:0,audio:0,video:0},checked:{},report:{},submitted:false}:{tab:'info',identity:false,options:[...startDefault],bootDone:false,bootTried:false,path:false,dir:'system',submitted:false};
- const draft=[fresh(0),fresh(1)];
+ const fresh=i=>i===2?{months:['',''],regions:[0,1].map(()=>({os:['',''],values:['','','','']})),conclusion:'',submitted:false}:i===0?{device:'net',tab:'props',opened:{},options:{net:0,audio:0,video:0},checked:{},report:{},submitted:false}:{tab:'info',identity:false,options:[...startDefault],bootDone:false,bootTried:false,path:false,dir:'system',submitted:false};
+ const draft=[fresh(0),fresh(1),fresh(2)];
  if(source?.version===1&&Array.isArray(source.draft)){
   const x=source.draft[0]||{},y=source.draft[1]||{},a=draft[0],b=draft[1];
   a.device=keys.includes(x.device)?x.device:'net';a.tab=x.tab==='tools'?'tools':'props';
@@ -34,8 +41,10 @@ window.CyfroLesson02Practice=({A,s,app,save,score,dispatch,pc,startup,folder})=>
   if(['info','startup','files'].includes(y.tab))b.tab=y.tab;
   if(Array.isArray(y.options)&&y.options.length===3)b.options=y.options.map(v=>v===true);
   for(const k of ['identity','bootTried','path'])b[k]=y[k]===true;
-  b.bootDone=y.bootDone===true&&same(b.options,startGoal);b.dir=y.dir==='drivers'?'drivers':'system';
-  for(const i of [0,1])draft[i].submitted=source.draft[i]?.submitted===true&&criteria(i).every(q=>q[0]);
+  b.bootDone=y.bootDone===true;b.dir=y.dir==='drivers'?'drivers':'system';
+  const t=source.draft[2], accept=(a,n,m)=>Array.isArray(a)&&a.length===n?a.map(v=>typeof v==='string'?v.slice(0,m):''):Array(n).fill('');
+  if(t){draft[2].months=accept(t.months,2,7);draft[2].conclusion=typeof t.conclusion==='string'?t.conclusion.slice(0,1200):'';draft[2].regions=regions.map((_,n)=>({os:accept(t.regions?.[n]?.os,2,60),values:accept(t.regions?.[n]?.values,4,10)}));}
+  for(const i of [0,1,2])draft[i].submitted=source.draft[i]?.submitted===true&&criteria(i).every(q=>q[0]);
  }
  const persist=()=>{s.scenario={...s.scenario,practice02:{version:1,draft}};save();};
  const note=(p,t)=>E('p',t,p,{class:'note'});
@@ -43,7 +52,7 @@ window.CyfroLesson02Practice=({A,s,app,save,score,dispatch,pc,startup,folder})=>
  const legacyLabel=k=>/^\d(?:name|vendor|date|ver|role)$/.test(k)?'Пристрій '+(+k[0]+1)+' · '+({name:'Назва',vendor:'Постачальник',date:'Дата',ver:'Версія',role:'Призначення'})[k.slice(1)]:labelText[k];
  const reportRows=i=>i===0?keys.filter(k=>draft[0].report[k]).map(k=>[devices[k].model,[devices[k].vendor,devices[k].date,'версія '+devices[k].version,devices[k].result].join(' · ')]):[
   ...(draft[1].identity?[[pc[0][0],pc[0][1]+' · '+pc[1][1]+' · '+pc[2][1]+' · '+pc[3][1]]]:[]),
-  ...(draft[1].bootDone?[['Контрольний вхід','Запустилися лише «Сповіщення школи».']]:[]),
+  ...(draft[1].bootDone?[['Автозапуск',startup.filter((_,i)=>startDefault[i]).map(([name])=>name).join(', ')]]:[]),
   ...(draft[1].path?[['Папка драйвера',folder]]:[])
  ];
  function table(parent,rows){
@@ -52,11 +61,11 @@ window.CyfroLesson02Practice=({A,s,app,save,score,dispatch,pc,startup,folder})=>
  }
  const mount=$('practice-pager');
  const holder=E('div','');holder.className='os-action-jobs';mount.before(holder);
- E('h2','Практика: дві заявки навчального кабінету',holder,{tabindex:'-1'});
- note(holder,'Почни з будь-якої заявки. Для повного бала за практику виконай обидві. Усе відбувається в моделі, без доступу до твого ПК.');
+ E('h2','Практика: драйвери, паспорт ПК і мобільні ОС',holder,{tabindex:'-1'});
+ note(holder,'Почни з будь-якого завдання. Перші два виконай на навчальній моделі, не змінюючи свій комп’ютер. Для третього потрібні дані з відкритої статистики.');
  const menu=E('div','',holder,{class:'practice-choices',role:'group','aria-label':'Обери практичне завдання'});
  const choices=info.map((_,i)=>E('button','Практичне завдання '+(i+1),menu,{type:'button',class:'navbtn','data-practice-go':i,'aria-controls':'practical-task-'+(i+1)}));
- const msgs=['',''];
+ const msgs=['','',''];
  const panels=info.map(([title,brief],i)=>{
   const p=E('article','',holder,{class:'lw-panel os-action-job',id:'practical-task-'+(i+1),'data-practice-card':i,hidden:''});
   E('h3',title,p,{tabindex:'-1'});E('p',brief,p,{class:'os-job-brief'});
@@ -67,7 +76,7 @@ window.CyfroLesson02Practice=({A,s,app,save,score,dispatch,pc,startup,folder})=>
   E('div','',p,{'data-l02-buttons':'',class:'actions'});
   E('p','',p,{'data-job-score':'',class:'practice-score'});
   const rubric=E('details','',p);E('summary','Як зараховується робота',rubric);
-  E('p','Залікова спроба витрачається лише після завершення заявки. Кожна робота дає половину бала за практику. Межі за спробами: 100%, 70%, 40%; оцінювана підказка віднімає 10 відсоткових пунктів.',rubric);
+  E('p','Залікова спроба витрачається лише після завершення заявки. Кожна робота дає третину бала за практику. Межі за спробами: 100%, 70%, 40%; оцінювана підказка віднімає 10 відсоткових пунктів.',rubric);
   const old=Object.entries(s.jobs[i].draft).filter(([k,v])=>legacyLabel(k)&&typeof v==='string'&&v.trim());
   if(old.length){
    const d=E('details','',p);E('summary','Чернетка з попередньої версії',d);table(d,old.map(([k,v])=>[legacyLabel(k),v]));
@@ -112,9 +121,8 @@ window.CyfroLesson02Practice=({A,s,app,save,score,dispatch,pc,startup,folder})=>
   }
   if(d.tab==='startup'){
    const w=win(p,'Налаштування · Програми → Автозапуск');
-   startup.forEach(([title],i)=>{const l=E('label','',w,{class:'os-job-check'});const input=E('input','',l,{type:'checkbox','data-l02-start':i});input.checked=d.options[i];E('span',title,l);});
-   button(w,'Виконати контрольний вхід','login',true);
-   if(d.bootTried)E('p','Після входу відкрито: '+(startup.filter((_,i)=>d.options[i]).map(([name])=>name).join(', ')||'жодної програми')+'.',w,{class:d.bootDone?'os-job-ok':'note'});
+   table(w,startup.map(([title],i)=>[title,startDefault[i]?'Увімкнено':'Вимкнено']));
+   button(w,d.bootDone?'Запис додано':'Додати увімкнені програми до паспорта','login',true);
    return;
   }
   const w=win(p,'Провідник · '+(d.dir==='drivers'?folder:'C:\\Windows\\System32'));
@@ -127,14 +135,52 @@ window.CyfroLesson02Practice=({A,s,app,save,score,dispatch,pc,startup,folder})=>
    if(d.path)E('p','Шлях папки додано до паспорта.',w,{class:'os-job-ok'});
   }
  };
+ function charts(doc,p,d){
+  for(const [ix,[name,href]] of regions.entries()){
+   const part=doc.createElement('section');p.append(part);
+   const heading=doc.createElement('h3');heading.textContent=name;part.append(heading);
+   const row=d.regions[ix];
+   for(const [j,value] of row.values.entries()){
+    if(!validShare(value))continue;
+    const label=doc.createElement('label'),meter=doc.createElement('meter');
+    label.textContent=(row.os[Math.floor(j/2)]||'ОС')+' · '+(d.months[j%2]||'Місяць')+' · '+value+'% ';
+    meter.max=100;meter.value=Number(value.replace(',','.'));label.append(meter);part.append(label,doc.createElement('br'));
+   }
+   const a=doc.createElement('a');a.href=href;a.textContent='Джерело: Statcounter Global Stats';part.append(a);
+  }
+ }
+ function trends(p,d){
+  const w=win(p,'Джерела, дані й діаграми');
+  const help=E('p','Відкрий графік відповідного регіону. Вибери період із кроком у два роки, наведи вказівник або торкнися точки графіка, щоб побачити відсоток. Запиши частки двох ОС для того самого місяця обох років.',w);
+  const field=(host,label,value,set,kind='text')=>{
+   const l=E('label',label,host,{class:'os-job-select'});
+   const n=kind==='textarea'?E('textarea','',l,{rows:4,maxlength:1200}):E('input','',l,{type:kind,maxlength:60});
+   n.value=value;
+   n.addEventListener('input',()=>{set(n.value);persist();preview.replaceChildren();charts(document,preview,d);});
+  };
+  field(w,'Початковий місяць',d.months[0],v=>d.months[0]=v,'month');
+  field(w,'Кінцевий місяць',d.months[1],v=>d.months[1]=v,'month');
+  for(const [i,[label,url]] of regions.entries()){
+   const group=E('fieldset','',w);E('legend',label,group);
+   E('a','Відкрити статистику: '+label,group,{href:url,target:'_blank',rel:'noopener noreferrer'});
+   const r=d.regions[i];
+   for(let j=0;j<2;j++){
+    field(group,'Назва ОС '+(j+1),r.os[j],v=>r.os[j]=v);
+    for(let k=0;k<2;k++)field(group,'Частка ОС '+(j+1)+' у '+(k?'кінцевому':'початковому')+' місяці (%)',r.values[j*2+k],v=>r.values[j*2+k]=v);
+   }
+  }
+  field(w,'Висновок: що саме змінилося?',d.conclusion,v=>d.conclusion=v,'textarea');
+  E('h4','Діаграми презентації',w);
+  const preview=E('div','',w,{class:'os-job-preview'});charts(document,preview,d);
+ }
  function render(i){
   const p=panels[i],d=draft[i],j=s.jobs[i],list=p.querySelector('[data-l02-status]'),w=p.querySelector('[data-l02-window]');
   list.replaceChildren();for(const [ok,title] of criteria(i))E('span',title+' · '+(ok?'готово':'ще ні'),list,{'data-done':String(ok)});
-  w.replaceChildren();(i===0?diag:passport)(w,d);
-  if(d.submitted)w.querySelectorAll('button,input,select').forEach(x=>{if(!/^(page|device|dir):/.test(x.dataset.l02JobAction||''))x.disabled=true;});
+  w.replaceChildren();(i===0?diag:i===1?passport:trends)(w,d);
+  if(d.submitted)w.querySelectorAll('button,input,select,textarea').forEach(x=>{if(!/^(page|device|dir):/.test(x.dataset.l02JobAction||''))x.disabled=true;});
   const m=p.querySelector('[data-l02-message]');m.textContent=msgs[i];m.hidden=!msgs[i];
   const r=p.querySelector('[data-l02-report]');r.replaceChildren();
-  const rows=reportRows(i);r.hidden=rows.length===0;if(rows.length){E('h4',i?'Паспорт ПК':'Журнал перевірок',r);table(r,rows);}
+  const rows=i===2?[]:reportRows(i);r.hidden=rows.length===0;if(rows.length){E('h4',i?'Паспорт ПК':'Журнал перевірок',r);table(r,rows);}
   const b=p.querySelector('[data-l02-buttons]');b.replaceChildren();
   if(d.submitted){const dl=button(b,'Завантажити роботу','download');dl.dataset.download='';button(b,'Повторити роботу','reset');}
   else{if(j.best!==100&&j.attempts<3)button(b,j.hint?'Показати підказку':'Підказка (−10 в. п.)','hint');const submit=button(b,'Здати роботу','submit',true);submit.dataset.check='';}
@@ -145,6 +191,7 @@ window.CyfroLesson02Practice=({A,s,app,save,score,dispatch,pc,startup,folder})=>
   const d=draft[i],w=panels[i].querySelector('[data-l02-window]');
   if(d.submitted)return ['Заявку виконано.','Завантаж готовий звіт або повтори роботу, не втрачаючи бала.',panels[i].querySelector('[data-download]')];
   if(criteria(i).every(x=>x[0]))return ['Усі докази вже зібрано.','Натисни «Здати роботу».',panels[i].querySelector('[data-check]')];
+  if(i===2)return ['Знайди дані на Statcounter.','Заповни показники, порівняй діаграми та запиши висновок.',w];
   if(i===0){
    const k=d.report[d.device]?keys.find(k=>!d.report[k]):d.device;
    if(k!==d.device)return ['Перейди до пристрою без запису.','Відкрий «'+devices[k].title+'» та перевір його.',w];
@@ -153,7 +200,7 @@ window.CyfroLesson02Practice=({A,s,app,save,score,dispatch,pc,startup,folder})=>
    return ['Відомості та результат тесту є.','Додай перевірку до журналу.',w];
   }
   if(!d.identity)return ['Додай відомості про Windows.','У вікні «Про систему» натисни «Додати відомості до паспорта».',w];
-  if(!d.bootDone)return ['Перевір фактичний запуск програм.','В автозапуску вимкни лише «Нотатник класу» і виконай контрольний вхід.',w];
+  if(!d.bootDone)return ['Переглянь програми автозапуску.','Запиши увімкнені програми до паспорта, не змінюючи налаштувань.',w];
   return ['Знайди папку з файлом драйвера.','У Провіднику відкрий drivers і додай шлях папки до паспорта.',w];
  }
  window.CyfroPractice02Help=()=>help(current);
@@ -163,16 +210,39 @@ window.CyfroLesson02Practice=({A,s,app,save,score,dispatch,pc,startup,folder})=>
   panels[i].querySelector(q).focus({preventScroll:true});
   if(status)dispatch('feedback',{stage:'practice',item:i,status,message:msg});
  }
+ function presentation(d){
+  const title='Популярність мобільних операційних систем';
+  const slides=[{title,subtitle:d.months.join(' → '),body:'Світ і Україна · частка мобільних ОС (%)\nДжерело: Statcounter Global Stats'}];
+  for(const [i,[name,href]] of regions.entries()){
+   const r=d.regions[i], c=document.createElement('canvas');c.width=1000;c.height=570;const g=c.getContext('2d');
+   g.fillStyle='#F3F8FF';g.fillRect(0,0,1000,570);
+   g.font='22px Arial';g.fillStyle='#193E5C';g.textBaseline='middle';
+   [0,25,50,75,100].forEach(n=>{const x=225+n*6.5;g.lineWidth=2;g.strokeStyle='#CFDCE9';g.beginPath();g.moveTo(x,35);g.lineTo(x,505);g.stroke();g.fillStyle='#193E5C';g.fillText(n+'%',x-17,530);});
+   r.values.forEach((text,j)=>{
+    const value=Number(text.replace(',','.')),y=45+j*120;
+    g.fillStyle='#193E5C';g.fillText(r.os[Math.floor(j/2)],15,y+22,200);g.fillText(d.months[j%2],15,y+56);
+    g.fillStyle=j%2?'#245D8B':'#287A68';g.fillRect(225,y+10,value*6.5,55);
+    g.fillStyle='#193E5C';g.fillText(text+'%',Math.min(895,235+value*6.5),y+41,85);
+   });
+   slides.push({title:name,subtitle:'Частка мобільних ОС (%)',body:['Місяці спостереження:',...d.months,'Джерело: Statcounter Global Stats',href.replace('https://','')],images:[{dataURL:c.toDataURL('image/png'),alt:'Порівняння часток мобільних ОС: '+name,x:.47,y:.30,w:.51,h:.52}]});
+  }
+  slides.push({title:'Висновок',body:d.conclusion});
+  window.CyfroPresentation.download({filename:'завдання 1.2.3.pptx',slides});
+ }
  function download(i){
-  const doc=document.implementation.createHTMLDocument(info[i][0]);doc.documentElement.lang='uk';E('meta','',doc.head,{charset:'utf-8'});
-  E('style','body{font:16px system-ui;max-width:850px;margin:2rem auto;padding:1rem}dt{font-weight:700}dd{margin:0 0 .6rem}',doc.head);
-  E('h1',info[i][0],doc.body);table(doc.body,reportRows(i));
-  const u=URL.createObjectURL(new Blob(['<!doctype html>'+doc.documentElement.outerHTML],{type:'text/html;charset=utf-8'}));
-  const a=E('a','',document.body,{href:u,download:'cyfropomich-02-practice-'+(i+1)+'.html'});a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);
+  if(i===2)return presentation(draft[2]);
+
+  const F=window.CyfroTextFormats07;
+  const header={type:'text',text:info[i][0],size:17,bold:true};
+  const columns=i===0?['Пристрій','Відомості й результат перевірки']:['Поле паспорта','Зафіксовані відомості'];
+  const rows=[columns,...reportRows(i)];
+  const blocks=[header,{type:'table',rows}];
+  if(i===0)blocks.push({type:'text',text:'Драйвер дає операційній системі змогу працювати з конкретним пристроєм. Версію та дату драйвера можна переглянути у його властивостях.'});
+  F.download(F.writers.docx(blocks),i===1?'завдання 1.2.1.docx':'Драйвери трьох пристроїв.docx');
  }
  panels.forEach((p,i)=>{
   p.addEventListener('change',e=>{
-   const d=draft[i];if(d.submitted)return;
+   const d=draft[i];if(d.submitted||i===2)return;
    const k=e.target.dataset.l02JobOption;
    if(k&&keys.includes(k)){d.options[k]=Number(e.target.value);delete d.checked[k];delete d.report[k];}
    const n=Number(e.target.dataset.l02Start);
@@ -207,14 +277,13 @@ window.CyfroLesson02Practice=({A,s,app,save,score,dispatch,pc,startup,folder})=>
     if(key==='capture'&&d.opened[k]&&d.checked[k]){d.report[k]=true;return finish(i,'Перевірку додано до журналу.','','message');}
    }else{
     if(key==='identity'){d.identity=true;return finish(i,'Відомості про систему додано.');}
-    if(key==='login'){d.bootTried=true;d.bootDone=same(d.options,startGoal);
-     return finish(i,d.bootDone?'Після входу відкрилися лише «Сповіщення школи».':'Стан не збігається із заявкою. Залиши в автозапуску лише «Сповіщення школи».',d.bootDone?'':'error','message');}
+    if(key==='login'){d.bootDone=true;return finish(i,'Увімкнені програми автозапуску записано. Налаштування не змінено.');}
     if(key==='path'&&d.dir==='drivers'){d.path=true;return finish(i,'Шлях папки додано до паспорта.');}
    }
   });
  });
  let ready=false;
- const pnav=A.pager(mount,{count:2,index:current,previousLabel:'Попередня практична робота',nextLabel:'Наступна практична робота',change(i){
+ const pnav=A.pager(mount,{count:3,index:current,previousLabel:'Попередня практична робота',nextLabel:'Наступна практична робота',change(i){
   current=i;panels.forEach((p,j)=>p.hidden=j!==i);choices.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
   s.practicePage=i;render(i);save();dispatch('stage','practice');
   if(ready)panels[i].querySelector('h3').focus({preventScroll:true});ready=true;

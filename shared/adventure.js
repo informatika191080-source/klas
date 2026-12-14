@@ -6,13 +6,15 @@
  const labels={theory:'Теорія',sim:'Симулятор',quiz:'Тест',practice:'Практика',progress:'Результат'};
  const gradeData=(s,c)=> {
   const completedSim=c.length>0&&s.sim.every(Boolean),sc=s.simBest??(s.sim.some(Boolean)?Math.round(s.sim.filter(Boolean).length/c.length*Math.max(40,100-10*s.simErrors)):null);
-  const pr=s.jobs.some(j=>j.best!==null)?s.jobs.reduce((v,j)=>v+(j.best??0),0)/s.jobs.length:null;
+  const currentPr=s.jobs.some(j=>j.best!==null)?s.jobs.reduce((v,j)=>v+(j.best??0),0)/s.jobs.length:null;
+  const previous=s.previousPracticeResult??null;
+  const pr=previous===null?currentPr:Math.max(previous,currentPr??0);
   const answered=s.answers.length,correct=s.answers.reduce((v,x,i)=>v+Number(x===c.quiz[i]?.answer),0);
   const test=answered?100*correct/c.quiz.length:null,raw=(pr??0)*.5+(sc??0)*.2+(test??0)*.3;
-  const complete={sim:completedSim,quiz:answered===c.quiz.length,practice:s.jobs.every(j=>j.best!==null)};
+  const complete={sim:completedSim,quiz:answered===c.quiz.length,practice:s.previousPracticeComplete===true||s.jobs.every(j=>j.best!==null)};
   const final=Object.values(complete).every(Boolean),pending=[];
   const missing=s.jobs.filter(j=>j.best===null).length;
-  if(missing)pending.push(missing>2?missing+(missing<5?' практичні роботи':' практичних робіт'):missing===2?'дві практичні роботи':'одну практичну роботу');
+  if(missing&&!complete.practice)pending.push(missing>2?missing+(missing<5?' практичні роботи':' практичних робіт'):missing===2?'дві практичні роботи':'одну практичну роботу');
   if(!complete.sim)pending.push('симулятор');
   if(!complete.quiz)pending.push('тест ('+answered+' із '+c.quiz.length+' відповідей)');
   return {p:pr,s:sc,t:test,answered,correct,complete,pending,final,mark:Math.max(1,Math.round(12*raw/100)),pct:Math.round(raw),has:[pr,sc,test].some(x=>x!==null)};
@@ -48,6 +50,15 @@
    s.sim=s.sim.map((_,i)=>raw.sim?.[i]===true);
    if(s.sim.every(Boolean))s.simBest=100;
    s.rentalStep=range(raw.rentalStep,0,c.length)?raw.rentalStep:0;
+  }
+  if(c.previousPracticeCount&&raw?.schema===2){
+   if(typeof raw.previousPracticeResult==='number'&&raw.previousPracticeResult>=0&&raw.previousPracticeResult<=100) s.previousPracticeResult=raw.previousPracticeResult;
+   else if(raw.jobs?.length===c.previousPracticeCount&&s.jobs.slice(0,c.previousPracticeCount).some(j=>j.best!==null)){
+    const old=s.jobs.slice(0,c.previousPracticeCount);
+    s.previousPracticeResult=old.reduce((n,j)=>n+(j.best??0),0)/old.length;
+    s.previousPracticeComplete=old.every(j=>j.best!==null);
+   }
+   if(raw.previousPracticeComplete===true)s.previousPracticeComplete=true;
   }
   if(range(raw?.simRunRetries,0,10000))s.simRunRetries=raw.simRunRetries;
   else s.simRunRetries=s.simErrors;

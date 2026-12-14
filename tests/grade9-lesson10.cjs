@@ -14,13 +14,13 @@ const uri=base+'/9/game.html?lesson=10';
   const next=()=>hit('#sim-byte-feedback button');
   const fit=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth).then(A.ok);
   async function cols(a,z){
-   await ctrl('select-body');await ctrl('columns');await field('count','2');
+   await ctrl('select-body');await ctrl('columns');if(await L('#practice:visible').count())await ctrl('more-columns');await field('count','2');
    const e=L('.word10-editor:visible [data-word10-equal]');if(await e.isChecked())await e.uncheck();
    await field('a',a);await field('b',z);const line=L('.word10-editor:visible [data-word10-line]');await line.check();await ctrl('apply');
    await L('.word10-editor:visible .word10-columns.divided > div').nth(1).waitFor();
   }
   async function bands(title){
-   await tab('insert');await ctrl('head');await L('.word10-editor:visible [data-word10-band="head"]').fill(title);await ctrl('align-center');
+   await tab('insert');await ctrl('head');if(await L('#practice:visible').count())await ctrl('header-centered');await L('.word10-editor:visible [data-word10-band="head"]').fill(title);await ctrl('align-center');
    await ctrl('switch-band');await ctrl('date');await ctrl('apply');await ctrl('align-left');await ctrl('close-band');
    await expect('.word10-editor:visible .word10-band.head',title);
    A.match(await L('.word10-editor:visible .word10-band.foot').first().innerText(),/\d{2}\.\d{2}\.\d{4}/);
@@ -58,7 +58,6 @@ const uri=base+'/9/game.html?lesson=10';
   const sheets=L('#practice [data-word10-sheet]');
   const blocks=()=>sheets.evaluateAll(es=>es.map(e=>[...e.querySelectorAll('[data-word10-block]')].map(n=>Number(n.dataset.word10Block))));
   A.deepEqual(await blocks(),[[0,1,2,3,4]],'one source sheet with all five parts');
-  await tab("home");await ctrl("marks");await tab("layout");
   await hit('#practice [data-word10-guide="0"] button');await expect('#practice .word10-message','Курсор перед «2. Мандат»');
   await ctrl('break');await ctrl('split-page');
   A.deepEqual(await blocks(),[[0],[1,2,3,4]]);
@@ -69,7 +68,7 @@ const uri=base+'/9/game.html?lesson=10';
   for(let i=2;i<=4;i++){await ctrl('part-'+i);await ctrl('break');await ctrl('split-next');}
   A.deepEqual(await blocks(),[[0],[1],[2],[3],[4]]);
   await expect('#practice .word10-paper-status','Сторінка 5 із 5 · Розділ 5');
-  await ctrl('part-1');await page();
+  await tab('home');await ctrl('marks');await tab('layout');await ctrl('part-1');await page();
   await p.reload();await expect('.word10-editor:visible .word10-paper-status','Альбомна · поля 1 / 1 / 1 / 1 см');
   A.deepEqual(await blocks(),[[0],[1],[2],[3],[4]]);
   A.deepEqual(await sheets.evaluateAll(es=>es.map(e=>e.classList.contains('wide'))),[false,true,false,false,false]);

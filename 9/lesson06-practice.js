@@ -68,7 +68,7 @@ const panels=tasks.map(([title,prompt],i)=>{
  const actions=mk(article,'div',null,{class:'actions review06-actions'});
  const criteria=[];
  let output=()=>[],ready=()=>true,details='';
- const set=(k,v)=>{d[k]=v;save();exportBtn.disabled=true;};
+ const set=(k,v)=>{d[k]=v;save();exportBtn.disabled=wordBtn.disabled=true;};
  const tell=(message)=>{status.textContent=message;status.focus({preventScroll:true});};
  const choose=(p,id,name,options)=>{
   const row=mk(p,'label',name,{class:'practice-field'}),select=mk(row,'select',null,{'data-review-field':id});
@@ -219,12 +219,23 @@ const panels=tasks.map(([title,prompt],i)=>{
   const u=URL.createObjectURL(new Blob(['\ufeff',text],{type:'text/plain;charset=utf-8'})),a=mk(document.body,'a',null,{href:u,download:'практика-06-'+(i+1)+'.txt'});
   a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
  });exportBtn.disabled=true;
+ const wordBtn=control(actions,'Зберегти звіт (.docx)',()=>{
+  const F=window.CyfroTextFormats07,data=output();
+  const paragraph=(text,bold=false,size=12)=>({type:'p',text:String(text??''),bold,align:'left',size});
+  const blocks=[paragraph('Урок №6 · Програмне забезпечення',true,16),paragraph(title,true)];
+  if(i===0){
+   const rows=data.slice(0,-1).map(value=>value.split(' | '));
+   if(rows.length)blocks.push({type:'table',rows});
+   blocks.push(paragraph(data.at(-1)));
+  }else blocks.push(...data.map(value=>paragraph(value)));
+  if(F)F.download(F.writers.docx(blocks),'практика-06-'+(i+1)+'.docx');
+ });wordBtn.disabled=true;
  // Initial controls may draw before export is installed; changes are made only by pupil events.
  const submit=control(actions,'Перевірити звіт',()=>{
   if(!ready()){tell('Звіт ще не готовий: заповни обов’язкові поля та виконай дії. Спробу не витрачено.');return;}
   const c=criteria.map(f=>f());
   if(j.best!==100&&j.attempts<3){app.job(i,c);score();}
-  summarize();exportBtn.disabled=false;
+  summarize();exportBtn.disabled=wordBtn.disabled=false;
   const issue=c.find(x=>!x.ok),message=issue?issue.fix:'Усі перевірювані дії зараховано. Збережи звіт.';
   tell(message);dispatch('feedback',{stage:'practice',item:i,status:issue?'error':'success',message});
  },true);

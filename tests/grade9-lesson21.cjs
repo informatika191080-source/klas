@@ -18,8 +18,8 @@ try{await Promise.all(widths.map(async width=>{
  await card.locator('img').evaluate(e=>e.decode());
  const unrelatedKey=await p.evaluate(()=>{const key=window.CyfroLesson20.key;localStorage.setItem(key,'{"schema":2,"opened":true}');return key;});
  await card.locator('.adventure-card-button').click();
- for(let i=1;i<=8;i++){await visible('#theory-position',i+' із 8');await fit();if(i<8)await btn('Наступна картка').click();}
- await p.reload();await visible('#theory-position','8 із 8');await loc('#theory-next').click();
+ for(let i=1;i<=11;i++){await visible('#theory-position',i+' із 11');await fit();if(i<11)await btn('Наступна картка').click();}
+ await p.reload();await visible('#theory-position','11 із 11');await loc('#theory-next').click();
  const next=()=>loc('#sim-byte-feedback button').click();
  for(const i of [0,2,4])await loc('[data-search-tile="'+i+'"]').click();
  await btn('Перевірити індекси').click();await next();
@@ -71,7 +71,7 @@ try{await Promise.all(widths.map(async width=>{
  await loc('[data-route=progress]').click();await visible('#result-heading','12 із 12');await visible('#adventure-result','3 із 3 робіт');
  await p.goto(base+'/9/progress.html');await visible('.pupil-lesson:has(a[href*="lesson=21"])','Підсумок: 12 із 12');
  await p.goto(base+'/9/game.html?lesson=21#progress');p.once('dialog',d=>d.accept());await loc('#reset-adventure').click();
- await p.waitForURL('**/game.html?lesson=21#theory');await visible('#theory-position','1 із 8');
+ await p.waitForURL('**/game.html?lesson=21#theory');await visible('#theory-position','1 із 11');
  A.equal(await p.evaluate(key=>localStorage.getItem(key),unrelatedKey),'{"schema":2,"opened":true}');
  A.deepEqual(faults,[]);await p.close();console.log(width+' px: full learner path, 6 Python programs, correct/incorrect branch, F5, 12/12 and isolated reset');
 }));}finally{await b.close();}

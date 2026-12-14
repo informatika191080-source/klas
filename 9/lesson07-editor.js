@@ -360,6 +360,16 @@ function mount(host,{n,btn,d,update,kind,onGuide=()=>{}}){
   for(const [tab,label] of [['Файл','Файл'],['Головна','Основне'],['Подання','Подання']])button(ribbon,'tab-'+tab,label,()=>refresh('tab-'+tab,()=>{d.tab=tab;if(tab!=='Файл')d.fmt='';}),d.tab===tab);
   root.dataset.mode=d.mode;root.dataset.tab=d.tab;root.dataset.marks=String(d.marksShown);root.dataset.pageFit=d.pageFit;
   if(d.tab==='Файл'){
+   if(practice){
+    const open=group('Відкрити');
+    const picker=n('select',null,open,{'data-word':'open-select','aria-label':'Навчальний документ'});
+    (canCompare?names:names.slice(0,1)).forEach((filename,i)=>n('option',filename+'.docx',picker,{value:i}));
+    picker.value=String(d.active);
+    button(open,'file-open','Відкрити документ',()=>refresh('tab-Подання',()=>{
+     d.active=Number(picker.value);d.selected='';range=null;d.fmt='';d.pair=d.split=false;d.tab='Подання';
+     if(d.active===1||d.active===2)d.flags.switched=true;
+    }));
+   }
    const file=group(canCompare?'Зберегти як':'Зберегти копію');
    if(canFormats){
     const label=n('label','Формат ',file,{class:'word07-inline'});

@@ -1,109 +1,112 @@
-/* Lesson 05 · two independent, browser-only museum slide workspaces. */
+/* Grade 5 · task 1.3.5: research four programs and create an editable presentation. */
 (function(){
 'use strict';
-const labels=['Перші автори','Перший випуск','Інформаційна технологія','Для чого це сьогодні'];
-const fields=['authors','year','technology','today'];
+const labels=['Перші автори','Рік першого випуску','Інформаційна технологія','Використання сьогодні'];
 const cases=[
- {title:'VisiCalc: числа в клітинках',product:'VisiCalc',brief:'Підготуй для виставки слайд про програму, яка допомогла людям рахувати в електронних таблицях. Досліди джерело, перевір, що відбувається після зміни числа, і розмісти докази на слайді.',source:'Ден Бріклін · історія VisiCalc',url:'https://www.danbricklin.com/visicalc.htm',history:'Ідею електронної таблиці запропонував Ден Бріклін. Разом із Бобом Франкстоном вони створили VisiCalc. Програму представили у 1979 році.',
-  clue:'У моделі змінюється комірка B3, а підсумок відповідає сумі B2 і B3. Так сучасні таблиці допомагають, наприклад, обчислити загальну вартість покупок.',
-  evidence:{authors:'Ден Бріклін і Боб Франкстон',year:'1979 рік',technology:'Опрацювання чисел в електронних таблицях',today:'Сучасна таблиця підраховує загальну вартість покупок',other:'У музеї поруч стоїть принтер'}},
- {title:'PowerPoint: історія на слайдах',product:'PowerPoint',brief:'Підготуй другий експонат про презентації. Перегорни слайд у маленькому переглядачі: побачиш, як поєднуються заголовок, схема й пояснення. Потім збереш власний слайд із доказів.',source:'Роберт Ґаскінс · історія PowerPoint',url:'https://www.robertgaskins.com/',history:'Ідею PowerPoint і розробку очолив Роберт Ґаскінс. Першу версію розробляли Денніс Остін і Том Радкін у Forethought. PowerPoint вийшов для Macintosh у 1987 році.',
-  clue:'Під час перегляду заголовки, зображення та підписи змінюються як частини слайда. Сьогодні презентації допомагають показувати схеми на уроках і пояснювати проєкти.',
-  evidence:{authors:'Роберт Ґаскінс, Денніс Остін і Том Радкін',year:'1987 рік',technology:'Подання інформації через мультимедійні презентації',today:'Презентація показує й пояснює проєкт класу',other:'Екран у залі стоїть біля дверей'}}
+ {name:'VisiCalc',wiki:'https://uk.wikipedia.org/wiki/VisiCalc',year:'1979',author:[/бр[іи]кл|bricklin/u,/франкстон|frankston/u],method:/таблиц|обчисл|розрах/u,
+  source:'Ден Бріклін · історія VisiCalc',url:'https://www.danbricklin.com/visicalc.htm',
+  reading:'Ден Бріклін і Боб Франкстон створили одну з перших поширених електронних таблиць. VisiCalc вийшла 1979 року. У таблицях обчислення можна виконувати за формулами й повторювати після зміни даних.'},
+ {name:'PowerPoint',wiki:'https://uk.wikipedia.org/wiki/Microsoft_PowerPoint',year:'1987',author:[/гаскінс|ґаскінс|gaskins/u,/остін|остин|austin/u],method:/слайд|презентац|мультимед/u,
+  source:'Роберт Ґаскінс · історія PowerPoint',url:'https://www.robertgaskins.com/',
+  reading:'Ідею PowerPoint запропонував Роберт Ґаскінс, а Денніс Остін і Том Радкін працювали над розробкою. У 1987 році перша версія вийшла для Macintosh. Програма дає змогу створювати й показувати слайди.'},
+ {name:'Inkscape',wiki:'https://uk.wikipedia.org/wiki/Inkscape',year:'2003',author:[/гаррінгтон|харрінгтон|harrington/u,/герст|херст|х[ь’']?юрст|hurst/u,/гулд|ґулд|голд|gould/u,/mentalguy|менталгай|менталґай/u],method:/вектор|svg|графік/u,
+  source:'Історія проєкту Inkscape',url:'https://wiki.inkscape.org/wiki/InkscapeHistory',
+  reading:'У 2003 році проєкт започаткували Брайс Гаррінгтон, MenTaLguY, Нейтан Герст і Тед Гулд. Елементи векторного малюнка зберігаються як фігури й лінії, тому їх можна змінювати окремо. Редактор використовують для іконок, схем і логотипів.'},
+ {name:'Mortal Kombat',wiki:'https://uk.wikipedia.org/wiki/Mortal_Kombat',year:'1992',author:[/бун|boon/u,/тоб[іи]ас|tobias/u],method:/ігр|ігров|відеогр|гра|інтерактив|анімац/u,
+  source:'Національний музей гри · історична довідка',url:'https://www.museumofplay.org/games/mortal-kombat/',
+  reading:'Першу гру створили Ед Бун і Джон Тобіас у команді Midway. Вона з’явилася 1992 року. Цей приклад показує, як програма в реальному часі реагує на дії гравців і змінює зображення та звук. Сьогодні цю технологію використовують у відеоіграх, зокрема в навчальних.'}
 ];
-const order=['year','today','other','authors','technology'];
-const weights=[1,.7,.4];
+const title='З історії інформаційних технологій', weights=[1,.7,.4], tabs=['Файл','Основне','Показ слайдів'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const index=(x,limit)=>Number.isInteger(x)&&x>=0&&x<limit?x:0;
-const fresh=()=>({read:false,tried:false,demo:0,picked:'',slots:['','','',''],valid:false,notice:''});
+const plain=s=>String(s??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').trim();
+const text=(s,len)=>typeof s==='string'?s.slice(0,len):'';
+const int=(x,n)=>Number.isInteger(x)&&x>=0&&x<n?x:0;
+const fresh=()=>({added:false,read:false,fields:['','','','']});
+const legacy=[
+ {authors:'Ден Бріклін і Боб Франкстон',year:'1979 рік',technology:'Опрацювання чисел в електронних таблицях',today:'Сучасна таблиця підраховує загальну вартість покупок',other:'У музеї поруч стоїть принтер'},
+ {authors:'Роберт Ґаскінс, Денніс Остін і Том Радкін',year:'1987 рік',technology:'Подання інформації через мультимедійні презентації',today:'Презентація показує й пояснює проєкт класу',other:'Екран у залі стоїть біля дверей'}
+];
 function clean(raw){
- return {work:index(raw?.work,2),tasks:cases.map((_,i)=>{
-  const r=raw?.tasks?.[i],s=fresh();
-  if(!r||typeof r!=='object')return s;
-  s.read=r.read===true;s.tried=r.tried===true;
-  s.demo=index(r.demo,2);
-  const avail=k=>k==='other'||
-    (s.read&&(k==='authors'||k==='year'))||(s.tried&&(k==='technology'||k==='today'));
-  const used=new Set();
-  s.slots=s.slots.map((_,i)=>{const k=r.slots?.[i];if(!order.includes(k)||!avail(k)||used.has(k))return '';used.add(k);return k;});
-  s.picked=order.includes(r.picked)&&avail(r.picked)?r.picked:'';
-  s.valid=r.valid===true&&s.slots.every((k,kidx)=>k===fields[kidx]);
-  s.notice=typeof r.notice==='string'?r.notice.slice(0,255):'';
-  return s;
- })};
+ const slides=cases.map((_,i)=>{
+  const r=raw?.slides?.[i];if(r)return {added:r.added===true,read:r.read===true,fields:labels.map((_,k)=>text(r.fields?.[k],k===1?24:180))};
+  const old=raw?.tasks?.[i];
+  if(old?.read||old?.tried||old?.slots?.some(Boolean))return {added:true,read:old.read===true,fields:labels.map((_,k)=>legacy[i]?.[old.slots?.[k]]||'')};
+  return fresh();
+ });
+ return {slides,active:int(raw?.active??raw?.work,4),tab:tabs.includes(raw?.tab)?raw.tab:'Основне',presenting:raw?.presenting===true&&slides.some(x=>x.added),readOpen:raw?.readOpen!==false,roles:['','',''].map((_,i)=>text(raw?.roles?.[i],32)),notice:text(raw?.notice,250)};
 }
-function data(s){return s.systemsPractice||(s.systemsPractice=clean());}
-function started(s){return data(s).tasks.some(t=>t.read||t.tried||t.slots.some(Boolean));}
-const button=(action,label,attrs='',style='navbtn')=>'<button class="'+style+'" type="button" data-isp="'+action+'" '+attrs+'>'+esc(label)+'</button>';
-const pressed=b=>'aria-pressed="'+Boolean(b)+'"';
-const available=(t,k)=>k==='other'||(t.read&&['authors','year'].includes(k))||(t.tried&&['technology','today'].includes(k));
-function visual(i,t,interactive=false){
- const c=cases[i];
- return '<article class="isp-slide" aria-label="Попередній перегляд слайда"><header><span>З історії інформаційних технологій</span><h3>'+esc(c.product)+'</h3></header><dl>'+labels.map((label,n)=>{
-  const wording=c.evidence[t.slots[n]]||'Додай доказ';
-  return '<div><dt>'+label+'</dt><dd>'+(interactive?button('place-'+n,wording,'aria-label="'+esc(label+': '+wording)+'"'):esc(wording))+'</dd></div>';
- }).join('')+'</dl>'+(t.read?'<footer>Джерело: <a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">'+esc(c.source)+'</a></footer>':'')+'</article>';
+const data=s=>s.systemsPractice||(s.systemsPractice=clean());
+const started=s=>data(s).slides.some(t=>t.added||t.read||t.fields.some(Boolean));
+const norm=x=>plain(x).toLocaleLowerCase('uk-UA').replace(/\s+/g,' ');
+const aliases=(r,pattern)=>pattern.some(p=>p.test(r));
+function criteria(c,d){
+ const [a,y,m,u]=d.fields.map(norm);
+ const words=u.match(/\p{L}+/gu)||[];
+ return [c.author.every(r=>r.test(a)),new RegExp('(^|[^0-9])'+c.year+'([^0-9]|$)').test(y),c.method.test(m),words.length>=4&&new Set(words).size>=4&&aliases(u,[c.method,/створ|роб|підрах|підгот|малю|розрах|змін|показ|опрац|навч|грав|гейм/u])];
 }
-function model(i,t){
- if(i===0)return '<div class="isp-device"><table><caption>Навчальна таблиця покупок</caption><thead><tr><th scope="col">Рядок</th><th scope="col">A · Покупка</th><th scope="col">B · Вартість</th></tr></thead><tbody><tr><th scope="row">2</th><td>Папір</td><td>20 грн</td></tr><tr><th scope="row">3</th><td>Олівці</td><td>'+ (t.demo?'15':'10') +' грн</td></tr><tr><th scope="row">4</th><td>Разом <small>=B2+B3</small></td><td><strong>'+ (t.demo?'35':'30') +' грн</strong></td></tr></tbody></table></div>'+button('demo',t.demo?'Повернути 10 грн':'Змінити вартість олівців на 15 грн');
- return '<div class="isp-device isp-deck-view"><small>Навчальна презентація · '+(t.demo?'2 / 2':'1 / 2')+'</small><strong>'+(t.demo?'Як росте рослина':'Мій дослід')+'</strong>'+(t.demo?'<span aria-label="Від насінини до паростка">Насінина → Паросток</span><span>Для росту потрібна вода.</span>':'<span>Підготував клас</span>')+'</div>'+button('demo',t.demo?'Назад до титулу':'Відкрити наступний слайд');
-}
+const button=(id,label,extra='',cls='navbtn')=>'<button type="button" class="'+cls+'" data-isp="'+id+'" '+extra+'>'+esc(label)+'</button>';
+const active=b=>'aria-pressed="'+Boolean(b)+'"';
+const status=(c,d)=>d.added&&d.read&&criteria(c,d).every(Boolean);
+const show=(i,d)=>'<article class="isp-slide" aria-label="Показ слайда"><header><span>'+title+'</span><h3>'+esc(cases[i].name)+'</h3></header><dl>'+labels.map((l,k)=>'<div><dt>'+l+'</dt><dd>'+esc(d.fields[k]||'Не заповнено')+'</dd></div>').join('')+'</dl><footer>Джерело: '+esc(cases[i].source)+'</footer></article>';
 function render(s){
- const draft=data(s),i=draft.work,t=draft.tasks[i],c=cases[i],j=s.jobs[i],locked=j.best===100||j.attempts>=weights.length;
- const all=draft.tasks.every(x=>x.valid);
- return '<section class="lw-panel isp" data-isp-workspace><h2>Майстерня музейних слайдів</h2><p>Виконай дві окремі роботи. У кожній досліди матеріали та створи слайд для виставки. Можна почати з будь-якої.</p><div class="actions isp-switch" aria-label="Практичні завдання">'+cases.map((a,n)=>button('work-'+n,'Практичне завдання '+(n+1),pressed(i===n))).join('')+'</div>'+
- '<h3>'+esc(c.title)+'</h3><p>'+esc(c.brief)+'</p><div class="isp-columns"><section class="isp-sources"><h4>1. Досліди матеріали</h4><div class="isp-detail">'+button('read',t.read?'Історичне джерело відкрито':'Відкрити історичне джерело',t.read?'disabled':'')+(t.read?'<p>'+esc(c.history)+' <a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">Відкрити першоджерело ↗</a></p>':'')+'</div><div class="isp-detail"><h5>Випробуй модель</h5>'+model(i,t)+(t.tried?'<p>'+esc(c.clue)+'</p>':'')+'</div></section>'+
- '<section><h4>2. Змонтуй слайд</h4><p>Натисни картку доказу, а тоді місце на слайді. Щоб прибрати доказ, натисни його місце без вибраної картки.</p><div class="actions isp-pool" aria-label="Картки доказів">'+order.filter(k=>!t.slots.includes(k)&&available(t,k)).map(k=>button('pick-'+k,c.evidence[k],pressed(t.picked===k))).join('')+'</div><p class="tiny">'+(t.picked?'Вибрано: '+esc(c.evidence[t.picked]):'Відкриті докази з’являються тут.')+'</p>'+visual(i,t,true)+'</section></div>'+
- '<div class="isp-result"><h4>3. Перевір і збережи</h4><p role="status" aria-live="polite">'+esc(t.notice)+'</p><p>'+(j.best===null?'Ще не перевірено.':'Найкращий результат: '+j.best+'%.')+' Спроб: '+j.attempts+'/3.</p>'+
- '<div class="actions">'+button('check',locked?'Перевірити для тренування':'Перевірити слайд','','btn')+button('reset','Почати слайд заново')+(t.valid?button('export','Завантажити цей слайд (HTML)'):'')+(all?button('deck','Завантажити обидва слайди (HTML)'):'')+'</div><p class="tiny">Роботи мають однакову вагу. Для кожної є три оцінювані спроби: 100%, 70% і 40%. Чернетка та найкращий результат залишаються після оновлення сторінки.</p></div></section>';
+ const d=data(s),i=d.active,c=cases[i],t=d.slides[i],done=d.slides.filter((x,k)=>status(cases[k],x)).length;
+ const nav=cases.map((q,k)=>button('slide-'+k,(k+1)+'. '+q.name+(d.slides[k].added?'':' · без слайда'),active(k===i)+' aria-label="'+esc(q.name)+ '"')).join('');
+ const story='<h2>З історії інформаційних технологій</h2><p>Дослідіть чотири програми й створіть презентацію. На окремому слайді для кожної програми запишіть її перших авторів, рік випуску, інформаційну технологію та приклад сучасного використання. Збережіть презентацію як «завдання 1.3.5.pptx».</p>';
+ if(d.presenting&&t.added)return '<section class="lw-panel isp" data-isp-workspace><h2>Показ слайдів</h2>'+show(i,t)+'<div class="actions">'+button('previous','Попередній слайд')+button('next','Наступний слайд')+button('end-show','Завершити показ')+'</div></section>';
+ const deck='<section class="isp-chrome" aria-label="Редактор презентації"><header class="isp-appbar"><span aria-hidden="true">▣</span> завдання 1.3.5.pptx</header><div class="actions isp-tabs" aria-label="Вкладки редактора">'+tabs.map((v,k)=>button('tab-'+k,v,active(v===d.tab))).join('')+'</div><div class="actions isp-ribbon">'+(d.tab==='Файл'?button('deck','Зберегти як PPTX',(done===4?'':'aria-disabled="true"')):d.tab==='Показ слайдів'?button('start-show','З початку')+button('show-current','Із поточного слайда'):button('add','Додати слайд',t.added?'disabled':'')+'<small>Слайди</small>')+'</div><div class="isp-panes"><nav class="isp-thumbs" aria-label="Слайди презентації">'+nav+'</nav><div class="isp-canvas">'+(t.added?'<article class="isp-slide"><header><span>'+title+'</span><h3>'+esc(c.name)+'</h3></header><dl>'+labels.map((label,k)=>'<div><dt><label for="isp-research-'+k+'">'+label+'</label></dt><dd><textarea id="isp-research-'+k+'" data-isp-field="'+k+'" maxlength="'+(k===1?24:180)+'" rows="'+(k===1?1:2)+'">'+esc(t.fields[k])+'</textarea></dd></div>').join('')+'</dl></article>':'<div class="isp-empty"><p>Створи слайд про '+esc(c.name)+'.</p><p>Вибери <strong>Основне → Додати слайд</strong>.</p></div>')+'</div></div><footer class="isp-app-status">Слайдів у презентації: <span data-isp-added>'+d.slides.filter(q=>q.added).length+'</span> із 4</footer></section>';
+ const roles='<details class="isp-detail"><summary>Розподіл роботи в групі</summary><p>Домовтеся, хто шукає матеріали, хто їх узагальнює і хто оформлює презентацію. Можна записати псевдоніми.</p><div class="isp-roles">'+['Шукає джерела','Перевіряє відомості','Оформлює презентацію'].map((v,j)=>'<label>'+v+'<input data-isp-role="'+j+'" maxlength="32" value="'+esc(d.roles[j])+'"></label>').join('')+'</div></details>';
+ return '<section class="lw-panel isp" data-isp-workspace>'+story+roles+'<div class="isp-columns"><aside class="isp-detail isp-research"><h3>Досліди '+esc(c.name)+'</h3><ol><li>Відкрий джерело та знайди чотири потрібні відомості.</li><li>Додай слайд і запиши їх своїми словами.</li><li>Повтори для інших програм. Після перевірки відкрий «Файл» → «Зберегти як PPTX».</li></ol>'+button('read',t.read?'Показати або сховати довідку':'Відкрити довідку')+' <a href="'+esc(c.wiki)+'" target="_blank" rel="noopener noreferrer">Вікіпедія</a> · <a href="'+esc(c.url)+'" target="_blank" rel="noopener noreferrer">'+esc(c.source)+'</a>'+(t.read&&d.readOpen?'<p>'+esc(c.reading)+'</p>':'')+'</aside>'+deck+'</div>'+
+ '<div class="isp-result"><p>Готових слайдів: <strong data-isp-done>'+done+'</strong> із 4.</p><p data-isp-status role="status">'+esc(d.notice)+'</p><div class="actions">'+button('check','Перевірити презентацію','','btn')+button('reset','Очистити цей слайд')+'</div><p class="tiny">Можна перевіряти слайди без втрати спроби, поки робота неповна. Раніше зараховані бали зберігаються.</p></div></section>';
 }
-const exportCss='*{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;color:#17376b;background:#edf5ff;margin:0;padding:clamp(12px,4vw,36px)}main{max-width:960px;margin:auto}.isp-slide{background:#fff;border:2px solid #b8d8f1;border-radius:18px;overflow:hidden;margin:1rem 0}.isp-slide header{background:#12497a;color:white;padding:20px}.isp-slide h3{font-size:2rem;margin:0}.isp-slide dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:.75rem;padding:0 1rem}.isp-slide dl>div{background:#eaf5ff;padding:.75rem;border-radius:.5rem}.isp-slide dd{margin:0}.isp-slide dt{font-weight:700}.isp-slide footer{padding:0 1rem 1rem}@media print{body{background:white}.isp-slide{break-inside:avoid}}';
-function exportSlides(draft,n){
- const slides=n===null?[0,1]:[n];
- const html='<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>З історії інформаційних технологій</title><style>'+exportCss+'</style><body><main><h1>З історії інформаційних технологій</h1>'+slides.map(i=>visual(i,draft.tasks[i])).join('')+'</main></body></html>';
- const blob=new Blob([html],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download=n===null?'istoriia-it.html':n===0?'visicalc.html':'powerpoint.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+function exportDeck(d){
+ if(!window.CP5Pptx||!d.slides.every((x,i)=>status(cases[i],x)))return false;
+ window.CP5Pptx.download({filename:'завдання 1.3.5.pptx',palette:{bg:'FFF8F1',fg:'202B42',accent:'9B3219'},
+  slides:cases.map((c,i)=>({title:c.name,subtitle:title,body:[...labels.map((v,k)=>v+': '+plain(d.slides[i].fields[k])),'Джерело: '+c.url]}))});
+ return true;
 }
+
 function bind(main,s,{save,redraw}){
- const workspace=main.querySelector('[data-isp-workspace]');if(!workspace)return;
- workspace.addEventListener('click',e=>{
-  const target=e.target.closest('button[data-isp]');if(!target||!workspace.contains(target))return;
-  const a=target.dataset.isp,draft=data(s);let i=draft.work,t=draft.tasks[i],j=s.jobs[i];
-  const focus=act=>Array.from(document.querySelectorAll('[data-isp]')).find(b=>b.dataset.isp===act&&!b.disabled)?.focus({preventScroll:true});
-  const done=(act=a)=>{save();redraw();focus(act);};
-  if(/^work-[01]$/.test(a)){draft.work=+a.slice(-1);done();return;}
-  if(a==='read'){t.read=true;done('demo');return;}
-  if(a==='demo'){t.demo=1-t.demo;t.tried=true;done();return;}
-  if(a==='reset'){draft.tasks[i]=fresh();draft.tasks[i].notice='Розпочато нову чернетку. Оцінка й кількість використаних спроб збережені.';done('read');return;}
-  if(a==='export'&&t.valid){exportSlides(draft,i);return;}
-  if(a==='deck'&&draft.tasks.every(t=>t.valid)){exportSlides(draft,null);return;}
-  if(a.startsWith('pick-')){
-   const k=a.slice(5);
-   if(!order.includes(k)||!available(t,k)||t.slots.includes(k))return;
-   t.picked=t.picked===k?'':k;t.notice='';done();return;
+ const root=main.querySelector('[data-isp-workspace]');if(!root)return;
+ const d=data(s),say=t=>{d.notice=t;const e=root.querySelector('[data-isp-status]');if(e)e.textContent=t;save();};
+ root.addEventListener('input',e=>{
+  const m=e.target.dataset;
+  if(m.ispRole!==undefined){d.roles[+m.ispRole]=text(e.target.value,32);save();}
+  if(m.ispField!==undefined){const k=+m.ispField;d.slides[d.active].fields[k]=text(e.target.value,k===1?24:180);const o=root.querySelector('[data-isp-done]');if(o)o.textContent=d.slides.filter((v,i)=>status(cases[i],v)).length;const b=root.querySelector('[data-isp=deck]');if(b)b.setAttribute('aria-disabled',String(!d.slides.every((v,i)=>status(cases[i],v))));say('');}
+ });
+ root.addEventListener('click',e=>{
+  const button=e.target.closest('[data-isp]');if(!button||!root.contains(button))return;
+  const cmd=button.dataset.isp,i=d.active,t=d.slides[i];
+  const update=(focus=cmd)=>{save();redraw();document.querySelector('[data-isp="'+focus+'"]')?.focus({preventScroll:true});};
+  if(/^slide-[0-3]$/.test(cmd)){d.active=+cmd.slice(-1);d.notice='';update();return;}
+  if(/^tab-[0-2]$/.test(cmd)){d.tab=tabs[+cmd.slice(-1)];update();return;}
+  if(cmd==='read'){d.readOpen=t.read?!d.readOpen:true;t.read=true;update();return;}
+  if(cmd==='add'){t.added=true;update('slide-'+i);document.getElementById('isp-research-0')?.focus({preventScroll:true});return;}
+  if(cmd==='reset'){if(!t.added||!confirm('Очистити введений текст цього слайда? Бал не скинеться.'))return;t.fields=['','','',''];d.notice='Поля слайда очищено.';update();return;}
+  if(cmd==='start-show'||cmd==='show-current'){
+   const first=d.slides.findIndex(x=>x.added);if(first<0){say('Спочатку додай хоча б один слайд.');return;}
+   if(cmd==='start-show'||!t.added)d.active=first;d.presenting=true;update('next');return;
   }
-  if(/^place-[0-3]$/.test(a)){
-   const n=+a.slice(-1);if(t.picked){t.slots[n]=t.picked;t.picked='';}else t.slots[n]='';
-   t.notice='';t.valid=false;done();return;
+  if(cmd==='end-show'){d.presenting=false;update('tab-2');return;}
+  if(cmd==='next'||cmd==='previous'){
+   const available=d.slides.map((v,j)=>v.added?j:-1).filter(j=>j>=0),k=available.indexOf(i);
+   if(k+1===available.length&&cmd==='next'){d.presenting=false;update('tab-2');return;}
+   d.active=available[Math.max(0,k+(cmd==='next'?1:-1))]??i;update();return;
   }
-  if(a==='check'){
-   if(!t.read||!t.tried){t.notice='Спочатку відкрий історичне джерело й виконай дію в навчальній моделі. Спробу не витрачено.';done();return;}
-   if(t.slots.some(k=>!k)){t.notice='Додай по одному доказу в усі чотири місця на слайді. Спробу не витрачено.';done();return;}
-   const missed=labels.filter((_,n)=>t.slots[n]!==fields[n]),hits=fields.length-missed.length;
-   t.valid=!missed.length;
-   if(j.best!==100&&j.attempts<weights.length){const result=Math.max(0,Math.round(25*hits*weights[j.attempts])-(j.hint?10:0));j.attempts++;j.best=Math.max(j.best??0,result);}
-   t.notice=t.valid?'Слайд готовий до виставки. Його можна завантажити.':'Поміняй докази в місцях: '+missed.join(', ')+'. Правильно: '+hits+' із 4.';
-   done();
+  if(cmd==='deck'){if(!exportDeck(d))say('Заповни й перевір усі чотири слайди, щоб зберегти готову презентацію.');return;}
+  if(cmd!=='check')return;
+  const missing=d.slides.findIndex(t=>!t.added||!t.read||t.fields.some(x=>!plain(x)));
+  if(missing>=0){d.active=missing;d.notice='Спочатку досліди '+cases[missing].name+' й заповни чотири поля цього слайда. Спробу не витрачено.';d.tab='Основне';update('slide-'+missing);return;}
+  const results=d.slides.map((t,i)=>criteria(cases[i],t));
+  for(let j=0;j<2;j++){
+   const job=s.jobs[j],hits=results[j*2].concat(results[j*2+1]).filter(Boolean).length;
+   if(job.best!==100&&job.attempts<weights.length){const score=Math.max(0,Math.round(100*hits/8*weights[job.attempts])-(job.hintPending?10:0));job.attempts++;job.hintPending=false;job.best=Math.max(job.best??0,score);}
   }
+  const bad=results.findIndex(v=>v.some(x=>!x));
+  if(bad>=0){d.active=bad;d.tab='Основне';d.notice=cases[bad].name+': перевір поля «'+labels.filter((_,j)=>!results[bad][j]).join('», «')+'» за джерелом.';update('slide-'+bad);return;}
+  d.notice='Усі чотири слайди перевірено. Покажи презентацію або збережи її через «Файл».';update('tab-0');
  });
 }
-function help(s){
- const {work,tasks}=data(s),t=tasks[work];
- if(!t.read)return 'Відкрий історичне джерело. Знайди імена людей та рік, коли з’явилася програма.';
- if(!t.tried)return work===0?'Зміни вартість олівців і порівняй підсумок до та після.':'Перегорни навчальний слайд і поміть, які його елементи передають інформацію.';
- if(t.valid)return 'Цей слайд готовий. Можеш завантажити його або відкрити друге практичне завдання.';
- if(t.picked)return 'Тепер вибери місце для цього доказу на слайді. Імена, рік, спосіб роботи та приклад використання мають різні місця.';
- return 'Вибери доказ і розмісти його на слайді. Одна картка описує зал музею, а не програму: залиш її поза слайдом.';
-}
+function help(s){const d=data(s),i=d.active,t=d.slides[i];if(!t.read)return 'Почни з джерела про '+cases[i].name+': знайди імена авторів та рік першого випуску.';if(!t.added)return 'На вкладці «Основне» натисни «Додати слайд».';
+ const bad=criteria(cases[i],t).findIndex(x=>!x);return bad<0?'Відкрий наступну програму. Коли готові всі чотири слайди, перевір і збережи презентацію.':'Звір із джерелом поле «'+labels[bad]+'» і запиши відомості своїми словами.';}
 window.CyfroSystemsPractice={clean,render,bind,started,help};
-}());
+})();

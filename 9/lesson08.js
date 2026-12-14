@@ -40,10 +40,16 @@ const sim=[
 const jobs=[
  {kind:'list',title:'Види надзвичайних ситуацій: список із підпунктами',
   brief:'Перетвори 22 абзаци на багаторівневий список. Чотири види надзвичайних ситуацій мають бути головними пунктами, а їхні приклади — підпунктами. Не нумеруй назву документа.',
-  directions:['На «Основне» виділи всі пункти й застосуй шаблон 1 → 1.1 через «Багаторівневий список».','Натисни «Зняти виділення». Вибери тільки приклади кожного виду й застосуй «Збільшити відступ». Можна вибирати по рядку або діапазоном через Shift + клік.','Звір чотири головні номери: 1, 2, 3, 4. У кожній групі підпункти мають починатися з .1. За потреби завантаж DOCX через «Файл».']},
- {kind:'symbols-math',title:'Таблиця символів і рівняння з двома дробами',
-  brief:'Встав у рядок знаки π Σ € ∫ ≈ ∞ § ¼ ± у цьому порядку. Створи рівняння (3x + 7) / 4 = (x − 3) / 2 з двома вертикальними дробами; відформатуй усе рівняння фіолетовим кольором і розміром 16 пт.',
-  directions:['Відкрий таблицю через «Вставлення» → «Символ» → «Інші символи…». Шукай π і Σ у грецькому наборі, € — серед валют, ∫ ≈ ∞ — серед математичних операторів, § ¼ ± — у Latin-1. Пробіли між знаками не обов’язкові.','Встав «Рівняння», а в конструкторі додай «Дріб», «Знак рівності =», «Дріб». Впиши у чисельники 3x + 7 і x − 3, у знаменники 4 і 2.','Натисни «Виділити рівняння», відкрий «Основне», встанови 16 пт та фіолетовий колір. За потреби збережи DOCX через вкладку «Файл».']}
+  directions:['На «Основне» виділи всі пункти й застосуй шаблон 1 → 1.1 через «Багаторівневий список».','Натисни «Зняти виділення». Вибери тільки приклади кожного виду й застосуй «Збільшити відступ». Можна вибирати по рядку або діапазоном через Shift + клік.','Звір чотири головні номери: 1, 2, 3, 4. У кожній групі підпункти мають починатися з .1. Натисни саме номер 1-го рівня (не текст). На «Основне» → «Шрифт» задай Verdana, 14 пт, червоний. Вибери номер 2-го рівня та задай Arial, 12 пт, синій. У групі «Абзац» натисни ¶. Готовий список завантаж як DOCX через вкладку «Файл».']},
+ {kind:'symbols-math',title:'Спеціальні символи та рівняння',
+  brief:'Створи два окремі документи: у першому встав спеціальні символи, у другому побудуй та відформатуй рівняння. Для зарахування виконай обидві частини.',
+  documents:{
+   symbols:{name:'Документ 1 · Символи',brief:'Встав у рядок знаки π Σ € ∫ ≈ ∞ § ¼ ± у цьому порядку.',
+    directions:['Постав курсор у рядок. Відкрий «Вставлення» → «Символ» → «Інші символи…». Шукай π і Σ у грецькому наборі, € — серед валют, ∫ ≈ ∞ — серед математичних операторів, § ¼ ± — у Latin-1. Для кожного знака вибери його й натисни «Вставити».','Відкрий «Файл» і завантаж DOCX. Потім відкрий документ «Рівняння» над редактором.']},
+   equation:{name:'Документ 2 · Рівняння',brief:'Створи рівняння (3x + 7) / 4 = (x − 3)². Ліва частина має бути вертикальним дробом, а права — степенем із верхнім індексом.',
+    directions:['На вкладці «Вставлення» натисни «Рівняння». У «Конструкторі формул» вибери «Дріб». У чисельнику запиши 3x + 7, у знаменнику — 4.','Після дробу додай знак рівності. У групі «Структури» відкрий «Індекс → Верхній індекс». В основу введи (x − 3), у верхнє поле — 2.','Виділи рівняння, відкрий «Основне» і задай 16 пт, напівжирне накреслення та фіолетовий колір. Відкрий «Файл» і завантаж окремий DOCX.']}
+  }}
+
 ];
 const fresh=()=>({index:0,done:sim.map(()=>false),finish:false,steps:sim.map(()=>E.fresh())});
 const prev=s.scenario?.word08;
@@ -59,7 +65,17 @@ $('sim-byte-feedback').before(panel);$('rental-next').hidden=true;
 const byte=window.CyfroSuccessCard.create({role:'bayt'}),next=byte.querySelector('button');
 $('sim-byte-feedback').append(byte);
 $('sim-trophy').innerHTML=window.CyfroSimFinish.markup({grade9:true,title:'Майстерню документів пройдено',description:'Ти оформив список, вставив знаки й побудував вертикальний дріб.',skills:[['Список','Рівні та підпункти'],['Символи','Набори знаків'],['Рівняння','Редаговані дроби']]});
-function workspace(host,info,state,change,download){
+function workspace(host,info,state,change,download,reopen){
+ const docs=info.documents;
+ if(docs){
+  n('p',info.brief,host,{class:'note'});
+  const selector=n('div',null,host,{class:'practice-choices word08-documents','aria-label':'Вибір документа'});
+  for(const [key,doc] of Object.entries(docs)){
+   const b=btn(selector,doc.name,()=>{state.doc=key;state.tab='insert';change();reopen();host.querySelector('[data-word08-document="'+key+'"]')?.focus();});
+   b.dataset.word08Document=key;b.setAttribute('aria-pressed',String(state.doc===key));
+  }
+  info={kind:info.kind,title:docs[state.doc].name,...docs[state.doc]};
+ }
  const body=n('div',null,host,{class:'word08-workspace'}),task=n('aside',null,body,{class:'word08-task'});
  n('h3',info.title,task);n('p',info.brief,task);
  const guide=n('details',null,task);guide.open=!matchMedia('(max-width:760px)').matches;n('summary','Кроки виконання',guide);
@@ -105,12 +121,12 @@ const chooser=n('div',null,practice,{class:'practice-choices','aria-label':'Ви
 const pane=n('section',null,practice,{class:'lw-panel word08-work'});
 practice.append(pagerHost,footer);
 const states=jobs.map((j,i)=>{let raw=null;try{raw=JSON.parse(s.jobs[i].draft.editor||'null');}catch{}return E.restore(j.kind,raw);});
-function saveJob(i){const x=states[i];s.jobs[i].draft.editor=(x.levels||x.symbols||x.equation)?JSON.stringify(x):'';save();}
+function saveJob(i){const x=states[i];s.jobs[i].draft.editor=(x.levels||x.symbols||x.equation||x.doc==='equation')?JSON.stringify(x):'';save();}
 const buttons=jobs.map((_,i)=>btn(chooser,'Практичне завдання '+(i+1),()=>jobPager.go(i)));
 const showJob=i=>{
  pane.dataset.practiceCard=i;
  s.practicePage=i;save();pane.replaceChildren();buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
- const info=jobs[i],job=s.jobs[i];workspace(pane,info,states[i],()=>saveJob(i),window.CyfroWordExport08.download);
+ const info=jobs[i],job=s.jobs[i];workspace(pane,info,states[i],()=>saveJob(i),window.CyfroWordExport08.download,()=>showJob(i));
  const status=n('p',job.best===null?'Ще не перевірено.':'Зараховано: '+job.best+'%.',pane,{class:'note',role:'status'});
  const check=btn(pane,'Перевірити роботу',()=>{
   const problems=E.problems(info.kind,states[i]);
@@ -121,7 +137,7 @@ const showJob=i=>{
  btn(pane,'Почати цю чернетку заново',()=>{if(!confirm('Повернути вихідний стан цієї роботи? Зарахований бал залишиться.'))return;states[i]=E.fresh();saveJob(i);showJob(i);pane.querySelector('h3')?.scrollIntoView({block:'nearest'});});
 };
 const jobPager=A.pager(pagerHost,{count:2,index:s.practicePage,previousLabel:'Попереднє практичне завдання',nextLabel:'Наступне практичне завдання',change:showJob});
-window.CyfroWordPracticeHelp08=()=>{const i=s.practicePage,info=jobs[i];return [E.problems(info.kind,states[i])[0]||'Усі умови виконано. Перевір роботу.',info.directions[0],pane.querySelector('.word07-tools button,.word07-ribbon button')];};
+window.CyfroWordPracticeHelp08=()=>{const i=s.practicePage,info=jobs[i];return [E.problems(info.kind,states[i])[0]||'Усі умови виконано. Перевір роботу.',(info.directions||info.documents[states[i].doc].directions)[0],pane.querySelector('.word07-tools button,.word07-ribbon button')];};
 document.addEventListener('grade9:practice-hint',()=>{s.jobs[s.practicePage].hint=true;save();});
 A.theory($('theory-reference'),{index:s.theoryPage,onPage(i){s.theoryPage=i;save();}});
 boot();

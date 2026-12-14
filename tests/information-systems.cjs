@@ -44,18 +44,35 @@ const route=base+'/5/game.html#information-systems';
   await click('[data-lw="answer'+i+'-'+n+'"]');
  }
  await has('main.stage','Тест завершено · 12 із 12');
- await tab(2);await prac('work-1');await prac('read');await p.reload();await has('[data-isp-workspace]','PowerPoint');
- for(const w of [1,0]){
-  await prac('work-'+w);if(w===0)await prac('read');await prac('demo');
-  for(const [i,k] of ['authors','year','technology','today'].entries()){await prac('pick-'+k);await prac('place-'+i);}
-  await prac('check');await has('[data-isp-workspace]','Найкращий результат: 100%');await fit();
+ await tab(2);
+ const values=[
+ ['Ден Бріклін і Боб Франкстон','1979','Електронні таблиці','Таблиці допомагають підрахувати загальну вартість покупок.'],
+ ['Роберт Ґаскінс і Денніс Остін','1987','Мультимедійні презентації','Презентація допомагає показувати схеми та пояснення.'],
+ ['Брайс Гаррінгтон, MenTaLguY, Нейтан Герст і Тед Гулд','2003','Векторна графіка','Редактори векторної графіки допомагають створювати іконки.'],
+ ['Ед Бун і Джон Тобіас','1992','Інтерактивні відеоігри','Відеоігри реагують на дії гравців.']
+ ];
+ for(const [i,row] of values.entries()){
+  await prac('slide-'+i);await prac('read');await prac('add');
+  for(const [field,v] of row.entries())await l('[data-isp-field="'+field+'"]').fill(v);
+  await fit();
  }
+ await p.reload();
+ await has('[data-isp-workspace]','Mortal Kombat');
+ assert.equal(await l('[data-isp-field="1"]').inputValue(),'1992');
+ await prac('check');await has('[data-isp-workspace]','Усі чотири слайди перевірено');
+ await prac('tab-2');await prac('start-show');await has('[data-isp-workspace]','VisiCalc');
+ for(let i=0;i<4;i++)await prac('next');
+ await prac('tab-0');
  const download=p.waitForEvent('download');await prac('deck');const f=await download;
- assert.equal(f.suggestedFilename(),'istoriia-it.html');const html=await fs.readFile(await f.path(),'utf8');assert.match(html,/VisiCalc/);assert.match(html,/PowerPoint/);assert.doesNotMatch(html,/<script/);
+ assert.equal(f.suggestedFilename(),'завдання 1.3.5.pptx');
+ const pptx=await fs.readFile(await f.path(),'utf8');
+ for(let i=1;i<=4;i++)assert.match(pptx,new RegExp('ppt/slides/slide'+i+'\\.xml'));
+ for(const name of ['VisiCalc','PowerPoint','Inkscape','Mortal Kombat'])assert.ok(pptx.includes(name));
+ if(process.env.PPTX_OUT&&width===1440)await f.saveAs(process.env.PPTX_OUT);
  await tab(4);await has('.lw-score strong','12 (100%)');
  await p.goto(base+'/5/game.html#report');await has('main.stage,main.report','Інформаційні системи');
  assert.equal(await p.evaluate(([k])=>localStorage.getItem(k),old),old[1]);
- assert.deepEqual(errors,[]);console.log(width,'Grade 5 lesson 05 catalogue, theory, ticket, stored replay score, 12-item quiz, both slides and previous work verified');
+ assert.deepEqual(errors,[]);console.log(width,'Grade 5 lesson 05 catalogue, theory, ticket, stored replay score, 12-item quiz, four slides and PPTX and previous work verified');
  await p.close();
  }));
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1);});

@@ -48,7 +48,7 @@ const variants=process.env.WIDTHS?process.env.WIDTHS.split(',').map(Number).map(
     await opened(frame,['[data-word="tab-Головна"]']);
    }else if(id==='08'){
     await opened(frame,['[data-word08="select-all"]','[data-word08="list-menu"]','[data-word08="list-template"]']);
-    A.match(await frame.locator('.word08-line').first().innerText(),/^1\./);
+    A.match(await frame.locator('.word08-num').first().innerText(),/^1\./);
    }else{
     await opened(frame,['[data-word10="part-1"]','[data-word10="break"]','[data-word10="split-next"]','[data-word10="orientation"]','[data-word10="landscape"]']);
     A.match(await frame.locator('.word10-paper-status').innerText(),/Розділ 2 · Альбомна/);

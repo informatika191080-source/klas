@@ -15,7 +15,7 @@
  ['Яка пара даних допомагає відрізнити випуски одного драйвера?',['Дата і версія драйвера','Назва папки і колір кнопки','Ім’я учня і мова меню'],0,'Дату й версію читають у властивостях драйвера; це не обов’язково дата встановлення.']
  ].map(([prompt,choices,answer,explain])=>({prompt,choices,answer,explain}));
  const title='Операційні системи. Сумісність програмного забезпечення. Драйвери';
- window.CyfroLesson02={key:'cyfropomich/9/os-compatibility-drivers-v1',length:3,quiz,title,scenario:true,feedbackLimit:9,
+ window.CyfroLesson02={key:'cyfropomich/9/os-compatibility-drivers-v1',length:3,jobCount:3,previousPracticeCount:2,quiz,title,scenario:true,feedbackLimit:9,
   hints:{
    theory:['Зістав шари: програма виконує твоє завдання, ОС керує ресурсами, драйвер допомагає керувати пристроєм.','Під ілюстрацією є окремий приклад. Якщо тема про сумісність, перевір ОС, архітектуру й ресурси.'],
    quiz:['Уяви, яка дія допомогла в симуляторі. У тесті рахується перша відповідь.','Після тесту відкрий «Розібрати відповіді», щоб побачити пояснення.'],
