@@ -40,7 +40,7 @@ const widths=(process.env.WIDTHS||'320,390,1440').split(',').map(Number);
   return data.toString();
  }
  await page.goto(base+'/9/');
- if(width<768)await L('#g9MenuToggle').click();
+ if(await L('#g9MenuToggle').isVisible())await L('#g9MenuToggle').click();
  await visible('#city-main-menu','Уроки');
  const card=L('[data-adventure-card="word-lists-symbols"]');await card.waitFor();
  A.match(await card.innerText(),/Урок №8–9/);
