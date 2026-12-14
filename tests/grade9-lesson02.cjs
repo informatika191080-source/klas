@@ -21,8 +21,8 @@ const browser=()=>chromium.launch(process.env.CHROMIUM_PATH?{executablePath:proc
   await click('[data-adventure-card=os] .adventure-card-button');
   await check('.lw-hero h1','Операційні системи');await check('#theory-position','1 із 8');await fit();
   assert.equal(await el('#theory-art svg[role=img]').count(),1);
-  await p.getByRole('button',{name:'Наступна картка'}).click();await check('#theory-position','2 із 8');
-  await p.reload();await check('#theory-position','2 із 8');
+  await p.getByRole('button',{name:'Наступна картка'}).click();await check('#theory-position','2 із 9');
+  await p.reload();await check('#theory-position','2 із 9');
   await click('#theory-next');await check('#sim-exercise-title','Диспетчер пристроїв');await fit();
   const act=k=>click('[data-os-action="'+k+'"]');
   assert.equal(await el('[data-os-action="save-driver"]:visible').count(),0);
@@ -80,8 +80,8 @@ const browser=()=>chromium.launch(process.env.CHROMIUM_PATH?{executablePath:proc
   await click('#sim-replay');await replay(true);await check('#os-run-score','Це проходження: 90%. Найкращий результат: 100%.');
   await p.reload();await check('#os-run-score','Це проходження: 90%. Найкращий результат: 100%.');
   assert.equal(await p.evaluate(key=>localStorage.getItem(key),oldKey),original);
-  await p.goto(base+'/9/progress.html');await check('#g9Completed','2 із 8');await check('#g9PracticeCount','4 із 21');
-  assert.equal(await el('#g9LessonResults .pupil-lesson').count(),8);await fit();
+  await p.goto(base+'/9/progress.html');await check('#g9Completed','2 із 9');await check('#g9PracticeCount','4 із 23');
+  assert.equal(await el('#g9LessonResults .pupil-lesson').count(),9);await fit();
   await p.goto(base+'/9/game.html#practice');assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem(window.CyfroLesson01.key)).jobs[0].draft.org),'Школа');
   assert.deepEqual(errors,[]);console.log(width,'two lessons, 8 theory cards, simulation/BIP, 12 quiz, practice/refresh/download, reports, old draft');await p.close();
  }}finally{await b.close();}

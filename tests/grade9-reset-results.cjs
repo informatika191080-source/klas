@@ -48,10 +48,10 @@ const opts=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,a
     await p.goto(base+'/9/progress.html');
     const result=p.locator('#g9LessonResults article').filter({has:p.locator('details[data-lesson="'+id+'"]')});
     await result.getByText('Ще без оцінки').waitFor();
-    A.equal(await p.locator('#g9Completed').textContent(),'7 із 8');
+    A.equal(await p.locator('#g9Completed').textContent(),'8 із 9');
    }
    A.deepEqual(errors,[]);
-   console.log(width+' px → all 8 adventures reset separately, cancel preserves grades, practical and other adventures untouched');
+   console.log(width+' px → all 9 lessons reset separately, cancel preserves grades, practical and other adventures untouched');
    await p.close();
   }
  }finally{await browser.close();}

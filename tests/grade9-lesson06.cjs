@@ -12,7 +12,7 @@ try{await Promise.all((process.env.WIDTHS||'320,390,768,1440').split(',').map(Nu
  await p.goto(base+'/9/');const card=L('[data-adventure-card=software-review]');await card.waitFor();A.match(await card.innerText(),/Урок №6/);
  await card.locator('img').evaluate(e=>e.decode());
  A.equal(await L('#voice-catalog').evaluate(e=>e.nextElementSibling.dataset.adventureCard),'software-review');
- await p.evaluate(()=>localStorage.setItem(window.CyfroLesson21.key,'{"schema":2,"opened":true}'));
+ const unrelated=await p.evaluate(()=>{const key=window.CyfroLesson21.key;localStorage.setItem(key,'{"schema":2,"opened":true}');return key;});
  await card.locator('.adventure-card-button').click();await L('#theory').waitFor();
  for(let i=1;i<=8;i++){
   await wait('#theory-position',i+' із 8');await fit();
@@ -88,7 +88,7 @@ try{await Promise.all((process.env.WIDTHS||'320,390,768,1440').split(',').map(Nu
  await p.goto(base+'/9/progress.html');await wait('.pupil-lesson:has(a[href*="lesson=06"])','Підсумок: 12 із 12');
  await p.goto(base+'/9/game.html?lesson=06#progress');p.once('dialog',d=>d.accept());await L('#reset-adventure').click();
  await p.waitForURL('**/game.html?lesson=06#theory');await wait('#theory-position','1 із 8');
- A.equal(await p.evaluate(()=>localStorage.getItem(window.CyfroLesson21.key)),'{"schema":2,"opened":true}');A.deepEqual(errs,[]);
+ A.equal(await p.evaluate(key=>localStorage.getItem(key),unrelated),'{"schema":2,"opened":true}');A.deepEqual(errs,[]);
  console.log(w+' px: 8 cards, simulation, 6 practice cases, 24 quiz answers, 12/12, progress and isolated reset');await p.close();
 }));}finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
