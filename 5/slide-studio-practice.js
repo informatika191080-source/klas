@@ -79,10 +79,10 @@ const briefs=[
  ['Відкрий «завдання 3.1.1.pptx» через вкладку «Файл».','На слайдах 2–6 прочитай заголовки. На кожному з них відкрий вкладку «Вставлення» й вибери зображення тварини з папки завдання. За потреби зміни розташування або розмір зображення.','Переглянь презентацію через «Показ слайдів → З початку». Через «Файл → Зберегти як PPTX» завантаж роботу.']
 ];
 function render(s){
- const d=data(s),w=d.work,t=d.tasks[w],j=s.jobs[w];
+ const d=data(s),w=d.work,t=d.tasks[w],j=s.jobs[w],previous=s.previousCardPractice?.[w]?.best;
  return '<section class="lw-panel sp" data-slide-practice><h2>Практика у редакторі презентацій</h2><p>Є дві роботи. Можна почати з будь-якої. Обидві виконуються тут, установлювати PowerPoint не потрібно.</p><div class="actions">'+[0,1].map(n=>btn('work-'+n,'Практичне завдання '+(n+1),pressed(n===w))).join('')+'</div><div class="sp-columns"><section class="sp-instructions"><h3>'+(w?'Домашні улюбленці':'Вивчення природи')+'</h3><ol>'+briefs[w].map(line=>'<li>'+esc(line)+'</li>').join('')+'</ol><p>Після завантаження файл можна самостійно надіслати в Classroom.</p></section><section class="sp-window" aria-label="Навчальний редактор презентацій"><div class="sp-titlebar">Редактор презентацій · '+esc(files[w])+'</div><div class="sp-tabs" aria-label="Стрічка редактора">'+['Файл','Основне','Вставлення','Конструктор','Показ слайдів'].map((label,n)=>btn('tab-'+tabKeys[n],label,pressed(t.tab===tabKeys[n])+(t.opened||n===0?'':' disabled'))).join('')+'</div><div class="sp-ribbon">'+ribbon(w,t)+'</div>'+
  (t.opened?'<div class="sp-edit"><div class="sp-thumbs" aria-label="Слайди">'+headings.map((_,n)=>btn('slide-'+n,(n+1)+'. '+name(w,n,t),pressed(n===t.slide))).join('')+'</div><div class="sp-board">'+presentation(w,t,t.slide,true)+'</div></div><div class="sp-status">Слайд '+(t.slide+1)+' із 6</div>':'<div class="sp-board"><p>Відкрий запропонований файл, щоб побачити слайди.</p></div>')+'</section></div>'+
- '<p role="status" aria-live="polite" class="sp-notice">'+esc(t.notice)+'</p><p>'+(j.best===null?'Ще не перевірено.':'Найкращий результат: '+j.best+'%.')+' Спроб: '+j.attempts+'/3.</p><div class="actions">'+btn('check','Перевірити роботу','','btn')+btn('reset','Почати роботу заново')+btn('work-'+(1-w),w?'← Практичне завдання 1':'Практичне завдання 2 →')+'</div></section>';
+ '<p role="status" aria-live="polite" class="sp-notice">'+esc(t.notice)+'</p><p>'+(j.best===null?'Ще не перевірено.':'Найкращий результат: '+j.best+'%.')+' Спроб: '+j.attempts+'/3.</p>'+(previous==null?'':'<p class="tiny">Зарахований результат за попередню вправу: '+previous+'%.</p>')+'<div class="actions">'+btn('check','Перевірити роботу','','btn')+btn('reset','Почати роботу заново')+btn('work-'+(1-w),w?'← Практичне завдання 1':'Практичне завдання 2 →')+'</div></section>';
 }
 function clearProof(t){t.viewed=[];t.exported=false;t.notice='';}
 function show(work,t,onFinish){
@@ -148,7 +148,8 @@ function bind(main,s,{save,redraw}){
    const notice=!t.opened?'Відкрий файл у редакторі.':!w&&t.reviewed.length<6?'Переглянь усі шість слайдів у редакторі.':!w&&(!t.theme||t.palette==='original')?'У «Конструкторі» застосуй тему «Природа» й вибери кольорову гаму.':!w&&t.identity.some(x=>!x.trim())?'Заповни підзаголовок на титульному слайді.':!w&&t.titles.slice(1).some(x=>!x.trim())?'Заповни заголовки на слайдах 2–6.':w&&t.pics.slice(1).some(x=>!x)?'Додай зображення на кожен зі слайдів 2–6.':t.viewed.length!==6?'Переглянь усі слайди в режимі показу.':!t.exported?'Збережи презентацію через «Файл → Зберегти як PPTX».':'';
    if(notice){t.notice=notice+' Спробу не витрачено.';done();return;}
    const wrong=headings.slice(1).flatMap((h,n)=>(w?t.pics[n+1]===n+1:fold(t.titles[n+1])===fold(h))?[]:[n+2]);
-   if(j.attempts<3&&j.best!==100){const val=Math.round((5-wrong.length)*20*[1,.7,.4][j.attempts]);j.attempts++;j.best=Math.max(j.best??0,val);}
+   if(j.attempts>=3||j.best===100){t.notice='Цю роботу вже оцінено. Найкращий результат: '+j.best+'%.';done();return;}
+   {const val=Math.round((5-wrong.length)*20*[1,.7,.4][j.attempts]);j.attempts++;j.best=Math.max(j.best??0,val);}
    t.notice=wrong.length?'Перевір '+(w?'ілюстрації':'заголовки')+' на слайдах: '+wrong.join(', ')+'.':'Усі слайди оформлено правильно. Презентація готова.';
    done();
   }
