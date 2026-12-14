@@ -466,6 +466,55 @@ html[data-grade9-lesson="03"] #sim{scroll-margin-top:5rem}
  }
 }
 
+/* 9/lesson08.css */
+[data-grade9-lesson="08"] .word08-workspace{display:grid;gap:.8rem;align-items:start;min-width:0}
+@media(min-width:860px){[data-grade9-lesson="08"] .word08-workspace{grid-template-columns:minmax(14rem,1fr) minmax(0,3fr)}}
+.word08-work :is(.word08-task,.word08-editor,.word08-paper){min-width:0}
+.word08-work .word08-task{background:#f0f7ff;color:#18365d;border:1px solid #cadbee;border-radius:12px;padding:.86rem;line-height:1.55}
+.word08-work .word08-task :is(h3,p){margin:0 0 .65rem;line-height:1.35}
+.word08-work .word08-task summary{cursor:pointer;font-weight:750;padding:.4rem 0}
+.word08-work .word08-task ol{margin:.35rem 0;padding-inline-start:1.25rem}
+.word08-work .word08-task li+li{margin-top:.55rem}
+.word08-work .word08-editor{position:relative;overflow:hidden;background:#e8eef5;border:1px solid #9bb3d3;border-radius:13px;color:#102d54;box-shadow:0 4px 14px #2045711a}
+.word08-work .word08-title{background:#17487c;color:white;padding:.65rem .9rem;font-size:1rem;font-weight:750}
+.word08-work .word08-tabs,.word08-work .word08-ribbon{display:flex;flex-wrap:wrap;gap:.35rem;padding:.42rem .65rem;background:#f5f8fc}
+.word08-work .word08-tabs{border-bottom:1px solid #b7cbe5}
+.word08-work .word08-ribbon{background:#fff;border-bottom:1px solid #c2d4e8}
+.word08-work :is(.word08-tabs,.word08-ribbon,.word08-pop,.word08-paper) button{min-width:0;min-height:44px;max-width:100%;font-size:.88rem;line-height:1.25;padding:.42rem .62rem;overflow-wrap:anywhere}
+.word08-work .word08-tabs button[aria-pressed="true"],.word08-work .word08-pop button[aria-pressed="true"],.word08-work .word08-paper button[aria-pressed="true"]{background:#114d89;color:#fff}
+.word08-work .word08-group{width:100%;display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.word08-work .word08-group small{flex:0 0 100%;font-weight:750;color:#294a6b}
+.word08-work :is(.word08-group,.word08-pop) label{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;color:#153557;font-weight:700;font-size:.9rem}
+.word08-work :is(.word08-group,.word08-pop) select,.word08-work .word08-paper input{font:inherit;min-height:44px;max-width:100%;min-width:0;padding:.35rem .5rem;color:#132c4c;background:#fff;border:1px solid #7595b8;border-radius:.42rem}
+.word08-work .word08-pop{background:#fff;border:1px solid #7f9fc0;border-radius:.66rem;margin:.5rem;padding:.7rem;display:grid;gap:.5rem}
+.word08-work .word08-pop[hidden]{display:none}
+.word08-work .word08-symbols{display:flex;gap:.4rem;flex-wrap:wrap}
+.word08-work .word08-symbols button{min-width:44px;font-size:1.1rem}
+.word08-work .word08-paper{background:white;color:#202020;margin:clamp(.4rem,1.45vw,1.1rem);padding:clamp(.6rem,2vw,1.5rem);min-height:14rem;border:1px solid #b8c8dc;box-shadow:0 2px 8px #173b6a14}
+.word08-work .word08-paper h3{margin:0 0 .55rem;color:#1a3250;line-height:1.2;overflow-wrap:anywhere}
+.word08-work .word08-keyboard{font-size:.83rem;color:#203e5e;margin:.3rem 0 .5rem}
+.word08-work .word08-line{display:flex;gap:.4rem;align-items:center;width:100%;text-align:start;background:#fff;color:#202020;border:1px solid #dce5ee;border-radius:6px;cursor:pointer;margin:.16rem 0;font-weight:500}
+.word08-work .word08-line[data-level="1"]{padding-inline-start:clamp(.8rem,4vw,2.35rem)}
+.word08-work .word08-num{flex:0 0 2.5ch;white-space:nowrap;font-variant-numeric:tabular-nums}
+.word08-work .word08-line[data-level="1"] .word08-num{flex-basis:4.6ch}
+.word08-work .word08-symbol-input{display:grid;gap:.35rem;margin-block:.75rem}
+.word08-work .word08-symbol-input input{font:1.17rem/1.4 "Cambria Math","DejaVu Sans",sans-serif;width:100%;box-sizing:border-box}
+.word08-work .word08-equation{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;border:1px dashed #8da6bf;border-radius:.5rem;padding:.55rem;margin-bottom:.45rem;font-family:"Cambria Math",Georgia,serif}
+.word08-work .word08-equation[data-selected="true"]{outline:2px solid #0a60a8;background:#f0f8ff}
+.word08-fraction{display:grid;justify-items:center;min-width:0}
+.word08-work .word08-fraction input{width:clamp(4.8rem,13vw,9rem);text-align:center;color:inherit;font:inherit;margin:0}
+.word08-fraction :first-child{border-bottom:2px solid currentColor!important}
+.word08-work .word08-status{padding:.55rem .75rem;margin:0;background:#f4f8fc;color:#25435e;font-size:.84rem}
+.word08-work>.note:empty{display:none}
+.word08-work>[type=button]{margin:.55rem .5rem 0 0}
+.word08-theory-art{display:grid;gap:.48rem;padding:1rem;background:#e6f1ff;border:1px solid #99b9df;border-radius:1rem;color:#15365e;min-width:0}
+.word08-theory-art>span{padding:.5rem .7rem;background:#fff;border-radius:.45rem;font-weight:750;overflow-wrap:anywhere}
+.word08-theory-art[data-diagram=list]>span:not(:first-child){margin-inline-start:1.25rem;border-inline-start:4px solid #2675ab}
+.word08-theory-art[data-diagram=ribbon]>span:first-child{background:#16497d;color:white}
+.word08-diagram-fraction{color:#512574;text-align:center;font:700 1.5rem/1.2 Georgia,serif}
+.word08-diagram-fraction span{padding:.15rem 1rem}
+.word08-ref{display:inline-block;color:#124c9e;margin:.25rem 0;font-weight:700;text-decoration:underline}
+
 /* 9/workspace-desktop.css */
 @media screen and (min-width:1000px){
   body[data-city-preview][data-grade="9"] #root > .grade9-mission:has(

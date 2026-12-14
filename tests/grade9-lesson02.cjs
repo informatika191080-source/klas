@@ -17,7 +17,7 @@ const browser=()=>chromium.launch(process.env.CHROMIUM_PATH?{executablePath:proc
    const c=window.CyfroLesson01,value=JSON.stringify({schema:2,opened:true,tab:'progress',theory:true,sim:[true,true,true,true,true],simBest:100,answers:c.quiz.map(q=>q.answer),jobs:[{best:100,attempts:1,draft:{org:'Школа'}},{best:100,attempts:1}]});
    localStorage.setItem(c.key,value);return [c.key,value];
   });
-  await p.reload();await check('#grade9-cta','Повернутися до пригоди');
+  await p.reload();await check('#grade9-cta','Повернутися до уроку');
   await click('[data-adventure-card=os] .adventure-card-button');
   await check('.lw-hero h1','Операційні системи');await check('#theory-position','1 із 8');await fit();
   assert.equal(await el('#theory-art svg[role=img]').count(),1);

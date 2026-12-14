@@ -9,7 +9,7 @@ try{await Promise.all((process.env.WIDTHS||'320,390,768,1440').split(',').map(Nu
  await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  const L=s=>p.locator(s),btn=(name,root=p)=>root.getByRole('button',{name,exact:true}),wait=(s,t)=>L(s).filter({hasText:t}).waitFor();
  const fit=async()=>A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'overflows at '+w+' '+p.url());
- await p.goto(base+'/9/');const card=L('[data-adventure-card=software-review]');await card.waitFor();A.match(await card.innerText(),/Пригода 6/);
+ await p.goto(base+'/9/');const card=L('[data-adventure-card=software-review]');await card.waitFor();A.match(await card.innerText(),/Урок №6/);
  await card.locator('img').evaluate(e=>e.decode());
  A.equal(await L('#voice-catalog').evaluate(e=>e.nextElementSibling.dataset.adventureCard),'software-review');
  await p.evaluate(()=>localStorage.setItem(window.CyfroLesson21.key,'{"schema":2,"opened":true}'));

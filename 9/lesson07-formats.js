@@ -129,5 +129,5 @@ const writers={docx,odt,rtf,pdf,txt:b=>new Blob([plain(b)],{type:'text/plain;cha
 function download(blob,name){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-return {writers,plain,download,drawDiagram};
+return {writers,plain,download,drawDiagram,zip};
 })();

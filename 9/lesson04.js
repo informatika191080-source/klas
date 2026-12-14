@@ -18,7 +18,7 @@ const host=$('main-content');
 host.dataset.mission='accessibility';
 document.title=c.title+' · ЦифроПоміч, 9 клас';
 host.querySelector('.lw-hero h1').textContent=c.title;
-host.querySelector('.lw-hero p').textContent='Пригода 4 · Випробуй засоби доступності та підготуй матеріали, якими можна користуватися різними способами.';
+host.querySelector('.lw-hero p').textContent='Урок №4 · Випробуй засоби доступності та підготуй матеріали, якими можна користуватися різними способами.';
 document.querySelectorAll('[data-theory-card]').forEach(el=>el.remove());
 const artwork=[
  '<circle cx="45" cy="38" r="14"/><path d="m41 31 12 7-12 7zm21 24h-35"/>',

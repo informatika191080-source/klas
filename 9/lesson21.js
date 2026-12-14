@@ -13,7 +13,7 @@ function n(tag,value,parent,attrs={}){
 const btn=(p,t,fn,primary=false)=>{const b=n('button',t,p,{class:primary?'btn':'navbtn',type:'button'});b.onclick=fn;return b;};
 const main=$('main-content');main.dataset.mission='search';
 main.querySelector('.lw-hero h1').textContent=c.title;
-main.querySelector('.lw-hero p').textContent='Пригода 21 · Два заняття: пошук і вставлення в списку, потім програми Python.';
+main.querySelector('.lw-hero p').textContent='Урок №21 · Два заняття: пошук і вставлення в списку, потім програми Python.';
 document.title=c.title+' · ЦифроПоміч, 9 клас';
 document.querySelectorAll('[data-theory-card],[data-sim-exercise]').forEach(el=>el.remove());
 const diagrams=[

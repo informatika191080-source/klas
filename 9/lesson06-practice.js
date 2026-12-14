@@ -215,7 +215,7 @@ const panels=tasks.map(([title,prompt],i)=>{
   j.feedback.forEach(t=>mk(results,'li',t));
  }
  const exportBtn=control(actions,'Зберегти звіт (.txt)',()=>{
-  const text=['Пригода 6 · Програмне забезпечення',title,'',...output()].join('\r\n');
+  const text=['Урок №6 · Програмне забезпечення',title,'',...output()].join('\r\n');
   const u=URL.createObjectURL(new Blob(['\ufeff',text],{type:'text/plain;charset=utf-8'})),a=mk(document.body,'a',null,{href:u,download:'практика-06-'+(i+1)+'.txt'});
   a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
  });exportBtn.disabled=true;

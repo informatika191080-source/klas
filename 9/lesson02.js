@@ -5,7 +5,7 @@
  const c=window.CyfroLesson02,A=window.CyfroAdventure,view=window.CyfroLesson02View;
  host.dataset.mission='os';document.title=c.title+' · ЦифроПоміч, 9 клас';
  host.querySelector('.lw-hero h1').textContent=c.title;
- host.querySelector('.lw-hero p').textContent='Пригода 2 · Підготуй навчальний ПК: знайди відомості про систему, перевір сумісність і задокументуй драйвери.';
+ host.querySelector('.lw-hero p').textContent='Урок №2 · Підготуй навчальний ПК: знайди відомості про систему, перевір сумісність і задокументуй драйвери.';
  document.querySelectorAll('[data-theory-card]').forEach(x=>x.remove());
  $('theory-reference').insertAdjacentHTML('beforeend',view.theory);
  document.querySelectorAll('[data-sim-exercise]').forEach(x=>x.remove());

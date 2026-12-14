@@ -57,7 +57,7 @@ if(card||report){
   const a=record(),b=A.open(config).s,g=snapshot(a,b),started=a.started||a.theory||b.begun;
   if(card){
    const badge=m('catalog-badge'),state=g.final?'complete':started?'active':'new';card.dataset.status=state;card.classList.toggle('is-complete',g.final);
-   badge.replaceChildren();badge.innerHTML=V.statusMarkup(state);badge.append(document.createTextNode(' '+(g.final?'Роботу завершено':started?'Робота триває':'Нова робота')));
+   badge.replaceChildren();badge.innerHTML=V.icon({complete:"check",active:"progress",new:"spark"}[state]);badge.append(document.createTextNode(' '+(g.final?'Роботу завершено':started?'Робота триває':'Нова робота')));
    const l=m('catalog-link');l.textContent=g.final?'Повернутися до роботи':started?'Продовжити практичну':'Розпочати практичну';
    l.href='practice01.html'+(g.final?'#voice-result':started?'#voice-'+a.section:'');
    set(m('catalog-points'), Number(a.best===6)+Number(g.complete)+' із 2 оцінюваних розділів');
@@ -153,7 +153,7 @@ m('retry').onclick=()=>{
  m('feedback').replaceChildren();set(m('note'),'');m('export').disabled=true;location.hash='voice-work';
 };
 m('reset').onclick=()=>{
- if(!confirm('Скинути результат і чернетку тільки практичної роботи № 1? Інші пригоди не зміняться.'))return;
+ if(!confirm('Скинути результат і чернетку тільки практичної роботи № 1? Інші уроки не зміняться.'))return;
  try{localStorage.removeItem(KEY);localStorage.removeItem(QK);sessionStorage.removeItem(DK);}catch{set(m('result-next'),'Не вдалося очистити сховище браузера.');return;}
  history.replaceState(null,'','#voice-theory');location.reload();
 };

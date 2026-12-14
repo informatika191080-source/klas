@@ -13,7 +13,7 @@ const source=["a = list(map(float, input(\"Уведіть 6 чисел чере�
   const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page overflow at '+width);
   await p.goto(base+'/9/');
   const card=el('[data-adventure-card=sorting]');await card.waitFor();
-  assert.match(await card.innerText(),/Пригода 20 · Алгоритми та програми/);
+  assert.match(await card.innerText(),/Урок №20 · Алгоритми та програми/);
   assert(await card.locator('img').evaluate(img=>img.decode().then(()=>img.naturalWidth>0)));
   const unrelated=await p.evaluate(()=>{const k=window.CyfroLesson01.key;localStorage.setItem(k,'{"schema":2,"opened":true}');return k;});
   await card.locator('.adventure-card-button').click();

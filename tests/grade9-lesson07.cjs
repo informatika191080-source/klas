@@ -12,7 +12,7 @@ const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/kl
   const hit=async(id,root)=>word(id,root).click();
   const check=(sel,txt)=>L(sel).filter({hasText:txt}).waitFor();
   const fit=async()=>A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow on '+width+' '+p.url());
-  await p.goto(base+'/9/');const card=L('[data-adventure-card="text-documents"]');await card.waitFor();A.match(await card.innerText(),/Пригода 7/);
+  await p.goto(base+'/9/');const card=L('[data-adventure-card="text-documents"]');await card.waitFor();A.match(await card.innerText(),/Урок №7/);
   A.ok(await card.locator('img').evaluate(async e=>{await e.decode();return e.naturalWidth>0;}));
   await card.locator('.adventure-card-button').click();await check('#theory-position','1 із 7');
   for(let i=0;i<7;i++){
@@ -110,8 +110,8 @@ const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/kl
    await L('[data-quiz-answer="'+answer+'"]').click();await L('[data-quiz-next]').click();
   }
   await L('.lw-tabs [data-route=progress]').click();await check('#result-heading','12 із 12');
-  await p.goto(base+'/9/progress.html');await check('#g9LessonResults','Пригода 7');
-  await L('#g9LessonResults .pupil-lesson').filter({hasText:'Пригода 7'}).filter({hasText:'12 із 12'}).waitFor();
+  await p.goto(base+'/9/progress.html');await check('#g9LessonResults','Урок №7');
+  await L('#g9LessonResults .pupil-lesson').filter({hasText:'Урок №7'}).filter({hasText:'12 із 12'}).waitFor();
   A.deepEqual(errors,[]);
   console.log(width+' px: 7 theory cards, 3 simulations, 5 file formats, 2 practices, 12/12 and progress');
   await p.close();

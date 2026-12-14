@@ -11,6 +11,7 @@ const byLesson={
  '04':['lesson04-content','lesson04-practice','lesson04'],
  '06':['lesson06-content','lesson06-practice','lesson06'],
  '07':['lesson07-content','lesson07-formats','lesson07-editor','lesson07'],
+ '08':['lesson08-content','lesson07-formats','lesson08-editor','lesson08-export','lesson08'],
  '20':['lesson20-content','lesson20-python','python-guided','python-line-explanations','lesson20-guide','lesson20-practice','lesson20'],
  '21':['lesson21-content','lesson20-python','python-guided','python-line-explanations','lesson20-practice','lesson21-guide','lesson21'],
 };
@@ -23,7 +24,7 @@ const byLesson={
   p.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400)failures.push(r.status()+' '+r.url());});
   await p.goto(base+'/9/');
   const entries=await p.evaluate(()=>window.CyfroGrade9Lessons.map(({id,url,world,title})=>({id,url,world,title})));
-  assert.equal(entries.length,8);
+  assert.equal(entries.length,9);
   for(const {id,url,world,title} of entries){
    await p.goto(base+'/9/'+url+'#practice');
    await p.locator('#main-content[data-mission="'+world+'"]').waitFor();
@@ -38,8 +39,8 @@ const byLesson={
   await p.goto(base+'/9/game.html?lesson=invalid#quiz');
   await p.locator('#main-content[data-mission="systems"] #quiz:visible #quiz-begin').waitFor();
   await p.goto(base+'/9/progress.html');
-  assert.equal(await p.locator('#g9LessonResults article').count(),8);
-  assert.equal(await p.locator('#g9PracticeCount').textContent(),'0 із 21');
+  assert.equal(await p.locator('#g9LessonResults article').count(),9);
+  assert.equal(await p.locator('#g9PracticeCount').textContent(),'0 із 23');
   await p.goto(base+'/');
   await p.locator('h1').waitFor();
   const art=await p.evaluate(async()=>{

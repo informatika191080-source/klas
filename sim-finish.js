@@ -5,7 +5,7 @@
  function markup({title,description,skills,retries=0,hints=0,grade9=false}){
   const controls=grade9?[
    '<a class="btn" href="#quiz" id="sim-trophy-quiz">До тесту →</a>',
-   '<a class="btn secondary" href="./">До списку пригод</a>',
+   '<a class="btn secondary" href="./">До списку уроків</a>',
    '<button type="button" class="btn secondary" id="sim-replay">Пройти ще раз</button>'
   ]:[
    '<button type="button" class="btn" data-lw="tab3">До тесту →</button>',

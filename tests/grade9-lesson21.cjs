@@ -14,7 +14,7 @@ try{await Promise.all(widths.map(async width=>{
  const visible=async(s,t)=>{const l=loc(s).filter({hasText:t});await l.waitFor();return l;};
  const fit=async()=>A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'layout overflow at '+width);
  await p.goto(base+'/9/');const card=loc('[data-adventure-card=search]');
- await card.waitFor();A.match(await card.innerText(),/Пригода 21/);
+ await card.waitFor();A.match(await card.innerText(),/Урок №21/);
  await card.locator('img').evaluate(e=>e.decode());
  const unrelatedKey=await p.evaluate(()=>{const key=window.CyfroLesson20.key;localStorage.setItem(key,'{"schema":2,"opened":true}');return key;});
  await card.locator('.adventure-card-button').click();

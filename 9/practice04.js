@@ -502,7 +502,7 @@
   control.reset();theoryPager.go(0);history.replaceState(null,'','#pr4-theory');fromHash(true);result();
  });
  get('reset').addEventListener('click',()=>{
-  if(active||!window.confirm('Скинути результат практичної роботи № 4? Бали, контрольні відповіді й чернетки цієї роботи буде видалено. Інші пригоди не зміняться.'))return;
+  if(active||!window.confirm('Скинути результат практичної роботи № 4? Бали, контрольні відповіді й чернетки цієї роботи буде видалено. Інші уроки не зміняться.'))return;
   try{
    for(const key of [P.KEY,C.key,taskKey,readKey])localStorage.removeItem(key);
   }catch{

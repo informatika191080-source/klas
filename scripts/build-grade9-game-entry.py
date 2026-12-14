@@ -17,6 +17,7 @@ ROUTES = {
     '04': ('lesson04-content.js', 'lesson04-practice.js', 'lesson04.js'),
     '06': ('lesson06-content.js', 'lesson06-practice.js', 'lesson06.js'),
     '07': ('lesson07-content.js', 'lesson07-formats.js', 'lesson07-editor.js', 'lesson07.js'),
+    '08': ('lesson08-content.js', 'lesson07-formats.js', 'lesson08-editor.js', 'lesson08-export.js', 'lesson08.js'),
     '20': ('lesson20-content.js', *PYTHON_PRACTICE, 'lesson20-guide.js', 'lesson20-practice.js', 'lesson20.js'),
     '21': ('lesson21-content.js', *PYTHON_PRACTICE, 'lesson20-practice.js', 'lesson21-guide.js', 'lesson21.js'),
 }
@@ -48,7 +49,7 @@ def build() -> str:
   const notice = document.createElement('p');
   notice.className = 'note';
   notice.setAttribute('role', 'alert');
-  notice.textContent = 'Не вдалося завантажити пригоду. Онови сторінку й спробуй ще раз.';
+  notice.textContent = 'Не вдалося завантажити урок. Онови сторінку й спробуй ще раз.';
   document.querySelector('#main-content')?.prepend(notice);
  });
 })();

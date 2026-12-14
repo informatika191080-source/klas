@@ -13,7 +13,7 @@ function n(tag,value,parent,attrs={}){
 const btn=(p,t,fn,primary=false)=>{const b=n('button',t,p,{class:primary?'btn':'navbtn',type:'button'});b.onclick=fn;return b;};
 const main=$('main-content');main.dataset.mission='text-documents';
 main.querySelector('.lw-hero h1').textContent=c.title;
-main.querySelector('.lw-hero p').textContent='Пригода 7 · Редагуй документ, розглянь його об’єкти й порівняй формати в навчальному редакторі.';
+main.querySelector('.lw-hero p').textContent='Урок №7 · Редагуй документ, розглянь його об’єкти й порівняй формати в навчальному редакторі.';
 document.title=c.title+' · ЦифроПоміч, 9 клас';
 document.querySelectorAll('[data-theory-card],[data-sim-exercise]').forEach(el=>el.remove());
 c.cards.forEach(([title,diagram,intro,points,example,source])=>{

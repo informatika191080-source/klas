@@ -1,0 +1,216 @@
+'use strict';
+window.CyfroWordEditor08=(()=>{
+const W=window.CyfroWord08;
+const example=[['Підготовка',['Карта','Квитки']],['Екскурсії',['Музей','Вежа']]];
+const flatten=groups=>groups.flatMap(([title,items])=>[{text:title,level:0},...items.map(text=>({text,level:1}))]);
+const inputs=kind=>kind==='example'?flatten(example):flatten(W.master);
+const suggested=kind=>kind==='train-math'?['a+1','3']:['3x+7','4','x-3','2'];
+const needed=kind=>kind==='train-symbols'?'°≈':'πΣ€∫≈∞§¼±';
+const fresh=()=>({tab:'home',levels:null,symbols:'',equation:false,tokens:[],size:12,color:'202020'});
+const safeString=(x,n)=>typeof x==='string'?x.slice(0,n):'';
+function restore(kind,raw){
+ const d=fresh();
+ if(!raw||typeof raw!=='object')return d;
+ d.tab=['home','insert','equation','file'].includes(raw.tab)?raw.tab:'home';
+ d.levels=raw.levels?.length===inputs(kind).length&&Array.isArray(raw.levels)?raw.levels.map(x=>x===1?1:0):null;
+ d.symbols=safeString(raw.symbols,100);d.equation=raw.equation===true;
+ d.tokens=Array.isArray(raw.tokens)?raw.tokens.slice(0,6).flatMap(x=>x?.type==='eq'?[{type:'eq'}]:x?.type==='frac'?[{type:'frac',top:safeString(x.top,24),bottom:safeString(x.bottom,24)}]:[]):[];
+ d.size=[12,16,20].includes(raw.size)?raw.size:12;
+ d.color=['202020','7030A0','134F9D'].includes(raw.color)?raw.color:'202020';
+ return d;
+}
+const clean=x=>x.replace(/\s+/gu,'').replace(/−/g,'-');
+function problems(kind,d){
+ if(kind==='example'||kind==='list'){
+  if(!d.levels)return ['Застосуй шаблон «1 → 1.1» до всіх абзаців під заголовком.'];
+  const lines=inputs(kind);
+  const incorrect=lines.map((x,i)=>x.level!==d.levels[i]?i:-1).filter(i=>i>=0);
+  if(!incorrect.length)return [];
+  const first=incorrect[0],t=lines[first];
+  return [t.level?'Зроби «'+t.text+'» підпунктом. Виділи абзац і натисни «Збільшити відступ».':'Поверни «'+t.text+'» на перший рівень командою «Зменшити відступ».'];
+ }
+ const a=[];
+ if(kind!=='train-math'){
+  const actual=clean(d.symbols),want=needed(kind);
+  if(actual!==want){
+   const first=[...want].findIndex((v,i)=>actual[i]!==v);
+   a.push(first<0?'Після останнього символу є зайві знаки. Прибери їх.':'Звір рядок символів. На позиції '+(first+1)+' має бути «'+want[first]+'».');
+  }
+ }
+ if(kind==='train-symbols')return a;
+ if(!d.equation)return [...a,'Відкрий «Вставлення» → «Рівняння», щоб створити поле формули.'];
+ const single=kind==='train-math';
+ const types=d.tokens.map(t=>t.type).join(',');
+ if(types!==(single?'frac':'frac,eq,frac'))return [...a,single?'Встав один вертикальний дріб.':'Розташуй у полі рівняння дріб, знак рівності й другий дріб, саме в такому порядку.'];
+ const fractions=d.tokens.filter(t=>t.type==='frac'),exp=suggested(kind);
+ for(const [i,t] of fractions.entries()){
+  if(clean(t.top)!==exp[i*2])a.push('Звір чисельник '+(single?'дробу':i===0?'лівого дробу':'правого дробу')+'.');
+  if(clean(t.bottom)!==exp[i*2+1])a.push('Звір знаменник '+(single?'дробу':i===0?'лівого дробу':'правого дробу')+'.');
+ }
+ if(!single&&(d.size!==16||d.color!=='7030A0'))a.push('Виділи все рівняння. На вкладці «Основне» встанови 16 пт і фіолетовий колір.');
+ return a;
+}
+function numbering(levels){
+ let main=0,sub=0;
+ return levels?.map(l=>l&&main?main+'.'+(++sub)+'.':((sub=0),++main+'.'))||[];
+}
+function mount(where,{kind,d,change,n,btn,download}){
+ const editor=n('section',null,where,{class:'word07-editor word08-editor','aria-label':'Навчальний редактор у стилі Word'});
+ const isList=kind==='list'||kind==='example',onlySymbols=kind==='train-symbols',onlyMath=kind==='train-math';
+ const lines=isList?inputs(kind):[];
+ if(isList&&!['home','file'].includes(d.tab))d.tab='home';
+ if(onlySymbols&&d.tab==='equation')d.tab='insert';
+ if(!d.equation&&d.tab==='equation')d.tab='insert';
+ let selected=new Set(),anchor=-1,selectedEquation=false,category=0,selectedSymbol='',start=0,end=0;
+ const bar=n('header','Редактор документів · ЦифроПоміч',editor,{class:'word08-title'});
+ const tabs=n('div',null,editor,{class:'word08-tabs','aria-label':'Вкладки редактора'});
+ const ribbon=n('div',null,editor,{class:'word08-ribbon','aria-label':'Команди активної вкладки'});
+ const pop=n('div',null,editor,{class:'word08-pop',hidden:''});
+ const page=n('div',null,editor,{class:'word08-paper','aria-label':'Аркуш документа'});
+ const message=n('p','Зміни зберігаються в цьому браузері.',editor,{role:'status',class:'word08-status'});
+ function say(t){message.textContent=t;}
+ const command=(p,t,id,fn)=>{const b=btn(p,t,fn);b.dataset.word08=id;return b;};
+ function select(p,label,id,options,value,onChange){
+  const l=n('label',label,p);const s=n('select',null,l,{'aria-label':label,'data-word08':id});
+  for(const [v,t] of options)n('option',t,s,{value:v});s.value=value;
+  s.onchange=()=>onChange(s.value);
+  return s;
+ }
+ function group(label){const box=n('div',null,ribbon,{class:'word08-group'});n('small',label,box);return box;}
+ function close(){pop.hidden=true;pop.replaceChildren();}
+ function tab(key,focus=false){d.tab=key;close();drawRibbon();change();if(focus)tabs.querySelector('[data-word08="tab-'+key+'"]')?.focus();}
+ function choose(nth,shift,toggle){
+  if(shift&&anchor>=0){selected=new Set(Array.from({length:Math.abs(nth-anchor)+1},(_,k)=>Math.min(nth,anchor)+k));}
+  else {if(!toggle)selected.clear();if(selected.has(nth))selected.delete(nth);else selected.add(nth);anchor=nth;}
+  updateList();say('Виділено абзаців: '+selected.size+'.');
+ }
+ let rowButtons=[],symbolInput=null,equationHost=null;
+ function updateList(){
+  const nums=numbering(d.levels);
+  rowButtons.forEach((b,i)=>{
+   b.setAttribute('aria-pressed',String(selected.has(i)));
+   b.dataset.level=d.levels?.[i]||0;
+   b.firstChild.textContent=nums[i]||'';
+  });
+ }
+ function applyList(){
+  if(selected.size!==lines.length){say('Спочатку виділи всі абзаци під заголовком. Заголовок не нумеруємо.');return;}
+  if(!d.levels){d.levels=lines.map(()=>0);change();}close();updateList();say('Шаблон застосовано. Тепер зміни рівень лише підпунктів.');
+ }
+ function shiftLevel(dir){
+  if(!d.levels||!selected.size){say('Спочатку створи список і виділи потрібні пункти.');return;}
+  if(dir===1&&selected.has(0)){say('Перший пункт не може бути підпунктом без попереднього головного пункту.');return;}
+  selected.forEach(i=>d.levels[i]=dir===1?1:0);
+  updateList();change();say(dir===1?'Виділені пункти опущено на другий рівень.':'Виділені пункти піднято на перший рівень.');
+ }
+ function showList(){
+  close();pop.hidden=false;n('strong','Бібліотека списків',pop);const b=command(pop,'1 → 1.1 → 1.1.1','list-template',()=>{applyList();if(pop.hidden)ribbon.querySelector('[data-word08="list-menu"]')?.focus();});b.focus();
+ }
+ function symbolDialog(){
+  close();pop.hidden=false;
+  n('strong','Інші символи…',pop);
+  const grid=n('div',null,pop,{class:'word08-symbols','aria-label':'Таблиця символів'});
+  const note=n('p','Вибери знак. Його назва й код з’являться тут.',pop,{role:'status'});
+  const add=command(pop,'Вставити','symbol-apply',()=>{
+   if(!selectedSymbol||!symbolInput)return;
+   const val=d.symbols.slice(0,start)+selectedSymbol+d.symbols.slice(end);
+   if(val.length<=100){d.symbols=val;start=end=Math.min(start+selectedSymbol.length,val.length);symbolInput.value=val;change();say('Вставлено знак '+selectedSymbol+'.');}
+  });add.disabled=true;
+  function fill(){
+   grid.replaceChildren();selectedSymbol='';add.disabled=true;note.textContent='Вибери знак. Його назва й код з’являться тут.';
+   for(const [char,label,id] of W.palette[category][1]){
+    const b=command(grid,char,'symbol-'+id,()=>{
+     selectedSymbol=char;add.disabled=false;note.textContent=char+' · '+label+' · U+'+id;
+     for(const el of grid.children)el.setAttribute('aria-pressed',String(el===b));
+    });b.setAttribute('aria-label',char+' · '+label);b.setAttribute('aria-pressed','false');
+   }
+  }
+  const picker=select(pop,'Набір символів','symbol-group',W.palette.map(([t],i)=>[i,t]),category,k=>{category=Number(k);fill();});pop.prepend(picker.parentElement);fill();
+  command(pop,'Закрити','symbol-close',()=>{close();ribbon.querySelector('[data-word08="symbols"]')?.focus();});picker.focus();
+ }
+ function structure(type){
+  if(!d.equation)return;
+  if(d.tokens.length>=6){say('Прибери зайву структуру перед додаванням нової.');return;}
+  d.tokens.push(type==='frac'?{type,top:'',bottom:''}:{type});change();drawEquation();say(type==='frac'?'Додано дріб. Заповни чисельник і знаменник.':'Додано знак рівності після останньої структури.');
+ }
+ function drawRibbon(){
+  tabs.replaceChildren();ribbon.replaceChildren();
+  const items=[['file','Файл'],['home','Основне'],...(!isList?[['insert','Вставлення']]:[]),...(d.equation&&!isList&&!onlySymbols?[['equation','Конструктор формул']]:[])];
+  for(const [key,label] of items){const b=command(tabs,label,'tab-'+key,()=>tab(key,true));b.setAttribute('aria-pressed',String(d.tab===key));}
+  if(d.tab==='home'&&isList){
+   const g=group('Абзац');command(g,'Багаторівневий список ▾','list-menu',showList);
+   command(g,'Зменшити відступ','outdent',()=>shiftLevel(-1));command(g,'Збільшити відступ','indent',()=>shiftLevel(1));
+   command(g,'Виділити всі пункти','select-all',()=>{selected=new Set(lines.map((_,i)=>i));updateList();say('Виділено всі пункти без заголовка.');});
+   command(g,'Зняти виділення','clear',()=>{selected.clear();anchor=-1;updateList();say('Виділення знято.');});return;
+  }
+  if(d.tab==='home'){
+   const g=group('Шрифт');
+   const format=(key,val)=>{if(!selectedEquation){say('Спочатку натисни «Виділити рівняння» під формулою.');drawRibbon();return;}
+    d[key]=val;change();drawEquation();say('Формат застосовано до всього рівняння.');};
+   select(g,'Розмір шрифту','size',[[12,'12 пт'],[16,'16 пт'],[20,'20 пт']],d.size,v=>format('size',Number(v)));
+   select(g,'Колір шрифту','color',[['202020','Чорний'],['7030A0','Фіолетовий'],['134F9D','Синій']],d.color,v=>format('color',v));return;
+  }
+  if(d.tab==='insert'){
+   const g=group('Символи');if(!onlyMath)command(g,'Символ · Інші символи…','symbols',symbolDialog);
+   if(!onlySymbols)command(g,'Рівняння','new-equation',()=>{d.equation=true;tab('equation',true);drawEquation();say('Поле рівняння відкрите.');});return;
+  }
+  if(d.tab==='equation'){
+   const g=group('Структури');command(g,'Дріб','fraction',()=>structure('frac'));command(g,'Знак рівності =','equals',()=>structure('eq'));
+   command(g,'Вилучити останню структуру','delete',()=>{d.tokens.pop();drawEquation();change();say('Останню структуру вилучено.');});return;
+  }
+  const g=group('Файл');
+  if(download)command(g,'Завантажити DOCX','download',()=>{download(kind,d);say('Запит на завантаження DOCX надіслано браузеру.');});
+  else n('p','Це тренувальний аркуш. Завантаження доступне в практиці.',g);
+ }
+ function drawEquation(){
+  if(!equationHost)return;
+  equationHost.replaceChildren();
+  if(!d.equation){n('p','Поля рівняння ще немає. Відкрий «Вставлення» → «Рівняння».',equationHost);return;}
+  const row=n('div',null,equationHost,{class:'word08-equation',role:'group','aria-label':'Поле рівняння','data-selected':String(selectedEquation)});
+  row.style.color='#'+d.color;row.style.fontSize=d.size+'pt';
+  let count=0;
+  for(const t of d.tokens){
+   if(t.type==='eq'){n('span','=',row,{class:'word08-equals'});continue;}
+   count++;
+   const b=n('div',null,row,{class:'word08-fraction'});
+   for(const [key,label] of [['top','Чисельник'],['bottom','Знаменник']]){
+    const input=n('input',null,b,{type:'text',maxlength:'24','aria-label':label+' дробу '+count,'data-word08-part':key+count,placeholder:label});
+    input.value=t[key];input.oninput=()=>{t[key]=input.value;change();};
+   }
+  }
+  if(!d.tokens.length)n('span','Обери структуру на вкладці «Конструктор формул».',row);
+  const selectEquation=command(equationHost,'Виділити рівняння','select-equation',()=>{
+   selectedEquation=!selectedEquation;row.dataset.selected=String(selectedEquation);selectEquation.setAttribute('aria-pressed',String(selectedEquation));say(selectedEquation?'Виділено все рівняння.':'Виділення рівняння знято.');
+  });selectEquation.setAttribute('aria-pressed',String(selectedEquation));
+ }
+ if(isList){
+  n('h3',kind==='list'?'Види надзвичайних ситуацій та їх приклади':'План екскурсії',page);
+  n('p','Торкнися рядка, щоб додати або зняти виділення. Shift + клік виділяє діапазон. На виділеному пункті Tab і Shift+Tab змінюють рівень; Esc знімає виділення.',page,{class:'word08-keyboard'});
+  const list=n('div',null,page,{'aria-label':'Абзаци документа'});
+  rowButtons=lines.map(({text},i)=>{
+   const b=n('button',null,list,{type:'button','data-word08-row':i,class:'word08-line'});
+   n('span','',b,{class:'word08-num'});n('span',text,b);
+   b.onclick=e=>choose(i,e.shiftKey,!e.shiftKey);
+   b.onkeydown=e=>{
+    if(e.key==='Escape'){selected.clear();anchor=-1;updateList();say('Виділення знято. Наступний Tab вийде з цього пункту.');return;}
+    if(e.key==='Tab'&&d.levels&&selected.has(i)){e.preventDefault();shiftLevel(e.shiftKey?-1:1);}
+   };
+   return b;
+  });updateList();
+ }else{
+  n('h3',onlyMath?'Чернетка дробу':onlySymbols?'Знаки в тексті':'Символи та рівняння',page);
+  if(!onlyMath){
+   const label=n('label',onlySymbols?'Рядок символів':'Рядок спеціальних символів',page,{class:'word08-symbol-input'});
+   symbolInput=n('input',null,label,{type:'text',maxlength:'100','data-word08':'symbol-input',spellcheck:'false',autocomplete:'off'});
+   symbolInput.value=d.symbols;start=end=d.symbols.length;
+   const capture=()=>{start=symbolInput.selectionStart??0;end=symbolInput.selectionEnd??start;};
+   for(const ev of ['select','keyup','click','blur'])symbolInput.addEventListener(ev,capture);
+   symbolInput.oninput=()=>{d.symbols=symbolInput.value;capture();change();};
+  }
+  if(!onlySymbols){equationHost=n('div',null,page,{class:'word08-equation-area'});drawEquation();}
+ }
+ editor.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){close();ribbon.querySelector('button')?.focus();}});
+ drawRibbon();
+}
+return {fresh,restore,inputs,numbering,problems,mount,needed};
+})();

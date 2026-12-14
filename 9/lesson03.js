@@ -11,7 +11,7 @@ const button=(label,key)=>'<button type="button" class="navbtn" data-install-act
 host.dataset.mission='install';
 document.title=c.title+' · ЦифроПоміч, 9 клас';
 host.querySelector('.lw-hero h1').textContent=c.title;
-host.querySelector('.lw-hero p').textContent='Пригода 3 · Досліди навчальний ПК: підготуй програму до роботи, перевір засоби Windows і відрізни ярлик від установленої програми.';
+host.querySelector('.lw-hero p').textContent='Урок №3 · Досліди навчальний ПК: підготуй програму до роботи, перевір засоби Windows і відрізни ярлик від установленої програми.';
 document.querySelectorAll('[data-theory-card]').forEach(x=>x.remove());
 $('theory-reference').insertAdjacentHTML('beforeend',c.cards.map(([title,flow,rule,example],i)=>{
 const words=flow.split(/\s[→↔↗]\s/);

@@ -93,7 +93,7 @@
  const levels=['початковий','середній','достатній','високий'];
  const rubrics=['Розпізнає окремі поняття та виконує прості дії зі зразком і допомогою.','Відтворює основні дії, виконує типові завдання за інструкцією, пояснює вибір із підтримкою.','Застосовує знання самостійно, добирає спосіб дії й перевіряє результат.','Обґрунтовує рішення, переносить знання в нову ситуацію та вдосконалює результат.'];
  const value=x=>x===null?'—':Math.round(x)+'%';
- const heading=g=>!g.has?'Ще не оцінено':(g.final?'Підсумкова':'Поточна')+' оцінка за пригоду: '+g.mark+' ('+g.pct+'%)';
+ const heading=g=>!g.has?'Ще не оцінено':(g.final?'Підсумкова':'Поточна')+' оцінка за урок: '+g.mark+' ('+g.pct+'%)';
  const pending=g=>g.final?'Усі складники завершено.':'Для підсумкової оцінки залишилося виконати: '+g.pending.join(', ')+'.';
  const breakdown=g=>'Практика: '+(g.p===null?'не виконано':value(g.p))+' × 50%; симулятор: '+(g.s===null?'не виконано':value(g.s))+' × 20%; тест: '+(g.t===null?'не виконано':value(g.t))+' × 30%. Разом: '+g.pct+'%.';
  function result(el,g,s,c){
@@ -161,7 +161,7 @@
   E('span','nav-icon adventure-icon-bip',quick).setAttribute('aria-hidden','true');E('span','',quick,'БІП');
   const local=E('nav','toplinks adventure-class-nav',host);local.id='city-main-menu';local.setAttribute('aria-label','Головне меню');
   const add=(label,url,page,icon)=>link(local,[label,url,(cfg.page===page||(page==='catalog'&&cfg.page==='adventure'))],'navbtn'+((cfg.page===page||(page==='catalog'&&cfg.page==='adventure'))?' active':''),'nav-icon adventure-icon-'+icon);
-  add('Пригоди','./','catalog','missions');add('Мій поступ','progress.html','progress','progress');
+  add(cfg.grade==='9'?'Уроки':'Пригоди','./','catalog','missions');add('Мій поступ','progress.html','progress','progress');
   const help=E('button','navbtn',local);help.type='button';help.dataset.headerHelp='';help.setAttribute('aria-label','БІП · Допомога');help.setAttribute('aria-controls','bip-dialog');help.setAttribute('aria-expanded','false');
   E('span','nav-icon adventure-icon-bip',help).setAttribute('aria-hidden','true');E('span','',help,'Допомога');
   add('Як грати','guide.html','guide','help');add('Інші класи',cfg.portal,null,'home');
@@ -181,7 +181,7 @@ function quiz(app,c,host,score,save,presentation={}){
  const action=(label,cls='btn')=>{const b=node('button',label,p,cls);b.type='button';return b;};
  if(!s.begun){
   node('h3',(presentation.title||'Тест')+' · '+questionCount(c.quiz.length),p);
-  node('p',presentation.intro||'Тест дає 30% оцінки за пригоду. Зараховується перша відповідь на кожне запитання.',p);
+  node('p',presentation.intro||'Тест дає 30% оцінки за урок. Зараховується перша відповідь на кожне запитання.',p);
   const begin=action(presentation.begin||'Почати тест →');begin.id='quiz-begin';begin.onclick=()=>{s.begun=true;if(quizPresentation[c.key])s.quizPresentation=1;save();quizView(true);};return;
  }
  if(n===c.quiz.length){

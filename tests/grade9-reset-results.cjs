@@ -26,7 +26,7 @@ const opts=process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,a
     },id);
     await p.goto(url+'#progress');
     await p.locator('#result-heading').getByText(/12 із 12/).waitFor();
-    const cancel=p.waitForEvent('dialog').then(async d=>{A.match(d.message(),/Бали.*Інші пригоди/);await d.dismiss();});
+    const cancel=p.waitForEvent('dialog').then(async d=>{A.match(d.message(),/Бали.*Інші уроки/);await d.dismiss();});
     await Promise.all([cancel,p.locator('#reset-adventure').click()]);
     A.match(await p.locator('#result-heading').textContent(),/12 із 12/);
     const confirm=p.waitForEvent('dialog').then(d=>d.accept());

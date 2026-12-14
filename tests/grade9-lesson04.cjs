@@ -12,7 +12,7 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   const action=k=>click('[data-access-action="'+k+'"]:visible');
   const field=k=>el('[data-access-field="'+k+'"]:visible');
   const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page overflow');
-  await p.goto(base+'/9/');await check('[data-adventure-card=accessibility]','Пригода 4');
+  await p.goto(base+'/9/');await check('[data-adventure-card=accessibility]','Урок №4');
   assert(await el('[data-adventure-card=accessibility] img').evaluate(img=>img.decode().then(()=>img.naturalWidth>0)));
   const old=await p.evaluate(()=>['01','02','03'].map(id=>{
    const {key,length}=window['CyfroLesson'+id],value=JSON.stringify({schema:2,opened:true,theory:true,sim:Array(length).fill(false),jobs:[{draft:{marker:id}}]});

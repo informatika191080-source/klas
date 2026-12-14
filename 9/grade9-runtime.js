@@ -2,12 +2,14 @@
 // Shared Grade 9 scoring, navigation and section transitions.
 window.CyfroGrade9Run=({A,c,app,save,dispatch})=>{
 const $=id=>document.getElementById(id),s=app.s;
+const lesson=document.documentElement.dataset.grade9Lesson||'01';
+const label=lesson==='08'?'8–9':String(Number(lesson));
 function score(){
  const g=app.grade();
  $('grade9-live-score').textContent=A.heading(g);
  ['sim','quiz','practice'].forEach((k,i)=>{$('g9-part-'+k).textContent=A.weights[k]+'% · '+A.value([g.s,g.t,g.p][i]);});
  $('g9-pending').textContent=A.pending(g);
- $('result-heading').textContent='Результат пригоди: '+(!g.has?'ще не оцінено':(g.final?'':'поточний ')+g.mark+' із 12 балів');
+ $('result-heading').textContent='Результат уроку: '+(!g.has?'ще не оцінено':(g.final?'':'поточний ')+g.mark+' із 12 балів');
  $('result-success').hidden=!g.final;
  A.result($('adventure-result'),g,s,c);
  window.CyfroStudentResult?.mount($('result-heading'),{key:c.key,title:c.title||document.querySelector('main h1')?.textContent.trim(),
@@ -15,7 +17,7 @@ function score(){
 
  const done={theory:s.theory,...g.complete,progress:g.final};
  const count=Object.values(done).filter(Boolean).length;
- $('adventure-section-count').textContent='9 клас · '+count+' із 5 розділів';
+ $('adventure-section-count').textContent='9 клас · Урок №'+label+' · '+count+' із 5 розділів';
  document.querySelectorAll('[data-route]').forEach((b,i)=>{b.textContent=(done[b.dataset.route]?'✓ ':'')+(i+1)+'. '+A.labels[b.dataset.route];});
 }
 function boot(){
@@ -33,8 +35,8 @@ function boot(){
  }
  $('theory-pager').addEventListener('click',checkTheory);
 $('reset-adventure').addEventListener('click',()=>{
- const title=c.title||document.querySelector('main h1')?.textContent.trim()||'ця пригода';
- if(!window.confirm('Скинути результат пригоди «'+title+'»? Бали, відповіді, чернетки й поступ цієї пригоди буде стерто. Інші пригоди не зміняться.'))return;
+ const title=c.title||document.querySelector('main h1')?.textContent.trim()||'цей урок';
+ if(!window.confirm('Скинути результат уроку «'+title+'»? Бали, відповіді, чернетки й поступ цього уроку буде стерто. Інші уроки не зміняться.'))return;
  const before=new Map();
  try{
   for(const key of new Set([c.key,c.oldKey].filter(Boolean)))before.set(key,localStorage.getItem(key));
