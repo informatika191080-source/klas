@@ -22,7 +22,7 @@ c.cards.forEach(([title,figure,intro,points,example,ref],i)=>{
   n('span','y + 2',f);n('span','5',f);
  }
  figure.split(' • ').forEach((k,j)=>n('span',k,scheme,{'data-diagram-step':String(j)}));
- const article=n('div',null,t);n('p',intro,article);
+ const article=n('article',null,t,{'data-theory-body':''});n('p',intro,article);
  const ul=n('ul',null,article);
  for(const [label,desc] of points){const li=n('li',null,ul);n('strong',label+'. ',li);li.append(desc);}
  const sample=n('p',null,article,{class:'note'});n('strong','Розібраний приклад. ',sample);sample.append(example);

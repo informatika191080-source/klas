@@ -138,7 +138,11 @@
   const cards=[...host.querySelectorAll('[data-theory-card]')],find=id=>host.querySelector('#'+id);
   const copy=el=>[...el.childNodes].map(n=>n.cloneNode(true));
   return pager(find('theory-pager'),{count:cards.length,index,cardCounter:find('theory-position'),previousLabel:'Попередня картка',nextLabel:'Наступна картка',change(i){
-   const card=cards[i].content,body=card.querySelector('div').cloneNode(true),example=body.querySelector('.note');
+   const card=cards[i].content;
+   // A diagram can contain its own divs. Only the card's top-level block is theory text.
+   const explanation=Array.from(card.children).find(el=>el.matches('[data-theory-body], div, article'));
+   if(!explanation)throw new Error('Missing theory explanation on card '+(i+1));
+   const body=explanation.cloneNode(true),example=body.querySelector('.note');
    const scene=document.createElement('div');scene.className='lw-illustration';
    scene.append(...copy(card.querySelector('figure')));
    if(example){example.className='lw-illustration-example';scene.append(example);}
