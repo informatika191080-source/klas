@@ -117,12 +117,12 @@
   get('grid').dataset.complete=String(done);
   for(const name of ['output','run-actions','download'])get(name).hidden=!done;
   stepHeading.textContent=done?'Усі рядки перевірено':'Крок '+(d.verified+1)+'. '+step.title;
-  get('step-explain').textContent=done?'Подивись вивід своєї програми. Випробуй її на інших даних або збережи файл .py.':step.explain;
+  get('step-explain').textContent=done?'Подивись вивід своєї програми. Випробуй її на інших даних або збережи файл .py.':'';
   get('indent-note').textContent=done?'':G.indentNote(step.indent);
   get('spell').hidden=done;
-  get('pieces').replaceChildren(...(done?[]:G.spell(step)).map(([token,detail])=>{
-   const li=el('li',''),snippet=el('code',token.trim());
-   li.append(snippet,document.createTextNode(' '+detail));
+  get('pieces').replaceChildren(...(done?[]:G.points(step,index)).map(point=>{
+   const li=el('li','');
+   window.CyfroLineExplanations.render(li,point);
    return li;
   }));
   get('code-help').textContent=done?'Це твоя програма. Якщо зміниш перевірений рядок, БІП запропонує перевірити його ще раз.':'Напиши поточний рядок у редакторі й натисни «Перевірити рядок». Коментарі та порожні рядки не рахуються як кроки.';
@@ -371,7 +371,7 @@
   }
   const error=lineStatus.dataset.state==='error'&&!lineStatus.hidden?lineStatus.textContent:'';
   const explanation={
-   context:context.step?.explain,
+   context:context.step?.title,
    hint:context.step?.hint,
    error:error||'Поки немає нової помилки. Введи поточний рядок і натисни «Перевірити рядок».',
    risk:error||(context.step?G.indentNote(context.step.indent):context.text),

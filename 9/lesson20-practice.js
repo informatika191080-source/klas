@@ -3,17 +3,6 @@ window.CyfroSortingPractice=({A,app,s,score,save,dispatch,n,btn,variant=null})=>
 const $=id=>document.getElementById(id),host=$('practice'),footer=host.querySelector('.adventure-footer'),pagerHost=$('practice-pager');
 const G=window.CyfroPythonGuided;
 const plain=part=>part.replace(/[*`]/g,'');
-function formatBullet(parent,text){
- for(const part of text.split(/(\*\*[^*]+\*\*)/)){
-  const strong=part.startsWith('**')&&part.endsWith('**');
-  const target=strong?n('strong',null,parent):parent;
-  const content=strong?part.slice(2,-2):part;
-  for(const item of content.split(/(`[^`]+`)/)){
-   if(item.startsWith('`')&&item.endsWith('`'))n('code',item.slice(1,-1),target);
-   else target.append(item);
-  }
- }
-}
 const tasks=variant?.tasks||[
  {title:'3.3.1 · Метод вибору',size:6,file:'вправа 3.3.1.py',sample:'4 9 2.5 9 -1 6',
   method:'Метод вибору: шукай найбільше значення в невпорядкованій частині й перенось його на перше вільне місце.'},
@@ -116,7 +105,7 @@ tasks.forEach((t,i)=>{
   counter.textContent=step?'Крок '+(accepted.length+1)+' із '+steps.length:'Перевірено '+steps.length+' із '+steps.length+' рядків';
   heading.textContent=step?.[0]||'Програма готова до перевірки';
   instructions.replaceChildren();instructions.hidden=!step;guideDone.hidden=!!step;
-  if(step)for(const point of step[3])formatBullet(n('li',null,instructions),point);
+  if(step)for(const point of step[3])window.CyfroLineExplanations.render(n('li',null,instructions),point);
   indentText.textContent=step?(step[1]?'Відступ у цьому рядку: '+step[1]+' пробілів.':'Почни рядок без відступу.'):'';
   indentText.hidden=!step;lineCheck.hidden=!step;lineCheck.disabled=!!operation;
   check.disabled=!!operation||j.best===100||j.attempts>=3||!!step;

@@ -184,9 +184,9 @@ else:
    await tryLine('a = 0','має правильний синтаксис, але');
    A.equal(await get('work').getAttribute('data-verified'),'0');
    A.equal(await p.getByText('Як набрати рядок зліва направо',{exact:true}).count(),0);
-   const fullBreakdown=await p.evaluate(()=>window.CyfroPracticeGuide.sets.map(steps=>steps.map(step=>{
-    const parts=window.CyfroPracticeGuide.spell(step);
-    return parts.length>1&&parts.map(p=>p[0]).join('')===step.line.trim();
+   const fullBreakdown=await p.evaluate(()=>window.CyfroPracticeGuide.sets.map((steps,index)=>steps.map(step=>{
+    const parts=window.CyfroPracticeGuide.points(step,index);
+    return parts.length>1&&parts.some(part=>part.includes('**'));
    })));
    A.deepEqual(fullBreakdown.map(x=>x.length),[12,21]);
    A(fullBreakdown.flat().every(Boolean));
@@ -198,28 +198,27 @@ else:
      A(await get('spell').isVisible());
      if(part===1&&i===1){
       const explanation=await get('pieces').textContent();
-      for(const fragment of ['Кількість учасників:', 'закривальної лапки', 'закрий input', 'закрий int']) A(explanation.includes(fragment));
+      for(const fragment of ['Кількість учасників:', 'закривальною прямими подвійними лапками', 'виклику функції input()', 'виклику вбудованого типу int()']) A(explanation.includes(fragment));
       await tryLine('a = []\nn = int(input("Кількість учасників: ")','Python не прийняв синтаксис');
      }
      if(part===1&&i===2){
       const explanation=await get('pieces').textContent();
-      for(const fragment of ['відкрий круглу дужку', 'аргумент n без лапок', 'Закрий круглу дужку', 'Після дужки постав двокрапку']) A(explanation.includes(fragment));
+      for(const fragment of ['відкривальну круглу дужку', 'аргумент: змінну n', 'закривальну круглу дужку', 'Постав двокрапку']) A(explanation.includes(fragment));
      }
      if(part===1&&i===3){
-      const step=await get('step-explain').textContent(), pieces=await get('pieces').textContent();
-      for(const text of ['ім’я змінної x','постав знак присвоєння =','виклик функції float()','функцію input()']) A(step.includes(text));
-      A(pieces.includes('ім’я функції float'));
-      A(pieces.includes('ім’я функції input'));
+      const pieces=await get('pieces').textContent();
+      for(const text of ['змінну x','оператор присвоєння =','вбудованого типу float()','функції input()']) A(pieces.includes(text));
      }
      if((part===0&&i===3)||(part===1&&i===4)){
-      const explanation=await get('step-explain').textContent();
-      A.match(explanation,/ім’я змінної a: у ній зберігається список/);
-      A.match(explanation,/змінну x: у ній щойно введене число/);
+      const explanation=await get('pieces').textContent();
+      A.match(explanation,/змінну a \(список/);
+      A.match(explanation,/змінну x \(поточн/);
+      A.match(explanation,/метод списку append/);
       A(!explanation.includes('Почни з a'));
      }
      if(part===0&&i===4){
-      const explanation=await get('step-explain').textContent();
-      for(const text of ['ім’я змінної s','знак присвоєння =','функції sum()','оператор ділення /','функції len() з аргументом a']) A(explanation.includes(text));
+      const explanation=await get('pieces').textContent();
+      for(const text of ['змінну s','оператор присвоєння =','функції sum()','оператор ділення /','функції len()']) A(explanation.includes(text));
      }
      if(part===0&&i===7)await tryLine(chunk.replace('x > 7:', 'x >= 7:'),'потрібен >, не >=');
      await code.fill(chunk);

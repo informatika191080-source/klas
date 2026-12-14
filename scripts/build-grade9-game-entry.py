@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GRADE = ROOT / '9'
 TARGET = GRADE / 'grade9-game-entry.js'
-PYTHON_PRACTICE = ('lesson20-python.js', '../shared/python-guided.js')
+PYTHON_PRACTICE = ('lesson20-python.js', '../shared/python-guided.js', 'python-line-explanations.js')
 ROUTES = {
     '01': ('lesson01-content.js', 'lesson01-practice.js', 'lesson01.js'),
     '02': ('lesson02-content.js', 'lesson02-view.js', 'lesson02-practice.js', 'lesson02.js'),

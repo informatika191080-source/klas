@@ -11,8 +11,8 @@ const byLesson={
  '04':['lesson04-content','lesson04-practice','lesson04'],
  '06':['lesson06-content','lesson06-practice','lesson06'],
  '07':['lesson07-content','lesson07-formats','lesson07-editor','lesson07'],
- '20':['lesson20-content','lesson20-python','python-guided','lesson20-guide','lesson20-practice','lesson20'],
- '21':['lesson21-content','lesson20-python','python-guided','lesson20-practice','lesson21-guide','lesson21'],
+ '20':['lesson20-content','lesson20-python','python-guided','python-line-explanations','lesson20-guide','lesson20-practice','lesson20'],
+ '21':['lesson21-content','lesson20-python','python-guided','python-line-explanations','lesson20-practice','lesson21-guide','lesson21'],
 };
 (async()=>{
  const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}:undefined);
@@ -30,7 +30,7 @@ const byLesson={
    await p.locator('#practice:visible').waitFor();
    await p.locator('#live-bip-root [data-bip-open]').waitFor({state:'attached'});
    assert.equal((await p.locator('main h1').textContent()).trim(),title);
-   const delivered=await p.evaluate(()=>performance.getEntriesByType('resource').map(e=>e.name.match(/\/(lesson\d\d[^/?]*|python-guided)\.js\?/u)?.[1]).filter(Boolean));
+   const delivered=await p.evaluate(()=>performance.getEntriesByType('resource').map(e=>e.name.match(/\/(lesson\d\d[^/?]*|python-guided|python-line-explanations)\.js\?/u)?.[1]).filter(Boolean));
    assert.deepEqual([...delivered].sort(),[...byLesson[id]].sort(),id+' script set');
    assert.equal(await p.locator('script[src^="grade9-lessons.js"]').count(),0);
    await p.reload();await p.locator('#practice:visible').waitFor();

@@ -55,10 +55,10 @@ const source=["a = list(map(float, input(\"Уведіть 6 чисел чере�
    const highlighted=await points.locator('strong code').allTextContents();
    for(const value of ['a','=','list','map','float','input','split()'])assert(highlighted.includes(value),value+' should be emphasized');
    assert.match(await points.nth(1).innerText(),/вбудованого типу даних list \(список\)/);
-   assert.match(await points.nth(1).innerText(),/відкривальну круглу дужку \( виклику list\(\)/);
-   assert.match(await points.nth(1).innerText(),/початок аргументу/);
-   assert.match(await points.nth(2).innerText(),/тип ітератора/);
-   assert.match(await points.nth(3).innerText(),/функції input.*лапках/);
+   assert.match(await points.nth(1).innerText(),/відкривальну круглу дужку \( виклику вбудованого типу list\(\)/);
+   assert.match(await points.nth(1).innerText(),/починається аргумент/);
+   assert.match(await points.nth(2).innerText(),/типу ітератора/);
+   assert.match(await points.nth(3).innerText(),/функції input.*лапками/);
 
    if(i===1){
     await p.locator(':is([data-bip-open],[data-header-help]):visible').first().click();
