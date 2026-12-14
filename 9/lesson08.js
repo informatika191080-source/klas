@@ -9,7 +9,7 @@ function n(tag,value,parent,attrs={}){const el=document.createElement(tag);if(va
 function btn(parent,t,fn,primary=false){const b=n('button',t,parent,{class:primary?'btn':'navbtn',type:'button'});b.onclick=fn;return b;}
 const main=$('main-content');main.dataset.mission='word-lists-symbols';
 main.querySelector('h1').textContent=c.title;
-main.querySelector('.lw-hero p').textContent='Урок №8–9 · Два заняття: створи вкладений список, встав спеціальні символи й склади рівняння.';
+main.querySelector('.lw-hero p').textContent='Урок №8–9 · Створи вкладений список, встав спеціальні символи й склади рівняння.';
 document.title='Урок №8–9 · '+c.title+' · ЦифроПоміч';
 document.querySelectorAll('[data-theory-card],[data-sim-exercise]').forEach(el=>el.remove());
 c.cards.forEach(([title,figure,intro,points,example,ref],i)=>{
