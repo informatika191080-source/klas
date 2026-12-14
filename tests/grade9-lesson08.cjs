@@ -44,7 +44,7 @@ const widths=(process.env.WIDTHS||'320,390,1440').split(',').map(Number);
  await visible('#city-main-menu','Уроки');
  const card=L('[data-adventure-card="word-lists-symbols"]');await card.waitFor();
  A.match(await card.innerText(),/Урок №8–9/);
- A.equal(await L('.card-topic').filter({hasText:'Урок №'}).count(),9);
+ A.equal(await L('.card-topic').filter({hasText:'Урок №'}).count(),10);
  A.equal(await L('.card-status-pill').filter({hasText:'Нова пригода'}).count(),0);
  const prevKey=await page.evaluate(()=>CyfroText07.key);
  await page.evaluate(key=>localStorage.setItem(key,'{"schema":2,"opened":true}'),prevKey);

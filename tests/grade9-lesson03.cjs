@@ -12,7 +12,7 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   await p.goto(base+'/9/');await check('[data-adventure-card=install]','інсталяції');
   const old=await p.evaluate(()=>['01','02'].map(id=>{
    const {key,length}=window['CyfroLesson'+id], value=JSON.stringify({schema:2,opened:true,theory:true,sim:Array(length).fill(false),jobs:[{draft:{marker:id}}]});
-   localStorage.setItem(key,value);return value;
+   localStorage.setItem(key,value);return [key,value];
   }));
   await click('[data-adventure-card=install] .adventure-card-button');await check('#theory-position','1 із 8');
   await p.getByRole('button',{name:'Наступна картка'}).click();await p.reload();await check('#theory-position','2 із 8');await fit();
@@ -150,14 +150,14 @@ const base=process.env.BASE_URL||'https://informatika191080-source.github.io/kla
   await fit();await p.reload();await check('[data-practice-report]:visible','усі початкові стани відновлено');
   await work('reset');await check('[data-job-score]:visible','100%');await check('[data-practice-message]:visible','бал не скинуто');
   await click('#practice a[href="#progress"]');await check('#result-heading','11 із 12');await check('#adventure-result','Разом: 88%');
-  assert.deepEqual(await p.evaluate(()=>['01','02'].map(id=>localStorage.getItem(window['CyfroLesson'+id].key))),old);
+  assert.deepEqual(await p.evaluate(keys=>keys.map(key=>[key,localStorage.getItem(key)]),old.map(([key])=>key)),old);
   await p.goto(base+'/9/game.html?lesson=03#sim');await click('#sim-replay');assert(!(await el('#sim-trophy').isVisible()));await check('#grade9-live-score','11');
   await check('#sim-exercise-title','Завдання 1 із 3');assert.deepEqual(await plan(),[]);
   await action('pick:source');await action('move:plan');await p.reload();
   await el('#install-replay:visible').waitFor();assert.deepEqual(await plan(),['source']);
   await action('pick:get');await action('move:plan');await click('#install-replay');
   assert.deepEqual(await plan(),[]);await check('#grade9-live-score','11');
-  await p.goto(base+'/9/progress.html');await check('#g9Completed','1 із 9');assert.equal(await el('#g9LessonResults .pupil-lesson').count(),9);await fit();
+  await p.goto(base+'/9/progress.html');await check('#g9Completed','1 із 10');assert.equal(await el('#g9LessonResults .pupil-lesson').count(),10);await fit();
   // A past plan-only completion is retained without pretending the installation was run.
   await p.goto(base+'/9/game.html?lesson=03#sim');
   const legacy=await p.evaluate(()=>{
