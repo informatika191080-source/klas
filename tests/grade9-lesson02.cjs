@@ -12,7 +12,7 @@ const browser=()=>chromium.launch(process.env.CHROMIUM_PATH?{executablePath:proc
   const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Horizontal page overflow');
   await p.goto(base+'/9/');
   await el('[data-adventure-card="os"]').waitFor();
-  assert.equal(await el('.curriculum-grid .mission-card[data-adventure-card]').count(),8);
+  assert.equal(await el('.curriculum-grid .mission-card[data-adventure-card]').count(),10);
   const [oldKey,original]=await p.evaluate(()=>{
    const c=window.CyfroLesson01,value=JSON.stringify({schema:2,opened:true,tab:'progress',theory:true,sim:[true,true,true,true,true],simBest:100,answers:c.quiz.map(q=>q.answer),jobs:[{best:100,attempts:1,draft:{org:'Школа'}},{best:100,attempts:1}]});
    localStorage.setItem(c.key,value);return [c.key,value];
@@ -21,8 +21,8 @@ const browser=()=>chromium.launch(process.env.CHROMIUM_PATH?{executablePath:proc
   await click('[data-adventure-card=os] .adventure-card-button');
   await check('.lw-hero h1','Операційні системи');await check('#theory-position','1 із 8');await fit();
   assert.equal(await el('#theory-art svg[role=img]').count(),1);
-  await p.getByRole('button',{name:'Наступна картка'}).click();await check('#theory-position','2 із 9');
-  await p.reload();await check('#theory-position','2 із 9');
+  await p.getByRole('button',{name:'Наступна картка'}).click();await check('#theory-position','2 із 8');
+  await p.reload();await check('#theory-position','2 із 8');
   await click('#theory-next');await check('#sim-exercise-title','Диспетчер пристроїв');await fit();
   const act=k=>click('[data-os-action="'+k+'"]');
   assert.equal(await el('[data-os-action="save-driver"]:visible').count(),0);
@@ -44,31 +44,12 @@ const browser=()=>chromium.launch(process.env.CHROMIUM_PATH?{executablePath:proc
   const quiz=await p.evaluate(()=>window.CyfroLesson02.quiz.map(x=>x.answer));
   for(const i of quiz){await click('[data-quiz-answer="'+i+'"]');await click('[data-quiz-next]');}
   await check('#quiz h3','12 із 12');await click('#quiz a[href="#practice"]');
-  await check('#practice','дві заявки навчального кабінету');await click('[data-practice-go="1"]');
-  const job=i=>el('[data-practice-card="'+i+'"]');
-  const action=k=>click('[data-l02-job-action="'+k+'"]:visible');
-  await action('identity');await action('page:startup');await action('login');await check('[data-l02-message]:visible','Стан не збігається');
-  await el('[data-l02-start="0"]:visible').uncheck();await p.reload();
-  assert(await job(1).isVisible());assert.equal(await el('[data-l02-start="0"]:visible').isChecked(),false);await fit();
-  await action('login');await check('[data-l02-message]:visible','лише «Сповіщення школи»');
-  await action('page:files');await action('dir:drivers');await check('[data-l02-window]:visible','pv310.sys');await action('path');await action('submit');
-  await check('[data-practice-card="1"] [data-job-score]','100%');
-  const file=p.waitForEvent('download');await action('download');assert.equal((await file).suggestedFilename(),'cyfropomich-02-practice-2.html');
-  await click('[data-practice-go="0"]');await action('submit');await check('[data-l02-message]:visible','Спробу не витрачено');
-  assert.equal(await el('#practice textarea').count(),0);
-  for(const [key,target,text] of [['net','2','Внутрішня сторінка'],['audio','1','Обидва канали'],['video','1','візерунок видно']]){
-   await action('device:'+key);await action('open');await action('tools');
-   if(key==='net'){await action('run');await check('[data-l02-message]:visible','Сторінку не відкрито');}
-   await el('[data-l02-job-option="'+key+'"]:visible').selectOption(target);await action('run');
-   await check('[data-l02-window]:visible',text);await action('capture');
-  }
-  await action('submit');await check('[data-practice-card="0"] [data-job-score]','100%');
-  await p.reload();await check('[data-l02-report]:visible','SoundWave S200');
-  await click('#practice a[href="#progress"]');await check('#result-heading','11 із 12');
-  await check('#adventure-result','Разом: 88%');
+  // The updated three practices and their exports are covered in design-audit-os-practice.
+  await check('#practice','Практика: драйвери, паспорт ПК і мобільні ОС');
+  assert.equal(await el('#practice [data-practice-go]').count(),3);
+  await click('[data-route=progress]');await check('#g9-pending','3 практичні роботи');
   await p.goto(base+'/9/game.html?lesson=02#sim');await click('#sim-replay');
   await check('[data-os-screen="0"]','Диспетчер пристроїв');assert(!(await el('#sim-trophy').isVisible()));
-  await check('#grade9-live-score','11');
   const replay=async wrong=>{
    await act('cameras');await act('camera');await act('driver');await act('save-driver');await click('#sim-byte-feedback button');
    await act('pc');await act('requirements');if(wrong)await act('pkg-arm');
@@ -80,9 +61,9 @@ const browser=()=>chromium.launch(process.env.CHROMIUM_PATH?{executablePath:proc
   await click('#sim-replay');await replay(true);await check('#os-run-score','Це проходження: 90%. Найкращий результат: 100%.');
   await p.reload();await check('#os-run-score','Це проходження: 90%. Найкращий результат: 100%.');
   assert.equal(await p.evaluate(key=>localStorage.getItem(key),oldKey),original);
-  await p.goto(base+'/9/progress.html');await check('#g9Completed','2 із 10');await check('#g9PracticeCount','4 із 24');
+  await p.goto(base+'/9/progress.html');await check('#g9Completed','1 із 10');await check('#g9PracticeCount','2 із 27');
   assert.equal(await el('#g9LessonResults .pupil-lesson').count(),10);await fit();
   await p.goto(base+'/9/game.html#practice');assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem(window.CyfroLesson01.key)).jobs[0].draft.org),'Школа');
-  assert.deepEqual(errors,[]);console.log(width,'two lessons, 8 theory cards, simulation/BIP, 12 quiz, practice/refresh/download, reports, old draft');await p.close();
+  assert.deepEqual(errors,[]);console.log(width,'catalog, theory cards, simulation/BIP, 12 quiz, replay, progress and old draft');await p.close();
  }}finally{await b.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

@@ -151,7 +151,7 @@ window.CyfroLesson02Practice=({A,s,app,save,score,dispatch,pc,startup,folder})=>
  }
  function trends(p,d){
   const w=win(p,'Джерела, дані й діаграми');
-  const help=E('p','Відкрий графік відповідного регіону. Вибери період із кроком у два роки, наведи вказівник або торкнися точки графіка, щоб побачити відсоток. Запиши частки двох ОС для того самого місяця обох років.',w);
+  const help=E('p','Відкрий графік відповідного регіону. Обери той самий місяць у двох роках із різницею у два роки. Наведи вказівник або торкнися точки графіка, щоб побачити відсоток. Запиши частки двох ОС для обох дат. Портал перевіряє заповнення й формат чисел, а точні значення звір із джерелом.',w);
   const field=(host,label,value,set,kind='text')=>{
    const l=E('label',label,host,{class:'os-job-select'});
    const n=kind==='textarea'?E('textarea','',l,{rows:4,maxlength:1200}):E('input','',l,{type:kind,maxlength:60});
@@ -162,7 +162,7 @@ window.CyfroLesson02Practice=({A,s,app,save,score,dispatch,pc,startup,folder})=>
   field(w,'Кінцевий місяць',d.months[1],v=>d.months[1]=v,'month');
   for(const [i,[label,url]] of regions.entries()){
    const group=E('fieldset','',w);E('legend',label,group);
-   E('a','Відкрити статистику: '+label,group,{href:url,target:'_blank',rel:'noopener noreferrer'});
+   E('a','Статистика: '+label+' (нова вкладка)',group,{href:url,target:'_blank',rel:'noopener noreferrer'});
    const r=d.regions[i];
    for(let j=0;j<2;j++){
     field(group,'Назва ОС '+(j+1),r.os[j],v=>r.os[j]=v);

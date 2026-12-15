@@ -5,14 +5,14 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/klas').replace(/\/$/,'');
 const byLesson={
- '01':['lesson01-content','lesson01-practice','lesson01'],
- '02':['lesson02-content','lesson02-view','lesson02-practice','lesson02'],
+ '01':['lesson01-content','lesson07-formats','lesson01-practice','lesson01'],
+ '02':['lesson02-content','lesson02-view','lesson07-formats','pptx-template','pptx-export','lesson02-practice','lesson02'],
  '03':['lesson03-content','lesson03-practice','lesson03'],
  '04':['lesson04-content','lesson04-practice','lesson04'],
- '06':['lesson06-content','lesson06-practice','lesson06'],
- '07':['lesson07-content','lesson07-formats','lesson07-editor','lesson07'],
- '08':['lesson08-content','lesson07-formats','lesson08-editor','lesson08-export','lesson08'],
- '10':['lesson10-content','lesson07-formats','lesson10-editor','lesson10-export','lesson10'],
+ '06':['lesson06-content','lesson07-formats','lesson06-practice','lesson06'],
+ '07':['lesson07-content','word-editor-shell','lesson07-formats','lesson07-editor','lesson07'],
+ '08':['lesson08-content','word-editor-shell','lesson07-formats','lesson08-editor','lesson08-export','lesson08'],
+ '10':['lesson10-content','word-editor-shell','lesson07-formats','lesson10-editor','lesson10-export','lesson10'],
  '20':['lesson20-content','lesson20-python','python-guided','python-line-explanations','lesson20-guide','lesson20-practice','lesson20'],
  '21':['lesson21-content','lesson20-python','python-guided','python-line-explanations','lesson20-practice','lesson21-guide','lesson21'],
 };
@@ -32,7 +32,7 @@ const byLesson={
    await p.locator('#practice:visible').waitFor();
    await p.locator('#live-bip-root [data-bip-open]').waitFor({state:'attached'});
    assert.equal((await p.locator('main h1').textContent()).trim(),title);
-   const delivered=await p.evaluate(()=>performance.getEntriesByType('resource').map(e=>e.name.match(/\/(lesson\d\d[^/?]*|python-guided|python-line-explanations)\.js\?/u)?.[1]).filter(Boolean));
+   const delivered=await p.evaluate(()=>performance.getEntriesByType('resource').map(e=>e.name.match(/\/(lesson\d\d[^/?]*|python-guided|python-line-explanations|word-editor-shell|pptx-template|pptx-export)\.js\?/u)?.[1]).filter(Boolean));
    assert.deepEqual([...delivered].sort(),[...byLesson[id]].sort(),id+' script set');
    assert.equal(await p.locator('script[src^="grade9-lessons.js"]').count(),0);
    await p.reload();await p.locator('#practice:visible').waitFor();
@@ -41,7 +41,7 @@ const byLesson={
   await p.locator('#main-content[data-mission="systems"] #quiz:visible #quiz-begin').waitFor();
   await p.goto(base+'/9/progress.html');
   assert.equal(await p.locator('#g9LessonResults article').count(),10);
-  assert.equal(await p.locator('#g9PracticeCount').textContent(),'0 із 24');
+  assert.equal(await p.locator('#g9PracticeCount').textContent(),'0 із 27');
   await p.goto(base+'/');
   await p.locator('h1').waitFor();
   const art=await p.evaluate(async()=>{

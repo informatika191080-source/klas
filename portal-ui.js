@@ -2,6 +2,21 @@
 (function(){
 "use strict";
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'": "&#39;"}[c]));
+// A mobile menu is a disclosure, not a modal. Leaving it by pointer or
+// keyboard closes it without stealing focus from the next control.
+function openClassMenu(){
+ const header=document.querySelector('.student-header[data-menu-open="true"]');
+ const toggle=header?.querySelector('.city-menu-toggle[aria-controls="city-main-menu"]');
+ return toggle?.getClientRects().length?{header,toggle}:null;
+}
+document.addEventListener('pointerdown',e=>{
+ const menu=openClassMenu();
+ if(menu&&!menu.header.contains(e.target))menu.toggle.click();
+});
+document.addEventListener('focusin',e=>{
+ const menu=openClassMenu();
+ if(menu&&!menu.header.contains(e.target))menu.toggle.click();
+});
 const characterBase=new URL('assets/characters/',document.currentScript.src).href;
 function mascotArt(kind,mood="neutral"){
  const id=['bayt','pixel','kiber'].includes(kind)?kind:'bayt';

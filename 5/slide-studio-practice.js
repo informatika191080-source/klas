@@ -94,7 +94,7 @@ function show(work,t,onFinish){
  }
  const move=dir=>{if(dir==='exit'||(dir==='next'&&i===5)){d.close();return;}i=Math.max(0,i+(dir==='next'?1:-1));draw();};
  d.addEventListener('click',e=>{const dir=e.target.closest('[data-dir]')?.dataset.dir;if(dir)move(dir);else if(e.target.closest('.sp-show-slide'))move('next');});
- d.addEventListener('keydown',e=>{if([' ','ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?'prev':'next');}});
+ d.addEventListener('keydown',e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)||(e.key===' '&&!e.target.closest('button'))){e.preventDefault();move(e.key==='ArrowLeft'?'prev':'next');}});
  d.addEventListener('close',()=>{d.remove();onFinish();if(focus?.isConnected)focus.focus();},{once:true});
  d.showModal();draw();
 }

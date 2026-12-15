@@ -36,12 +36,12 @@ try{for(const width of widths){
    assert.equal(await part(key).locator('[data-done]').getAttribute('data-done'),'false');
   }
   assert.match(await panel.innerText(),/Разом: 29,25% → поточний бал 4 із 12/);
-  assert.match(await panel.innerText(),/Ще потрібно: одну практичну роботу, симулятор, тест \(1 із 12 відповідей\)/);
+  assert.match(await panel.innerText(),grade===5?/Ще потрібно: одну практичну роботу, симулятор, тест \(1 із 12 відповідей\)/:/Ще потрібно: дві практичні роботи, симулятор, тест \(1 із 12 відповідей\)/);
   assert.equal(await p.evaluate(key=>localStorage.getItem(key),contents[0]),contents[1],'Reading must not change saved grades');
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),'report overflow');
   await p.evaluate(([grade,key])=>{
    const raw=JSON.parse(localStorage.getItem(key));
-   raw.jobs=[{best:100,attempts:1},{best:100,attempts:1}];
+   raw.jobs=Array.from({length:grade===5?2:3},()=>({best:100,attempts:1}));
    if(grade===5){
     const id='information-systems';raw.sim=100;
     raw.answers=Array.from({length:12},(_,i)=>window.CyfroWorkbook.quizQuestion(id,i).answer);

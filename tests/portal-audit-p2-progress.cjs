@@ -8,17 +8,17 @@ const base=process.env.BASE_URL||'http://127.0.0.1:8710';
   const p=await b.newPage({viewport:{width,height:900}});
   await p.goto(base+'/9/progress.html');
   const counts=await p.evaluate(()=>CyfroGrade9Lessons.map(l=>CyfroAdventure.open(l.config).s.jobs.length));
-  assert.deepEqual(counts,[2,2,2,2,6,2,2,1,2,3]);
-  assert.equal(await p.locator('#g9PracticeCount').textContent(),'0 із 24');
+  assert.deepEqual(counts,[3,3,2,3,6,2,2,1,2,3]);
+  assert.equal(await p.locator('#g9PracticeCount').textContent(),'0 із 27');
   assert.match(await p.locator('#g9PracticeCount + span').textContent(),/залікових завдань на уроках/);
-  assert.equal(await p.locator('#g9PracticeTrack').getAttribute('aria-valuemax'),'24');
+  assert.equal(await p.locator('#g9PracticeTrack').getAttribute('aria-valuemax'),'27');
   await p.locator('#voice-progress').waitFor();await p.locator('#pr4-progress').waitFor();
   await p.evaluate(()=>{const l=CyfroGrade9Lessons.at(-1),a=CyfroAdventure.open(l.config);a.s.jobs[0].best=100;localStorage.setItem(l.config.key,JSON.stringify({schema:2,...a.s}));});
   await p.reload();
-  assert.equal(await p.locator('#g9PracticeCount').textContent(),'1 із 24');
+  assert.equal(await p.locator('#g9PracticeCount').textContent(),'1 із 27');
   assert.equal(await p.locator('#g9PracticeTrack').getAttribute('aria-valuenow'),'1');
   await p.close();
  }
- console.log('P2.09: 24 graded tasks (lessons only), separate works and independent update; 390/1440.');
+ console.log('P2.09: 27 graded tasks (lessons only), separate works and independent update; 390/1440.');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

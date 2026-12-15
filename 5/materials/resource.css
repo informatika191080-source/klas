@@ -1,0 +1,30 @@
+.resource-page .resource-sheet {
+  width:min(94%,850px);
+  margin:clamp(12px,4vw,25px) auto;
+  padding:clamp(14px,4vw,28px);
+}
+.resource-sheet .resource-art {
+  display:block;
+  width:100%;
+  height:auto;
+  border:1px solid #b8c9ee;
+  border-radius:16px;
+}
+.resource-sheet .resource-return {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:48px;
+  padding:8px 16px;
+  border:1px solid #124d99;
+  border-radius:13px;
+  background:linear-gradient(150deg,#0861c7,#114698);
+  color:#fff;
+  font-weight:750;
+  line-height:1.25;
+  text-align:center;
+  text-decoration:none;
+}
+.resource-sheet .resource-return:hover {background:#114698}
+.resource-sheet .resource-return:focus-visible {outline:3px solid #0753a7;outline-offset:3px}
+.resource-page:has(> main.resource-sheet) > .school-footer {width:min(94%,850px)}
