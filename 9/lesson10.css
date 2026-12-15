@@ -71,7 +71,4 @@
  .word10-editor-pane .word10-document{max-height:clamp(12rem,48dvh,36rem)}
 }
 
-@media screen and (min-width:950px){
- [data-grade9-lesson="10"] #root .visual-steps-frames{align-items:start}
-}
 @media print{.word10-editor-pane{position:static;inset-block-start:auto}}
