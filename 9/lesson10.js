@@ -73,6 +73,30 @@ $('sim-byte-feedback').before(panel);$('rental-next').hidden=true;
 const byte=window.CyfroSuccessCard.create({role:'bayt'}),next=byte.querySelector('button');
 $('sim-byte-feedback').append(byte);
 $('sim-trophy').innerHTML=window.CyfroSimFinish.markup({grade9:true,title:'Документ оформлено',description:'Ти створив розділ, змінив орієнтацію й поля та оформив стовпці з колонтитулами.',skills:[['Розділи','Власні параметри сторінки'],['Стовпці','Ширина й роздільник'],['Колонтитули','Назва та коротка дата']]});
+// A normal document-flow editor is not removed by full-page capture tools
+// that temporarily hide sticky layers. Offset it only while its guide is
+// passing the top edge, never outside the workspace or on a short screen.
+const followDesktop=window.matchMedia('(min-width:950px) and (min-height:580px)');
+let followFrame=0;
+function queueWordFollow(){
+ if(followFrame)return;
+ followFrame=requestAnimationFrame(()=>{
+  followFrame=0;
+  main.querySelectorAll('.word10-workspace').forEach(grid=>{
+   const pane=grid.querySelector(':scope > .word10-editor-pane');
+   if(!pane)return;
+   const rect=grid.getBoundingClientRect();
+   const offset=followDesktop.matches&&rect.height?Math.min(Math.max(0,12-rect.top),Math.max(0,rect.height-pane.offsetHeight)):0;
+   const next=Math.round(offset)+'px';
+   if(pane.style.getPropertyValue('--word10-follow')!==next)pane.style.setProperty('--word10-follow',next);
+  });
+ });
+}
+const followResize=new ResizeObserver(queueWordFollow);
+followResize.observe(main);
+window.addEventListener('scroll',queueWordFollow,{passive:true});
+window.addEventListener('resize',queueWordFollow);
+window.addEventListener('hashchange',queueWordFollow);
 function workspace(host,info,state,change,download){
  const grid=n('div',null,host,{class:'word10-workspace'}),task=n('aside',null,grid,{class:'word10-task'});
  const title=n('h3',info.title,task,{tabindex:'-1'});n('p',info.brief,task);

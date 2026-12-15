@@ -13,6 +13,9 @@ const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/kl
   const ctrl=id=>pr.locator('[data-word10="'+id+'"]');
   const waitText=(root,text)=>root.getByText(text,{exact:false}).first().waitFor();
   await open('practice');await ctrl('part-1').waitFor();
+  await pr.locator('[data-visual-steps] summary').click();
+  await pr.locator('[data-visual-steps] img').first().waitFor();
+  for(const image of await pr.locator('[data-visual-steps] img').all())A.ok(await image.evaluate(async e=>{await e.decode();return e.naturalWidth>0;}));
   const original=await p.locator('#grade9-live-score').innerText();
   await guide.nth(3).locator('summary').click();
   const jump=guide.nth(3).getByRole('button',{name:'До редактора Word',exact:true});
@@ -24,7 +27,13 @@ const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/kl
    await guide.locator('summary').evaluateAll(els=>els.forEach(el=>el.parentElement.open=true));
    await p.evaluate(()=>{const box=document.querySelector('#practice .word10-workspace').getBoundingClientRect();window.scrollTo(0,scrollY+box.top+165);});
    await p.waitForTimeout(180);
-   A.equal(await pane.evaluate(e=>getComputedStyle(e).position),'sticky');
+   const placement=await pane.evaluate(e=>({
+    offset:parseFloat(e.style.getPropertyValue('--word10-follow')),
+    stickyAncestor:[e,...(()=>{let out=[],p=e.parentElement;while(p){out.push(p);p=p.parentElement}return out})()].some(x=>['fixed','sticky'].includes(getComputedStyle(x).position))
+   }));
+   A.ok(placement.offset>0,'editor follows the guide on scroll');
+   A.equal(placement.stickyAncestor,false,'editor is not hidden by full-page capture of sticky layers');
+   A.equal(await pane.locator('.word10-editor').isVisible(),true,'editor still painted with visual steps open');
    A.ok(await inView(ctrl('break')),'Word ribbon stays in view beside lower instructions');
   }
   const back=pane.getByRole('button',{name:'До інструкції',exact:true});

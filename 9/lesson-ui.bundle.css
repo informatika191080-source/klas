@@ -545,9 +545,15 @@ html[data-grade9-lesson="03"] #sim{scroll-margin-top:5rem}
 .word10-editor-pane>.word10-work-return{margin-top:0}
 .word10-editor-pane:focus-visible,.word10-task h3:focus-visible{outline:2px solid #2066b2;outline-offset:3px}
 @media(min-width:950px) and (min-height:580px){
- .word10-editor-pane{position:sticky;inset-block-start:.75rem;max-block-size:calc(100dvh - 1.5rem);overflow:auto;scrollbar-width:thin}
+ .word10-editor-pane{position:relative;inset-block-start:var(--word10-follow,0px)}
+ .word10-editor-pane .word07-tools{flex-wrap:wrap}
  .word10-editor-pane .word10-document{max-height:clamp(12rem,48dvh,36rem)}
 }
+
+@media screen and (min-width:950px){
+ [data-grade9-lesson="10"] #root .visual-steps-frames{align-items:start}
+}
+@media print{.word10-editor-pane{position:static;inset-block-start:auto}}
 
 /* 9/workspace-desktop.css */
 @media screen and (min-width:1000px){
