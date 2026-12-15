@@ -21,7 +21,7 @@ const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/kl
   const inView=el=>el.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1});
   A.ok(await inView(ctrl('break')),'Word command reachable immediately');
   if(width>=950&&height>=580){
-   await pr.locator('summary').evaluateAll(els=>els.forEach(el=>el.parentElement.open=true));
+   await guide.locator('summary').evaluateAll(els=>els.forEach(el=>el.parentElement.open=true));
    await p.evaluate(()=>{const box=document.querySelector('#practice .word10-workspace').getBoundingClientRect();window.scrollTo(0,scrollY+box.top+165);});
    await p.waitForTimeout(180);
    A.equal(await pane.evaluate(e=>getComputedStyle(e).position),'sticky');
@@ -33,8 +33,8 @@ const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/kl
   A.ok(await current.evaluate(e=>e===document.activeElement),'returns to current step');
   A.ok(await inView(current),'step visible after return');
   await ctrl('part-1').click();await ctrl('break').click();await ctrl('split-next').click();
-  await waitText(pr,'Сторінка 2 із 2 · Розділ 2');
-  await p.reload({waitUntil:'domcontentloaded'});await waitText(pr,'Сторінка 2 із 2 · Розділ 2');
+  await waitText(pane,'Сторінка 2 із 2 · Розділ 2');
+  await p.reload({waitUntil:'domcontentloaded'});await waitText(pane,'Сторінка 2 із 2 · Розділ 2');
   A.equal(await p.locator('#grade9-live-score').innerText(),original);
   A.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await open('sim');

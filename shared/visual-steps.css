@@ -1,0 +1,71 @@
+/* Non-graded pupil orientation; keep work instructions and controls in place. */
+.visual-steps {
+  box-sizing:border-box;
+  min-inline-size:0;
+  max-inline-size:100%;
+  margin:clamp(.6rem,1.4vw,1rem) 0;
+  padding:clamp(.65rem,1.6vw,1rem);
+  color:#153769;
+  background:#f1f7ff;
+  border:1px solid #b8c9ee;
+  border-inline-start:4px solid #0861c7;
+  border-radius:16px;
+  overflow-wrap:anywhere;
+}
+.visual-steps .visual-steps-product {margin:0 0 .45rem;line-height:1.42;font-size:1rem}
+.visual-steps .visual-steps-disclosure {margin:0;padding:0;background:transparent;border:0;box-shadow:none}
+.visual-steps .visual-steps-disclosure > summary {
+  box-sizing:border-box;
+  inline-size:fit-content;
+  min-block-size:48px;
+  align-content:center;
+  padding:8px 13px;
+  background:#fff;
+  color:#153769;
+  border:1px solid #9cbee8;
+  border-radius:13px;
+  font:750 1rem/1.25 Roboto,Arial,sans-serif;
+  cursor:pointer;
+}
+.visual-steps .visual-steps-disclosure > summary:focus-visible {outline:3px solid #0753a7;outline-offset:3px}
+.visual-steps .visual-steps-frames {
+  list-style:none;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:10px;
+  padding:0;
+  margin:.65rem 0 0;
+}
+.visual-steps .visual-step {
+  min-inline-size:0;
+  margin:0;
+  padding:.55rem;
+  background:white;
+  border:1px solid #c3d3e9;
+  border-radius:13px;
+}
+.visual-steps .visual-step-label {display:flex;align-items:center;gap:.45rem;margin:0 0 .45rem;font-size:.97rem}
+.visual-steps .visual-step-number {
+  flex:none;display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:#14498d;color:#fff;font-weight:800;
+}
+.visual-steps .visual-step-figure {display:block;margin:0;padding:0;background:none}
+.visual-steps .visual-step-scene {
+  display:grid;justify-items:start;align-content:start;gap:.4rem;
+  padding:.55rem;border:1px solid #c2d5ed;border-radius:9px;background:#e8f4ff;
+}
+.visual-steps .visual-step-icon {display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#d0e7ff;color:#104482}
+.visual-step-icon svg {display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.visual-steps .visual-step-image {display:block;width:auto;height:auto;max-inline-size:100%;max-block-size:340px;object-fit:contain;object-position:left center}
+.visual-steps .visual-step-surface {color:#143d70;font-size:.97rem;line-height:1.35}
+.visual-steps .visual-step-caption {margin:.45rem 0 0;color:#153769;font-size:.9375rem;line-height:1.4;overflow-wrap:anywhere}
+@media(max-width:720px){.visual-steps .visual-steps-frames{grid-template-columns:minmax(0,1fr)}}
+.visual-steps[data-visual-steps$="/theory"] .visual-steps-frames{grid-template-columns:minmax(0,1fr)}
+
+.visual-steps .visual-step-year {
+  padding:0 .14em;border-radius:.2em;background:#fff0b8;color:#503318;font-weight:800;
+}
+@media(min-width:900px){
+  .visual-steps[data-visual-steps="5/media-detective/theory"] .visual-steps-frames{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .visual-steps[data-visual-steps="5/media-detective/theory"] .visual-step:last-child{grid-column:1/-1}
+}
