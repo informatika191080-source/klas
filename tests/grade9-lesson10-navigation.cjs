@@ -15,6 +15,7 @@ const base=(process.env.BASE_URL||'https://informatika191080-source.github.io/kl
   await open('practice');await ctrl('part-1').waitFor();
   await pr.locator('[data-visual-steps] summary').click();
   await pr.locator('[data-visual-steps] img').first().waitFor();
+  A.equal(await pr.locator('.visual-step-word-page:visible').count(),2);
   for(const image of await pr.locator('[data-visual-steps] img').all())A.ok(await image.evaluate(async e=>{await e.decode();return e.naturalWidth>0;}));
   const original=await p.locator('#grade9-live-score').innerText();
   await guide.nth(3).locator('summary').click();

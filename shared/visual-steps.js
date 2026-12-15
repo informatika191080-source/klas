@@ -28,11 +28,19 @@ function frames(info,theory,kind){
   const li=node('li','visual-step'),figure=node('figure','visual-step-figure');
   const label=node('div','visual-step-label');label.append(node('span','visual-step-number',String(i+1)),node('strong','',labels[i]));
   const face=node('div','visual-step-scene');
-  if(info.images){
+  if(info.images&&i===2){
+   const sheets=node('div','visual-step-word-pages');
+   sheets.setAttribute('role','group');sheets.setAttribute('aria-label','Дві сторінки одного документа');
+   for(const [page,title] of [['Сторінка 1','1. Преамбула'],['Сторінка 2','2. Мандат']]){
+    const sheet=node('div','visual-step-word-page');
+    sheet.append(node('span','',page),node('strong','',title));sheets.append(sheet);
+   }
+   face.append(sheets);
+  }else if(info.images){
    const img=node('img','visual-step-image');img.decoding='async';img.loading='lazy';
-   img.width=[143,384,408][i];img.height=[53,483,93][i];
+   img.width=[143,384][i];img.height=[53,483][i];
    img.src=new URL('word10-0'+(i+1)+'.png',assets).href;
-   img.alt=['Вибрано заголовок саме у навчальному редакторі Word','Меню розривів із двома окремими групами команд','Рядок стану редактора після вставлення розриву'][i];
+   img.alt=['Вибрано заголовок саме у навчальному редакторі Word','Меню розривів із двома окремими групами команд'][i];
    face.append(img);
   }else{
    const badge=node('span','visual-step-icon');badge.append(icon(info.kind));face.append(badge);
@@ -42,7 +50,7 @@ function frames(info,theory,kind){
    const [before,year,rest]=surface.split(/(20[0-9]{2})/u);
    headline.append(document.createTextNode(before),node('mark','visual-step-year',year),document.createTextNode(rest));
   } else headline.textContent=surface;
-  face.append(headline);
+  if(!(info.images&&i===2))face.append(headline);
   figure.append(face,node('figcaption','visual-step-caption',caption));
   li.append(label,figure);list.append(li);
  });return list;

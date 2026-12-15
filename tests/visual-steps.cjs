@@ -62,7 +62,10 @@ try{
   const before=await state();
   await p.locator('[data-visual-steps] summary').press('Enter');
   A.equal(await state(),before,'opening Word screenshots must not change state');
-  A.equal(await p.locator('[data-visual-steps] img').count(),3);
+  A.equal(await p.locator('[data-visual-steps] img').count(),2);
+  const pages=p.locator('[data-visual-steps] .visual-step-word-page');
+  A.deepEqual(await pages.locator('span').allTextContents(),['Сторінка 1','Сторінка 2']);
+  A.equal(await p.locator('[data-visual-steps]').getByText('Сторінка 2 із 2 · Розділ 2',{exact:true}).count(),0,'no duplicated strip in the result card');
   await word.locator('[data-word10="part-1"]').click();
   await word.locator('[data-word10="break"]').click();
   await word.locator('[data-word10="split-next"]').click();

@@ -69,3 +69,21 @@
   .visual-steps[data-visual-steps="5/media-detective/theory"] .visual-steps-frames{grid-template-columns:repeat(2,minmax(0,1fr))}
   .visual-steps[data-visual-steps="5/media-detective/theory"] .visual-step:last-child{grid-column:1/-1}
 }
+
+.visual-steps .visual-step-word-pages {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;width:100%;align-items:stretch
+}
+.visual-steps .visual-step-word-page {
+  display:grid;align-content:start;gap:.3rem;min-width:0;padding:.4rem;
+  border:1px solid #a9c2e2;border-radius:7px;background:#fff;
+}
+.visual-steps .visual-step-word-page span {font-size:.82rem;color:#315879}
+.visual-steps .visual-step-word-page strong {font-size:.94rem;color:#153769}
+.visual-steps .visual-step-word-page::after {
+  content:"";display:block;height:18px;margin-top:.15rem;
+  background:repeating-linear-gradient(180deg,#d7e6f5 0 2px,transparent 2px 7px);
+}
+@media(max-width:420px){
+  .visual-steps .visual-step-word-page{padding:.32rem .22rem}
+  .visual-steps .visual-step-word-page strong{font-size:.81rem;line-height:1.25}
+}
