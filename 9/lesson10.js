@@ -75,10 +75,21 @@ $('sim-byte-feedback').append(byte);
 $('sim-trophy').innerHTML=window.CyfroSimFinish.markup({grade9:true,title:'Документ оформлено',description:'Ти створив розділ, змінив орієнтацію й поля та оформив стовпці з колонтитулами.',skills:[['Розділи','Власні параметри сторінки'],['Стовпці','Ширина й роздільник'],['Колонтитули','Назва та коротка дата']]});
 function workspace(host,info,state,change,download){
  const grid=n('div',null,host,{class:'word10-workspace'}),task=n('aside',null,grid,{class:'word10-task'});
- n('h3',info.title,task);n('p',info.brief,task);
+ const title=n('h3',info.title,task,{tabindex:'-1'});n('p',info.brief,task);
+ const pane=n('div',null,grid,{class:'word10-editor-pane',tabindex:'-1',role:'region','aria-label':'Робоча зона Word'});
+ const moveTo=(element,block='start')=>{
+  element.focus({preventScroll:true});
+  element.scrollIntoView({block,inline:'nearest'});
+ };
+ const toEditor=parent=>btn(parent,'До редактора Word',()=>moveTo(pane),false,{class:'navbtn word10-work-jump'});
+ btn(pane,'До інструкції',()=>{
+  const step=task.querySelector('[data-current] summary');
+  moveTo(step||title,'center');
+ },false,{class:'navbtn word10-work-jump word10-work-return'});
  if(info!==project){
   const list=n('ol',null,task);info.directions.forEach(x=>n('li',x,list));
-  return E.mount(grid,{kind:info.kind,d:state,change,n,btn,download});
+  toEditor(task);
+  return E.mount(pane,{kind:info.kind,d:state,change,n,btn,download});
  }
  const line=n('p','',task,{class:'word10-guide-status'});
  let editor,previousStep=-1;
@@ -91,6 +102,7 @@ function workspace(host,info,state,change,download){
    const nextIndex=stage.target??state.splits.findIndex((v,j)=>j>0&&v!=='next');
    editor.goTo(nextIndex>0?nextIndex:stage.target??1);
   });
+  toEditor(detail);
   return {detail,tag};
  });
  function refreshGuide(){
@@ -105,7 +117,7 @@ function workspace(host,info,state,change,download){
   });
   previousStep=current;
  }
- editor=E.mount(grid,{kind:info.kind,d:state,change(){change();refreshGuide();},n,btn,download});
+ editor=E.mount(pane,{kind:info.kind,d:state,change(){change();refreshGuide();},n,btn,download});
  refreshGuide();return editor;
 }
 
