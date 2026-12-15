@@ -64,7 +64,8 @@ function add(scope,guide,work,label,side,preferred,returnLabel){
  back.dataset.worknav='back';
  const backRow=document.createElement('div');backRow.className='worknav-top';backRow.append(back);
  const barHost=work.id==='pr4-grid'?work.querySelector('.pr4-code-box'):work;
- barHost.prepend(backRow);
+ if(barHost.matches('table'))barHost.before(backRow);
+ else barHost.prepend(backRow);
  // If a renderer replaces the contents of an existing pane, the controls are restored.
  let go;
  if(label){

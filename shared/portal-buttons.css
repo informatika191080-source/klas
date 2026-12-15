@@ -1,0 +1,113 @@
+/* Cross-page control sizes. Keep the application toolbars inside simulations
+   independent: Word's ribbon, Python's editor, and browser/OS commands. */
+:root {
+  --ui-action-height:48px;
+  --ui-compact-height:44px;
+  --ui-radius:13px;
+  --ui-ink:#153769;
+  --ui-line:#9cbee8;
+  --ui-primary:linear-gradient(150deg,#0861c7,#114698);
+  --ui-secondary:linear-gradient(150deg,#fff,#e1efff);
+}
+
+/* Explicit portal actions, including links performing the same navigation.
+   Some legacy surfaces specify their own fixed heights and fonts, so the
+   shared dimensions take precedence only on these named roles. */
+body :is(
+  .lw-foot,.adventure-footer,.lesson-stage-links,.lw-pager,.lesson-reset-zone,
+  .practice-choices,.guide-controls,.sp-show-controls
+) > :is(button.btn,button.navbtn,a.btn,a.navbtn,button[data-practice-go]),
+body :is(
+  .worknav-link,.resource-return,.adventure-card-button,
+  #pr4-editor-jump,#pr4-hint,#pr4-line-check,#pr4-check,#pr4-download,
+  #voice-reset,#pr4-reset,#reset-adventure,[data-check],[data-download],
+  button[data-cp="check"],button[data-sp="check"],
+  #quiz-begin,[data-lw="begin"],[data-quiz-next],
+  #backup-progress,#restore-progress,#reset-progress
+),
+body #root :is(#sim-trophy,#sim-byte-feedback,.lesson-stage-links) :is(button.btn,button.navbtn,a.btn,a.navbtn),
+body #root :is(.worknav-top button.worknav-link,button.word10-work-jump),
+body :is(.cp-source > nav,.cp-task-nav,.word07-job-nav) > button:is(.btn,.navbtn),
+body :is(button[data-icp^="job"],button[data-sp^="work-"],button[data-pr4-task],button[data-access-action^="tab:"]),
+body :is(button[data-quiz-answer],.lw-answers button[data-lw^="answer"],.live-bip-actions button) {
+  box-sizing:border-box;
+  min-block-size:var(--ui-action-height)!important;
+  block-size:auto!important;
+  min-inline-size:0;
+  max-inline-size:100%;
+  border-radius:var(--ui-radius)!important;
+  font:750 1rem/1.25 Roboto,Arial,sans-serif!important;
+  padding-block:9px!important;
+  padding-inline:14px!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere;
+}
+
+/* Use one visual treatment for back/forward and workspace navigation.
+   Destructive actions and correct-answer feedback are not included here. */
+body :is(.lw-foot,.adventure-footer,.lesson-stage-links,.lw-pager,.sp-show-controls)
+  > :is(.btn,.navbtn):not(:is([data-pr4-reset],[data-reset-finale])),
+body :is(button.worknav-link,#pr4-editor-jump,.resource-return),
+body #root :is(.worknav-top button.worknav-link,button.word10-work-jump) {
+  --ui-fill:var(--ui-secondary);
+  --ui-foreground:var(--ui-ink);
+  --ui-border:var(--ui-line);
+  --ui-depth:#b0cff0;
+  background:var(--ui-fill)!important;
+  color:var(--ui-foreground)!important;
+  border:1px solid var(--ui-border)!important;
+  box-shadow:0 3px 0 var(--ui-depth)!important;
+  text-decoration:none;
+  text-shadow:none;
+}
+body :is(.lw-foot,.adventure-footer,.lesson-stage-links,.lw-pager,.sp-show-controls)
+  > .btn:not(.secondary,.ghost),
+body .resource-return {
+  --ui-fill:var(--ui-primary);
+  --ui-foreground:#fff;
+  --ui-border:#124d99;
+  --ui-depth:#103b78;
+}
+body :is(.lw-foot,.adventure-footer,.lesson-stage-links,.lw-pager,.sp-show-controls)
+  > :is(.btn,.navbtn):disabled,
+body button.worknav-link:disabled {opacity:.58;box-shadow:none!important;cursor:not-allowed}
+body .lw-pager > :is(button.btn,button.navbtn) {min-inline-size:var(--ui-action-height)}
+body :is(.lw-foot,.adventure-footer,.lesson-stage-links,.lw-pager,.sp-show-controls)
+  > :is(.btn,.navbtn):focus-visible,
+body :is(.worknav-link,.word10-work-jump,.resource-return,#pr4-editor-jump):focus-visible {
+  outline:3px solid #0c5da7!important;outline-offset:3px
+}
+
+/* Compact view switches and menu controls still have a full tap target.
+   Course tiles and the five large lesson tabs are navigation cards. */
+body .catalog-layout-toolbar .catalog-layout-choice {
+  min-block-size:var(--ui-compact-height);
+  border-radius:var(--ui-radius);
+}
+body .header :is(.navbtn,.entry-link,.city-menu-toggle,.live-bip-launch) {
+  min-block-size:var(--ui-action-height);
+  border-radius:var(--ui-radius)!important;
+}
+
+/* One pressed/selected appearance for task switches without altering quiz
+   feedback, the active sections, or the editor's own command states. */
+body #root :is(.practice-choices,.cp-source > nav,.word07-job-nav)
+ > button:is(.btn,.navbtn)[aria-pressed="true"],
+body #root :is(button[data-icp^="job"],button[data-sp^="work-"],button[data-pr4-task],button[data-access-action^="tab:"])[aria-pressed="true"] {
+  background:#0a4caa!important;color:#fff!important;border-color:#0a4caa!important;
+}
+body #root .worknav-top button.worknav-link {
+  justify-self:start;
+  inline-size:max-content!important;
+  max-inline-size:100%;
+  padding-inline:10px!important;
+}
+
+body .header :is(.toplinks .navbtn,.entry-link,.city-menu-toggle) {
+  font-size:clamp(.875rem,3.65vw,1rem)!important;
+  line-height:1.2!important;
+  padding-block:7px!important;
+}
+body #root .lw-tabs button {
+  font-size:15px!important;
+}

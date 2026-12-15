@@ -19,7 +19,7 @@ python3 scripts/prepare-grade9-assets.py --check
 python3 scripts/sync-school-footer.py --check
 for test in \
   portal-audit-p1-practice portal-audit-p1-contrast audit-quiz-order grade9-theory-routing \
-  grade9-entry-assets design-audit-interactions design-audit-surfaces design-audit-os-practice \
+  grade9-entry-assets portal-button-contract design-audit-interactions design-audit-surfaces design-audit-os-practice \
   audit-p2-access audit-stage-shell grade5-tab-links portal-audit-p2-progress portal-audit-grade5-score portal-audit-p3-editorial \
   grade5-journey-recovery information-systems grade9-adventure grade9-lesson02 grade9-lesson03 \
   grade9-lesson03-replay grade9-lesson04 grade9-lesson06 grade9-lesson07 grade9-lesson08 grade9-lesson10 grade9-word-equation-input answer-feedback-unit answer-feedback-browser grade9-theory-body grade9-lesson20 grade9-lesson21 grade9-quiz-recovery \
