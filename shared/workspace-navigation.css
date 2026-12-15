@@ -1,0 +1,9 @@
+/* Local shortcuts, never a floating overlay across the lesson. */
+#root .worknav-link{margin-block:.3rem .45rem;white-space:normal;min-block-size:44px}
+#root .worknav-top{box-sizing:border-box;flex-basis:100%;grid-column:1/-1;min-inline-size:0;padding:.12rem .45rem;background:#edf5ff;border-block-end:1px solid #cadbee}
+#root .worknav-destination,#root .worknav-guide{scroll-margin-block:.75rem}
+#root :is(.worknav-guide,.worknav-destination):focus-visible{outline:2px solid #2066b2;outline-offset:2px}
+@media(min-width:950px) and (min-height:580px){
+ #root .worknav-side{position:sticky;inset-block-start:.75rem;align-self:start;max-block-size:calc(100dvh - 1.5rem);overflow:auto;scrollbar-width:thin}
+ #root .worknav-side .word07-scroll{max-block-size:44dvh}
+}
