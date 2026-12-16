@@ -76,3 +76,20 @@
 .word10-band[data-word10-band-zone]{cursor:text}
 .word10-band.empty{min-block-size:1.5rem;border-color:transparent}
 .word10-band[data-word10-band-zone]:focus-visible{outline:2px solid #0753a7;outline-offset:2px}
+
+/* Separate document window, without changing the lesson or moving its instructions. */
+.word10-expand{font:600 .76rem/1.2 Roboto,Arial,sans-serif;color:#fff;background:#ffffff16;border:1px solid #ffffff90;border-radius:.28rem;padding:.25rem .45rem;min-height:32px;cursor:pointer}
+.word10-desk{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;margin:0;border:none;background:#dde3eb;overflow:hidden}
+.word10-desk::backdrop{background:#142642ad}
+#root .word10-desk .word10-editor{box-sizing:border-box;display:flex;flex-direction:column;height:100%;border-radius:0;border:0}
+#root .word10-desk .word10-area{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow:hidden}
+#root .word10-desk .word10-document{flex:1 1 auto;min-height:0;max-height:none}
+.word10-desk .word10-settings{max-height:36dvh;overflow:auto}
+.word10-desk .word10-paper-status{order:1;font-size:.74rem;padding:.18rem .55rem}
+.word10-desk .word10-message:empty{display:none}
+.word10-band-linked{font-weight:500}
+@media(max-height:500px){
+ .word10-desk .word07-title{padding-block:.15rem}
+ .word10-desk .word07-brand{display:none}
+ .word10-desk .word07-tools{padding-block:.12rem}
+}

@@ -32,7 +32,12 @@ function restore(kind,x){
  return d;
 }
 function section(d,i=d.active){for(let k=i;k>0;k--)if(['next','continuous'].includes(d.splits[k]))return k;return 0;}
-function inherited(d,name,i){for(let k=section(d,i);k>=0;k--)if((!k||section(d,k)===k)&&d.labs[k][name])return d.labs[k][name];return null;}
+function bandOwner(d,name,i){
+ let k=section(d,i);
+ while(k>0&&!d.labs[k][name])k=section(d,k-1);
+ return k;
+}
+function inherited(d,name,i){return d.labs[bandOwner(d,name,i)][name];}
 const date=()=>new Intl.DateTimeFormat('uk-UA',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Kyiv'}).format();
 const titleMatch=(x,y)=>window.CyfroAnswer.compare(String(x??'').replace(/[«»„“”]/g,'"'),y.replace(/[«»„“”]/g,'"'));
 const bandsOK=(d,name,title)=>{const x=inherited(d,name,0);return x&&(name==='head'?x.align==='center'&&titleMatch(x.text,title).ok:x.align==='left'&&x.date);};
@@ -70,6 +75,23 @@ function mount(host,{kind,d,change,n,btn,download}){
  const pageStatus=n('p','',area,{class:'word10-paper-status'});
  const canvas=n('div',null,area,{class:'word10-canvas'+(isPractice?' word10-document':''),...(isPractice?{tabindex:'0',role:'region','aria-label':'Єдиний документ. Усі частини по порядку'}:{})});
  const msg=n('p','',root,{class:'word07-status word10-message',role:'status'});
+ if(isPractice){
+  const bar=root.querySelector('.word07-title');
+  const dialog=n('dialog',null,host,{class:'word10-desk','aria-label':'Робоче вікно документа'});
+  const expand=n('button','Розгорнути редактор',bar,{type:'button',class:'word10-expand'});
+  expand.onclick=()=>{
+   if(dialog.open){dialog.close();return;}
+   dialog.append(root);
+   dialog.showModal();
+   expand.textContent='Згорнути редактор';
+   expand.focus();
+  };
+  dialog.addEventListener('close',()=>{
+   host.insertBefore(root,dialog);
+   expand.textContent='Розгорнути редактор';
+   expand.focus({preventScroll:true});
+  });
+ }
  let menu='',inputs=[];
  const note=t=>{msg.textContent=t;};
  const announce=t=>{change();draw();note(t);};
@@ -79,20 +101,21 @@ function mount(host,{kind,d,change,n,btn,download}){
  const menuBtn=(p,t,k)=>b(p,t+' ▾',k,()=>open(k),menu===k);
  const current=()=>d.labs[section(d)];
  function switchBand(k){
-  const s=section(d),original=inherited(d,k,d.active);
-  if(!d.labs[s][k]&&(s===0||!original))d.labs[s][k]={text:'',align:k==='head'?'left':'center',date:false};
   d.editing=k;d.tab='bands';menu='';announce(k==='head'?'Редагуєш верхній колонтитул.':'Редагуєш нижній колонтитул.');
   root.querySelector('[data-word10-band]')?.focus();
  }
  function bandEdit(k){
-  const s=section(d),o=inherited(d,k,d.active)||{text:'',align:'left',date:false};
-  return d.labs[s][k]||(d.labs[s][k]={...o});
+  const owner=bandOwner(d,k,d.active);
+  return d.labs[owner][k]||(d.labs[owner][k]={text:'',align:k==='head'?'left':'center',date:false});
  }
  const marks=i=>['','Розрив сторінки','Розрив розділу (Наступна сторінка)','Розрив розділу (Неперервний)'][types.indexOf(d.splits[i])];
  function renderBand(page,k,i){
   const x=inherited(d,k,i),t=x?.date?x.text||date():x?.text;
   if(d.editing===k&&i===d.active){
    const label=n('label',k==='head'?'Текст верхнього колонтитула':'Текст нижнього колонтитула',page,{class:'word10-band-input'});
+   const idx=section(d,i);
+   label.textContent+=' · розділ '+(idx+1);
+   if(idx>0&&!d.labs[idx][k])n('small','Як у попередньому розділі',label,{class:'word10-band-linked'});
    const e=n('input',null,label,{'data-word10-band':k,maxlength:'120','aria-label':label.textContent});
    e.value=t||'';e.oninput=()=>{const a=bandEdit(k);a.text=e.value;a.date=false;change();};
    e.style.textAlign=x?.align||'left';
@@ -215,6 +238,18 @@ function mount(host,{kind,d,change,n,btn,download}){
    if(k==='foot')menuBtn(group('Вставлення'),'Дата й час','date');
    const navGroup=group('Навігація');
    b(navGroup,k==='head'?'До нижнього колонтитула':'До верхнього колонтитула','switch-band',()=>switchBand(k==='head'?'foot':'head'));
+   const index=section(d),linked=index>0&&!d.labs[index][k];
+   const link=b(navGroup,'Як у попередньому розділі','link-previous',()=>{
+    if(linked){
+     d.labs[index][k]={...(inherited(d,k,d.active)||{text:'',align:'left',date:false})};
+    }else{
+     if(!window.confirm('Замінити цей колонтитул колонтитулом із попереднього розділу?'))return;
+     d.labs[index][k]=null;
+    }
+    announce(linked?'Цей колонтитул тепер незалежний.':'Колонтитул зв’язано з попереднім розділом.');
+    focusCommand('link-previous');
+   },linked);
+   link.disabled=index===0;
    b(group('Закриття'),'Закрити колонтитули','close-band',closeBand);
   }else if(d.tab==='file'){
    const g=group('Файл');if(download)b(g,'Завантажити DOCX','download',()=>download(d));else n('span','Тренувальний документ. Завантаження доступне в практиці.',g);

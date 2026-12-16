@@ -11,7 +11,8 @@ function build(d){
  const E=window.CyfroWordLayout10, D=E.data.full, parts=[],rels=[],overrides=[];
  const rel=(id,type,target)=>'<Relationship Id="'+id+'" Type="'+R+'/'+type+'" Target="'+target+'"/>';
  function addPart(i,k,s){
-  const b=E.inherited(d,k,i);if(!b?.text)return '';
+  // An absent reference inherits the previous section in Word. An explicit empty part unlinks it.
+  const b=d.labs[i][k];if(!b)return '';
   const isHead=k==='head',tag=isHead?'header':'footer',local=isHead?'hdr':'ftr',id='rId'+(i+1)+(isHead?'H':'F'),name=tag+(i+1)+'.xml';
   if(s){
    parts.push(['word/'+name,'<w:'+local+' xmlns:w="'+W+'"><w:p><w:pPr><w:jc w:val="'+b.align+'"/></w:pPr><w:r><w:t xml:space="preserve">'+xml(b.text)+'</w:t></w:r></w:p></w:'+local+'>']);
