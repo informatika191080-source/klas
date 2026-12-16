@@ -72,3 +72,7 @@
 }
 
 @media print{.word10-editor-pane{position:static;inset-block-start:auto}}
+
+.word10-band[data-word10-band-zone]{cursor:text}
+.word10-band.empty{min-block-size:1.5rem;border-color:transparent}
+.word10-band[data-word10-band-zone]:focus-visible{outline:2px solid #0753a7;outline-offset:2px}

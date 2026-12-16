@@ -20,13 +20,26 @@ const uri=base+'/9/game.html?lesson=10';
    await L('.word10-editor:visible .word10-columns.divided > div').nth(1).waitFor();
   }
   async function bands(title){
-   await tab('insert');await ctrl('head');if(await L('#practice:visible').count())await ctrl('header-centered');await L('.word10-editor:visible [data-word10-band="head"]').fill(title);await ctrl('align-center');
+   A.equal(await L('.word10-editor:visible [data-word10=tab-bands]').count(),0);
+   await tab('insert');await ctrl('head');await ctrl('header-centered');await L('.word10-editor:visible [data-word10-band="head"]').fill(title);await ctrl('align-center');
    await ctrl('switch-band');await ctrl('date');await ctrl('apply');await ctrl('align-left');await ctrl('close-band');
    await expect('.word10-editor:visible .word10-band.head',title);
+   A.equal(await L('.word10-editor:visible [data-word10=tab-bands]').count(),0);
+   const zone=L('.word10-editor:visible [data-word10-band-zone=head]').first();
+   if(width>=600)await zone.dblclick();else await zone.press('Enter');
+   const header=L('.word10-editor:visible [data-word10-band=head]');
+   A.equal(await header.inputValue(),title);
+   await header.press('Escape');
+   A.equal(await L('.word10-editor:visible [data-word10=tab-bands]').count(),0);
+   await ctrl('foot');await ctrl('edit-band');await ctrl('close-band');
    A.match(await L('.word10-editor:visible .word10-band.foot').first().innerText(),/\d{2}\.\d{2}\.\d{4}/);
   }
   async function page(){
    await ctrl('orientation');await ctrl('landscape');await ctrl('margins');
+   await ctrl('margin-narrow');await expect('.word10-editor:visible .word10-paper-status','поля 1,27 / 1,27 / 1,27 / 1,27 см');
+   await ctrl('margins');await ctrl('custom-margins');await field(0,'3');await ctrl('cancel-margins');
+   await expect('.word10-editor:visible .word10-paper-status','поля 1,27 / 1,27 / 1,27 / 1,27 см');
+   await ctrl('margins');await ctrl('custom-margins');
    for(let i=0;i<4;i++)await field(i,'1');await ctrl('apply');
    await expect('.word10-editor:visible .word10-paper-status','Альбомна · поля 1 / 1 / 1 / 1 см');
   }
